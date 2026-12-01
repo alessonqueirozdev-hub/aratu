@@ -1,9 +1,21 @@
 name: Engine
 
-# Builds Manguebyte's browser engine at the commit web/scripts/manguebyte.mjs
-# pins, for a pull request that changes it: runs the engine's own JavaScript
-# tests and Aratu's engine smoke test against that build, and keeps the
-# folder to commit as web/public/manguebyte/ (the `manguebyte` artifact).
+# Checks the browser engine committed in web/public/manguebyte/ against the
+# commit web/scripts/manguebyte.mjs pins, for a pull request that changes
+# either:
+#
+# 1. the committed folder is smoke-tested as it is, before anything is built;
+# 2. the pinned commit is built (the script rebuilds the whole folder), and
+#    the build is kept as the `manguebyte` artifact, to commit when the pin
+#    moves;
+# 3. the engine's own JavaScript tests and the smoke test run against the
+#    build;
+# 4. the committed folder must equal the build, byte for byte.
+#
+# The toolchain is fixed so that step 4 can hold: a Rust version changes the
+# bytes of the module. Moving the pin of the engine, or this version, means
+# committing the new build. Until the folder is committed, steps 1 and 4 fail
+# on purpose, and steps 2 and 3 still run.
 
 on:
   pull_request:
@@ -11,6 +23,10 @@ on:
       - web/scripts/manguebyte*
       - web/public/manguebyte/**
       - .github/workflows/engine.yml
+
+env:
+  # The compiler of the module committed in web/public/manguebyte/.
+  RUST_VERSION: 1.100.1
 
 jobs:
   build:
@@ -22,19 +38,37 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
+          toolchain: ${{ env.RUST_VERSION }}
           targets: wasm32-unknown-unknown
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node scripts/manguebyte.mjs
+      - name: Smoke test the committed engine
+        run: |
+          node scripts/engine-smoke.mjs
+          cp -r public/manguebyte "$RUNNER_TEMP/committed"
+      - name: Build the pinned commit
+        if: ${{ !cancelled() }}
+        run: |
+          [ -d "$RUNNER_TEMP/committed" ] || cp -r public/manguebyte "$RUNNER_TEMP/committed"
+          node scripts/manguebyte.mjs
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: manguebyte
           path: web/public/manguebyte/
       - name: Test the engine's JavaScript
+        if: ${{ !cancelled() }}
         run: |
           MANGUEBYTE_WASM="$PWD/public/manguebyte/manguebyte_web.wasm" \
             node --test --test-reporter=tap ".manguebyte-cache/src/crates/manguebyte-web/js/tests/*.test.mjs" | tee node-tests.txt
           grep -Eq "^# fail 0$" node-tests.txt
           grep -Eq "^# skipped 0$" node-tests.txt
-      - run: node scripts/engine-smoke.mjs
+      - name: Smoke test the build
+        if: ${{ !cancelled() }}
+        run: node scripts/engine-smoke.mjs
+      - name: The committed folder is the build
+        if: ${{ !cancelled() }}
+        run: |
+          sha256sum "$RUNNER_TEMP/committed/manguebyte_web.wasm" public/manguebyte/manguebyte_web.wasm
+          diff -r "$RUNNER_TEMP/committed" public/manguebyte

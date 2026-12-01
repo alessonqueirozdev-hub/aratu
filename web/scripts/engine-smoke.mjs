@@ -6,7 +6,8 @@
 // engine: every voice of the Sounds panel it plays there (its instrument,
 // preset and knobs) and every sampled voice makes a sound, the drum machine
 // plays every drum and percussion key, every parameter of the language that
-// goes to the engine is one it has, with the knob's range inside the
+// goes to the engine is one it has, with the knob's range, converted as the
+// editor converts it (decibels, seconds, the master lift), inside the
 // engine's, and nothing the editor sends is ignored. VERSION names the
 // commit scripts/manguebyte.mjs builds. The tables are read from the
 // editor's and the language's sources, so they cannot drift from this check.
@@ -122,9 +123,16 @@ async function play(name, kind, { preset, knobs = {}, sfz } = {}) {
     const summary = await engine.loadSfz(0, `samples/${name}/voice.sfz`, { base: pathToFileURL(`${pub}/`).href });
     assert.ok(summary.regions > 0, `${name}: no regions`);
     if (summary.warnings.length > 0) problems.push(`${name}: ${summary.warnings.join("; ")}`);
-    const text = readFileSync(sfz, "utf8");
     if (!KITS.has(kind)) {
-      const centres = [...text.matchAll(/pitch_keycenter=(\d+)/g)].map((m) => Number(m[1]));
+      // A pitched voice is tried on the middle of its recorded keys.
+      const text = readFileSync(sfz, "utf8");
+      let centres = [...text.matchAll(/pitch_keycenter=(\d+)/g)].map((m) => Number(m[1]));
+      if (centres.length === 0) centres = [...text.matchAll(/\bkey=(\d+)/g)].map((m) => Number(m[1]));
+      if (centres.length === 0) {
+        problems.push(`${name}: voice.sfz has no pitch_keycenter or key to try the voice on`);
+        await remove();
+        return;
+      }
       keys = [centres[Math.floor(centres.length / 2)]];
     }
   }
@@ -171,13 +179,37 @@ for (const [drum, key] of Object.entries({ ...drums, ...percussion })) {
   await remove();
 }
 
-// Every parameter the language knows that goes to the engine, under the
-// names and units the editor sends it with (mbParam in src/audio.ts).
+// Every parameter the language knows that goes to the engine, with the
+// conversion the editor applies on the way (mbParam in src/audio.ts): the
+// range of the knob, converted, must lie inside the engine's.
 const language = readFileSync(join(web, "..", "crates", "aratu", "src", "params.rs"), "utf8");
 const known = [...language.matchAll(/\bp\(\s*"([a-z0-9_.]+)",\s*(-?[\d.]+),\s*(-?[\d.]+),/g)].map(
   ([, id, min, max]) => ({ id, min: Number(min), max: Number(max) }),
 );
 assert.ok(known.length > 100, "the parameter table was not read");
+
+const lift = Number(audio.match(/^const MB_LIFT = (-?[\d.]+);/m)?.[1]);
+assert.ok(Number.isFinite(lift), "src/audio.ts has no MB_LIFT");
+/** For a parameter that does not go in unchanged under its own name: the
+ * engine's parameter, the value it gets for the knob's value `v`, and the
+ * text of src/audio.ts that does it. */
+const conversions = {
+  // The part's volume is its gain in decibels, -60 for silence.
+  volume: ["gain", (v) => (v > 0 ? Math.max(-60, 20 * Math.log10(v)) : -60), "level > 0 ? Math.max(-60, 20 * Math.log10(level)) : -60"],
+  "reverb.mix": ["send", (v) => v, "engine.setSend(i, v, when)"],
+  // The stand-in's envelope, in milliseconds, is the synth's, in seconds.
+  attack: ["synth.attack", (v) => v / 1000, "`synth.${id}`, v / 1000"],
+  release: ["synth.release", (v) => v / 1000, "`synth.${id}`, v / 1000"],
+  "highpass.cutoff": ["highpass.cutoff", (v) => Math.max(20, v), "Math.max(20, v)"],
+  "master.gain": ["master.gain", (v) => Math.min(12, v + lift), "Math.min(12, v + MB_LIFT)"],
+  "tube.drive": ["drive.amount", (v) => v, '"tube.drive": "drive.amount"'],
+  "tube.output": ["drive.output", (v) => v, '"tube.output": "drive.output"'],
+  "tube.mix": ["drive.mix", (v) => v, '"tube.mix": "drive.mix"'],
+};
+// If the editor's conversion changes, this check must change with it.
+for (const [id, [, , code]] of Object.entries(conversions)) {
+  assert.ok(audio.includes(code), `src/audio.ts no longer does the conversion of ${id} this check mirrors: ${code}`);
+}
 
 const part = new Map();
 for (const kind of Object.keys(INSTRUMENT)) {
@@ -188,21 +220,19 @@ for (const kind of Object.keys(INSTRUMENT)) {
 const master = new Map((await engine.masterParams()).map((p) => [p.id, p]));
 
 for (const { id, min, max } of known) {
-  // The volume is the part's gain in decibels, the reverb its send, the
-  // stand-in's envelope the synth's.
-  if (id === "volume" || id === "reverb.mix" || id === "attack" || id === "release") continue;
-  const own = id.replace(/^tube\.drive$/, "drive.amount").replace(/^tube\./, "drive.");
+  const [own, convert] = conversions[id] ?? [id, (v) => v];
   const found = id.startsWith("master.") ? master.get(own) : part.get(own);
   if (!found) {
     problems.push(`${id}: the engine has no ${own}`);
     continue;
   }
+  const [low, high] = [convert(min), convert(max)].sort((a, b) => a - b);
   const slack = (x) => Math.abs(x) * 1e-6 + 1e-6;
-  if (min < found.min - slack(found.min) || max > found.max + slack(found.max)) {
-    problems.push(`${id}: knob ${min} to ${max}, engine ${found.min} to ${found.max}`);
+  if (low < found.min - slack(found.min) || high > found.max + slack(found.max)) {
+    problems.push(`${id}: the editor sends ${own} ${low} to ${high}, engine ${found.min} to ${found.max}`);
   }
 }
-for (const id of ["gain", "pan"]) assert.ok(part.has(id), `the engine has no ${id}`);
+for (const id of ["gain", "pan", "send"]) assert.ok(part.has(id), `the engine has no ${id}`);
 
 const stats = await engine.stats();
 for (const counter of ["ignored", "dropped", "unrouted"]) {

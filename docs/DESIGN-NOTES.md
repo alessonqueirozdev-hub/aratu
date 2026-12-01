@@ -1279,17 +1279,33 @@ yet against MusiMind itself.
 ## Manguebyte 0.2.0 in the browser (28 November 2026)
 
 The vendored engine went from 61cde87 (0.1.0, 19 October) to 44da4f1, 235
-commits on. The browser engine itself changed in two places, both mixing
-loops now vectorised: its JavaScript, parameters, instruments, presets and
-effects are the same, and Aratu's types for it stand. What the crates under
-it gained (tunings, many new effects, sampler filters and controller
-modulation) has no way in from JavaScript yet; the sampled voices use none of
-the new SFZ opcodes. The module is still built without `simd128`.
+commits on. Only the interface of the browser engine, the `manguebyte-web`
+crate, is the same: its JavaScript, parameters, instruments, presets and
+effects, so Aratu's types for it stand, and the crate itself changed in
+two mixing loops, now vectorised. The crates under it changed a great deal,
+and the sound can differ a little from before. The sampler has a new
+envelope, packed samples and `gain_with`; the instruments go through
+`Tuning::key_pitch` (the default tuning is the same by the changelog's
+account, not by a listening test of ours); and the order of some sums, such
+as a gain ramp's, changes the last bits. Nobody has yet heard the example
+pieces on the old and the new module side by side, and that comes before the
+change is merged.
+
+What the crates under it gained (tunings, many new effects, sampler filters
+and controller modulation) has no way in from JavaScript yet; the sampled
+voices use none of the new SFZ opcodes. The module is still built without
+`simd128`.
 
 The machine this was done on has neither Node.js nor the wasm target, so
-`.github/workflows/engine.yml` builds the engine for a pull request that
-changes it and keeps the folder to commit. `web/scripts/engine-smoke.mjs`,
+`.github/workflows/engine.yml` does it for a pull request that changes the
+engine: it smoke-tests the committed folder, builds the pinned commit with a
+fixed Rust version and keeps the build as an artifact to commit, runs the
+engine's own JavaScript tests and the smoke test on the build, and fails if
+the committed folder is not that build byte for byte. The compiler is fixed
+because a Rust release changes the module's bytes: moving it, or the pin of
+the engine, means committing the new build. `web/scripts/engine-smoke.mjs`,
 part of `npm run smoke`, plays the committed module through the same
 `engine.js` and `worklet.js` the editor loads and checks it against the
-editor's voice tables and the language's parameter table. The engine's
-module is now part of the page's version stamp.
+editor's voice tables and the language's parameter table, with the
+conversions the editor applies (decibels, seconds, the master's lift). The
+engine's module is now part of the page's version stamp.
