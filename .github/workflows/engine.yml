@@ -98,7 +98,7 @@ jobs:
       - name: The engine on the base branch
         run: |
           mkdir -p "$RUNNER_TEMP/old"
-          git archive "${{ github.event.pull_request.base.sha }}" web/public/manguebyte | tar -x -C "$RUNNER_TEMP/old" --strip-components=3
+          git -C "$GITHUB_WORKSPACE" archive "${{ github.event.pull_request.base.sha }}" web/public/manguebyte | tar -x -C "$RUNNER_TEMP/old" --strip-components=3
           echo '{"type":"module"}' > "$RUNNER_TEMP/old/package.json"
           ls -l "$RUNNER_TEMP/old"
       - name: Play the examples on the old engine
