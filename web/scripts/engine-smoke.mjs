@@ -15,66 +15,14 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { QUANTUM, startEngine } from "./engine-host.mjs";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pub = join(web, "public");
 const vendored = join(pub, "manguebyte");
 
-const RATE = 48000;
-const QUANTUM = 128;
-
-// The browser's side of an AudioWorklet: what worklet.js finds around it.
-let nextPort = null;
-let Processor = null;
-globalThis.sampleRate = RATE;
-globalThis.currentFrame = 0;
-globalThis.registerProcessor = (_name, processor) => (Processor = processor);
-globalThis.AudioWorkletProcessor = class {
-  constructor() {
-    this.port = nextPort;
-  }
-};
-
-const { ManguebyteEngine, INSTRUMENT } = await import(pathToFileURL(join(vendored, "engine.js")).href);
-await import(pathToFileURL(join(vendored, "worklet.js")).href);
-
-let processor = null;
-const context = {
-  sampleRate: RATE,
-  // Not "running", so the worklet decodes samples as they arrive.
-  state: "suspended",
-  get currentTime() {
-    return globalThis.currentFrame / RATE;
-  },
-  audioWorklet: { addModule: async () => {} },
-};
-class Node {
-  constructor(_context, _name, options) {
-    const channel = new MessageChannel();
-    this.port = channel.port1;
-    nextPort = channel.port2;
-    processor = new Processor(options);
-  }
-}
-
-// loadSfz fetches the voice and its samples; here they are files.
-globalThis.fetch = async (href) => {
-  const bytes = new Uint8Array(readFileSync(fileURLToPath(href)));
-  return { ok: true, status: 200, arrayBuffer: async () => bytes.buffer };
-};
-
-const engine = await ManguebyteEngine.create(context, {
-  wasm: new Uint8Array(readFileSync(join(vendored, "manguebyte_web.wasm"))),
-  AudioWorkletNode: Node,
-});
-
-function render(quanta) {
-  const output = [new Float32Array(QUANTUM), new Float32Array(QUANTUM)];
-  for (let q = 0; q < quanta; q++) {
-    processor.process([], [output], {});
-    globalThis.currentFrame += QUANTUM;
-  }
-}
+const { engine, library, render, close } = await startEngine(vendored);
+const { INSTRUMENT } = library;
 
 /** Renders until the part sounds, for at most about five seconds. */
 async function sounds(part) {
@@ -239,8 +187,7 @@ for (const counter of ["ignored", "dropped", "unrouted"]) {
   if (stats[counter] !== 0) problems.push(`the engine counted ${stats[counter]} ${counter} events`);
 }
 
-await engine.close();
-processor.port.close();
+await close();
 
 assert.deepEqual(problems, [], `the engine and the editor disagree:\n${problems.join("\n")}`);
 

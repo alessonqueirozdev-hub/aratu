@@ -2,7 +2,8 @@ name: Engine
 
 # Checks the browser engine committed in web/public/manguebyte/ against the
 # commit web/scripts/manguebyte.mjs pins, for a pull request that changes
-# either:
+# either, and hears the new engine against the old one on the examples (the
+# `sound` job). The `build` job:
 #
 # 1. the committed folder is smoke-tested as it is, before anything is built;
 # 2. the pinned commit is built (the script rebuilds the whole folder), and
@@ -72,3 +73,45 @@ jobs:
         run: |
           sha256sum "$RUNNER_TEMP/committed/manguebyte_web.wasm" public/manguebyte/manguebyte_web.wasm
           diff -r "$RUNNER_TEMP/committed" public/manguebyte
+
+  # The sound of the engine in the pull request against the engine it
+  # replaces (the one on the base branch), on some of the repository's
+  # examples: peak, RMS and the largest difference between samples go in the
+  # job's summary, and the WAVs of both are kept for 14 days, to listen to.
+  # It fails if a piece goes silent or its RMS moves by more than 1 dB.
+  sound:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/build-wasm.mjs
+      - name: The engine on the base branch
+        run: |
+          mkdir -p "$RUNNER_TEMP/old"
+          git archive "${{ github.event.pull_request.base.sha }}" web/public/manguebyte | tar -x -C "$RUNNER_TEMP/old" --strip-components=3
+          echo '{"type":"module"}' > "$RUNNER_TEMP/old/package.json"
+          ls -l "$RUNNER_TEMP/old"
+      - name: Play the examples on the old engine
+        run: node scripts/engine-compare.mjs render "$RUNNER_TEMP/old" "$RUNNER_TEMP/sound/old"
+      - name: Play the examples on the new engine
+        run: node scripts/engine-compare.mjs render public/manguebyte "$RUNNER_TEMP/sound/new"
+      - name: Compare
+        run: node scripts/engine-compare.mjs compare "$RUNNER_TEMP/sound/old" "$RUNNER_TEMP/sound/new"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: sound
+          path: |
+            ${{ runner.temp }}/sound/old/wav
+            ${{ runner.temp }}/sound/new/wav
+          retention-days: 14

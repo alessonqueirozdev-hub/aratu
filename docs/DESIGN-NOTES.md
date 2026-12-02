@@ -1309,3 +1309,13 @@ part of `npm run smoke`, plays the committed module through the same
 editor's voice tables and the language's parameter table, with the
 conversions the editor applies (decibels, seconds, the master's lift). The
 engine's module is now part of the page's version stamp.
+
+The same workflow also hears the change: `web/scripts/engine-compare.mjs`
+compiles five of the examples, plays their first eight bars into the engine
+on the base branch and into the one in the pull request, the way the editor
+plays them (the parts, their effects and numbers, the notes, the drums, the
+moving parameters, the tempo), and writes peak, RMS and the largest
+difference between samples in the job's summary, with both renders as WAV
+files kept for two weeks. It fails if a piece goes silent or its RMS moves
+by more than a decibel; the last bits are reported, not judged. It is a
+check for a person to listen with, not a replacement.
