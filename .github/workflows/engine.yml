@@ -32,6 +32,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: web
@@ -62,7 +63,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           MANGUEBYTE_WASM="$PWD/public/manguebyte/manguebyte_web.wasm" \
-            node --test --test-reporter=tap ".manguebyte-cache/src/crates/manguebyte-web/js/tests/*.test.mjs" | tee node-tests.txt
+            node --test --test-timeout=120000 --test-reporter=tap ".manguebyte-cache/src/crates/manguebyte-web/js/tests/*.test.mjs" | tee node-tests.txt
           grep -Eq "^# fail 0$" node-tests.txt
           grep -Eq "^# skipped 0$" node-tests.txt
       - name: Smoke test the build
@@ -81,6 +82,7 @@ jobs:
   # It fails if a piece goes silent or its RMS moves by more than 1 dB.
   sound:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: web
