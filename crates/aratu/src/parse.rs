@@ -450,15 +450,18 @@ impl Parser {
         Ok((When::Bare, self.action(c, scope, part)?))
     }
 
-    /// `meter: 4/4`, `tempo: 96`, `key: A minor`, `pickup: beat 4`,
+    /// `meter: 4/4`, `tempo: 96`, `key: A minor`, `tuning: just`, `pickup: beat 4`,
     /// `seed 7`, `form: intro verse x2`.
     fn header(&mut self, c: &mut Cursor) -> Result<Option<StmtKind>, Fail> {
         let save = c.clone();
         let Some((word, _)) = c.name() else {
             return Ok(None);
         };
-        let word = crate::words::which(word, &["seed", "meter", "tempo", "key", "pickup", "form"])
-            .map_or_else(|| word.to_lowercase(), String::from);
+        let word = crate::words::which(
+            word,
+            &["seed", "meter", "tempo", "key", "tuning", "pickup", "form"],
+        )
+        .map_or_else(|| word.to_lowercase(), String::from);
         if word == "seed" {
             c.eat(":");
             if c.keyword("random") {
@@ -478,6 +481,7 @@ impl Parser {
             "meter" => StmtKind::Meter(meter(c)?),
             "tempo" => StmtKind::Tempo(tempo(c, "tempo:")?),
             "key" => StmtKind::Key(key(c)?),
+            "tuning" => StmtKind::Tuning(tuning(c)?),
             "pickup" => {
                 if !c.keyword("beat") {
                     return Err(expected(c, Thing::Beat, "pickup:"));
@@ -1372,6 +1376,16 @@ fn key(c: &mut Cursor) -> Result<Key, Fail> {
     Key::parse(r.text).ok_or((
         r.span,
         Message::UnknownKey {
+            text: r.text.to_string(),
+        },
+    ))
+}
+
+fn tuning(c: &mut Cursor) -> Result<crate::tuning::Tuning, Fail> {
+    let r = c.rest();
+    crate::tuning::Tuning::parse(r.text).ok_or((
+        r.span,
+        Message::UnknownTuning {
             text: r.text.to_string(),
         },
     ))

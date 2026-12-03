@@ -46,4 +46,7 @@ export declare class AratuBridge extends ManguebyteEngine {
   onstate: ((state: AratuBridge["state"]) => void) | null;
   ontransport: ((t: Transport) => void) | null;
   onnotice: ((n: { code: number; text: string }) => void) | null;
+  /** Asks the plugin which revision of the engine it has, keeps it as
+   * `revision`, and returns it; 0 for a plugin from before revision 1. */
+  queryRevision(): Promise<number>;
 }

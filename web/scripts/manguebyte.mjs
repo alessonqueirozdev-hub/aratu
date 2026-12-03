@@ -22,11 +22,13 @@ const REPO = "https://github.com/alessonqueirozdev-hub/manguebyte.git";
 // instrument and preset brought to the same loudness, -24 LUFS, with a
 // sampled instrument playing as soon as its samples are decoded. Wave 5e:
 // the drum kits, the poly synth and the modelled mallets, bowed strings,
-// winds and choir. Now Manguebyte 0.2.0 and the work since, up to ADR 0028
-// (the browser engine's interface is the one above). The `engine` workflow
+// winds and choir. Manguebyte 0.2.0, and revision 1 of the browser engine:
+// eight more effects (formant, tape, ring modulator, frequency shifter,
+// transient shaper, multiband compressor, widener, granular delay), tunings
+// and a sampler's controllers (Manguebyte #61). The `engine` workflow
 // builds this commit on every pull request that changes it, for a machine
 // without Node.js or the wasm target.
-const COMMIT = process.argv[2] ?? "44da4f1c2179d7be7a14d1bc06adbc329925e46d";
+const COMMIT = process.argv[2] ?? "711ed45edf2b1b32d3464b866ea28061d654ee38";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cache = join(web, ".manguebyte-cache");

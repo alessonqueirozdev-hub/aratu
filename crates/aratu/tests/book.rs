@@ -401,6 +401,10 @@ const TAUGHT: &[Taught] = &[
         c.contains("-> valvula") || c.contains("-> tube")
     }),
     ("the equalizer's numbers", |c| c.contains(".eq.")),
+    ("tuning", |c| {
+        c.contains("tuning:") || c.contains("afinação:") || c.contains("afinación:")
+    }),
+    ("the formant filter", |c| c.contains("-> formant")),
     ("a part's wave", |c| {
         c.contains(".wave") || c.contains(".onda")
     }),

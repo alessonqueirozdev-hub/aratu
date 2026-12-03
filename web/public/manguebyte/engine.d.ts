@@ -42,6 +42,38 @@ export interface SfzSummary {
  * parameter, `{}` as it is set, or `false` to switch it off. */
 export type EffectSettings = Record<string, number | string> | (number | string)[] | number | false;
 
+/** The temperaments a tuning can name (`tune::TEMPERAMENTS`). */
+export type Temperament =
+  | "equal"
+  | "pythagorean"
+  | "quarter_comma_meantone"
+  | "werckmeister_iii"
+  | "kirnberger_iii"
+  | "vallotti"
+  | "young"
+  | "just";
+
+/** What setTuning takes (see encodeTuning in engine.js): equal steps, a
+ * temperament on a root, a Scala scale or an MTS message, with the key
+ * that sounds a frequency. `null` is 12 equal steps at A4 = 440 Hz. */
+export type Tuning = {
+  equal?: number;
+  period?: number;
+  temperament?: Temperament;
+  /** The temperament's root: 0 to 11, or a name such as "F#". */
+  key?: number | string;
+  scala?: string | Uint8Array;
+  mapping?: string | Uint8Array;
+  mts?: Uint8Array;
+  referenceKey?: number;
+  referenceHz?: number;
+  transpose?: number;
+  detune?: number;
+};
+
+export declare const TEMPERAMENTS: readonly Temperament[];
+export declare function encodeTuning(tuning: Tuning | null): Uint8Array;
+
 export declare const DRUM_NOTES: Readonly<Record<string, number>>;
 export declare const PRESETS: Readonly<Record<PresetKind, readonly string[]>>;
 export declare const EFFECT_ORDER: readonly string[];
@@ -76,6 +108,9 @@ export declare class ManguebyteEngine {
   ): Promise<ManguebyteEngine>;
   readonly node: AudioWorkletNode;
   readonly mode: "shared" | "message" | "bridge";
+  /** The revision of the engine's interface once it is ready: 0 for 0.2.0,
+   * 1 with the effects added after it, tunings and controllers. */
+  readonly revision: number;
   /** How partScope and partLevels read: null for a module without them. */
   readonly scopeMode: "shared" | "message" | null;
   noteOn(part: number, note: number, velocity?: number, time?: number, channel?: number, accent?: boolean): boolean;
@@ -93,6 +128,16 @@ export declare class ManguebyteEngine {
   setEffects(part: number, effects: Record<string, EffectSettings>, time?: number): Promise<void>;
   removeEffect(part: number, name: string, time?: number): void;
   setSend(part: number, amount: number, time?: number): boolean;
+  /** Plays the part in a tuning from its next note; rejects for drums, a
+   * tuning the engine cannot make, or an engine of revision 0. */
+  setTuning(part: number, tuning: Tuning | null): Promise<void>;
+  /** Moves controller 0 to 511 of a sampler part, 0 to 1, at `time`. */
+  setController(part: number, controller: number, value: number, time?: number, channel?: number): boolean;
+  /** The frequency a key of the part sounds in its tuning, or NaN. */
+  keyFrequency(part: number, key: number): Promise<number>;
+  /** How many frames late the part sounds because of its effects (the
+   * tape), or null. */
+  partLatency(part: number): Promise<number | null>;
   setMaster(settings: Record<string, unknown>, time?: number): void;
   loadSfz(part: number, url: string, options?: { base?: string }): Promise<SfzSummary>;
   removePart(part: number): Promise<void>;

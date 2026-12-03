@@ -2,6 +2,23 @@
 // Copyright (C) 2026 Alesson Lucas Oliveira de Queiroz. Terms: LICENSE and NOTICE.md.
 // The Aratu language, compiled to WebAssembly, behind a small typed API.
 
+/** A piece's tuning: equal steps to the octave, or a temperament on a
+ * root (a pitch class), with the key that sounds a frequency. */
+export interface Tuning {
+  equal?: number;
+  temperament?:
+    | "pythagorean"
+    | "quarter_comma_meantone"
+    | "werckmeister_iii"
+    | "kirnberger_iii"
+    | "vallotti"
+    | "young"
+    | "just";
+  key?: number;
+  referenceKey: number;
+  referenceHz: number;
+}
+
 export interface Diagnostic {
   severity: "error" | "warning";
   /** UTF-16 offsets in the source, as the editor counts them. */
@@ -66,6 +83,9 @@ export interface Program {
   live: { key: string; now: boolean }[];
   tempo: number;
   meter: string;
+  /** `tuning:`, as Manguebyte's engine takes it; null for twelve equal
+   * steps at A = 440 Hz. */
+  tuning: Tuning | null;
   pickup: number;
   /** Bars in one time round of the longest line. */
   length: number;

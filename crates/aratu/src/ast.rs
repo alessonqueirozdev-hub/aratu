@@ -65,6 +65,8 @@ pub enum StmtKind {
     Meter(Meter),
     Tempo(f64),
     Key(Key),
+    /// `tuning: werckmeister iii`, `tuning: 19-edo, A = 432`.
+    Tuning(crate::tuning::Tuning),
     /// `pickup: beat 4`: the piece starts on that beat of an incomplete bar.
     Pickup(i64),
     Seed(Seed),

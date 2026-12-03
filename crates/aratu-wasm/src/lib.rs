@@ -130,6 +130,29 @@ fn describe(handle: u32, program: &Program, src: &str, lang: Lang) -> String {
 
     j.key("tempo").num(piece.tempo);
     j.key("meter").str(&piece.meter.to_string());
+    // The tuning, as Manguebyte's encodeTuning takes it; null for twelve
+    // equal steps at A = 440 Hz.
+    j.key("tuning");
+    match piece.tuning {
+        None => {
+            j.null();
+        }
+        Some(t) => {
+            j.open_obj();
+            match t.scale {
+                aratu::tuning::Scale::Equal(n) => {
+                    j.key("equal").num(f64::from(n));
+                }
+                aratu::tuning::Scale::Temperament(name) => {
+                    j.key("temperament").str(name);
+                    j.key("key").num(f64::from(t.root_in(piece.key)));
+                }
+            }
+            j.key("referenceKey").num(f64::from(t.reference_key));
+            j.key("referenceHz").num(t.reference_hz);
+            j.close_obj();
+        }
+    }
     j.key("pickup").num(piece.pickup.to_f64());
     // One time round: the longest line, for the book's rhythm grid.
     let length = piece
@@ -904,5 +927,23 @@ mod control_tests {
             text.contains("{\"name\":\"alfaia\",\"instrument\":\"drums\",\"percussion\":true,\"chain\":[\"reverb\"],\"params\":[{\"id\":\"volume\",\"value\":0.6}]}"),
             "{text}"
         );
+    }
+
+    #[test]
+    fn the_tuning_goes_to_the_editor_as_the_engine_takes_it() {
+        let (_, text) = compile_json("tuning: just\nkey: G major\nm = | c4 _ _ _ |", Lang::En);
+        assert!(
+            text.contains("\"tuning\":{\"temperament\":\"just\",\"key\":7,\"referenceKey\":69,\"referenceHz\":440}"),
+            "{text}"
+        );
+        let (_, text) = compile_json("afinação: 19-edo, lá = 432\nm = | c4 _ _ _ |", Lang::Pt);
+        assert!(
+            text.contains("\"tuning\":{\"equal\":19,\"referenceKey\":69,\"referenceHz\":432}"),
+            "{text}"
+        );
+        let (_, text) = compile_json("m = | c4 _ _ _ |", Lang::En);
+        assert!(text.contains("\"tuning\":null"), "{text}");
+        let (_, text) = compile_json("tuning: kirnberger iv\nm = | c4 _ _ _ |", Lang::Pt);
+        assert!(text.contains("não é uma afinação"), "{text}");
     }
 }

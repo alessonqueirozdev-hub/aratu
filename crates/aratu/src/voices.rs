@@ -1159,21 +1159,32 @@ pub const ALIASES: &[(&str, &str)] = &[
 
 /// The effects a chain may name: Manguebyte's, in the order it runs them.
 /// `tube` is Manguebyte's drive set up as a valve: its smooth curve, a
-/// moderate gain and the level brought back down.
+/// moderate gain and the level brought back down. The formant filter, the
+/// tape, the ring modulator, the frequency shifter, the transient shaper,
+/// the multiband compressor, the widener and the granular delay came with
+/// Manguebyte's engine of revision 1.
 pub const EFFECTS: &[&str] = &[
     "highpass",
     "lowpass",
+    "formant",
     "eq",
     "drive",
     "tube",
+    "tape",
     "bitcrush",
+    "ringmod",
+    "freqshift",
+    "transient",
     "compressor",
+    "multiband",
     "chorus",
     "flanger",
     "phaser",
     "tremolo",
     "autopan",
+    "widener",
     "delay",
+    "granular",
     "reverb",
 ];
 

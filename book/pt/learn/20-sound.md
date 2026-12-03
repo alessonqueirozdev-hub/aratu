@@ -74,6 +74,14 @@ baixo = | dó2 _ dó2 mib2 | fá2 _ sol2 sib1 |
 | `autopan` | o som indo de uma caixa de som para a outra |
 | `delay` | eco |
 | `reverb` | o som numa sala, numa igreja, num salão |
+| `formant` (ou `formante`) | uma vogal no som, A E I O U, como a boca faz |
+| `tape` (ou `fita`) | um gravador de fita: saturação quente e uma altura que balança |
+| `ringmod` | metálico, como um sino, o som multiplicado por um tom |
+| `freqshift` | cada parcial deslocado pelos mesmos hertz: desafinado de propósito |
+| `transient` (ou `transiente`) | afia ou amacia o ataque de cada nota |
+| `multiband` (ou `multibanda`) | um compressor para graves, médios e agudos separados |
+| `widener` (ou `alargador`) | abre o som entre as caixas de som |
+| `granular` | quebra o som em grãos pequenos e os espalha |
 
 ## Os números viram botões
 
@@ -147,6 +155,39 @@ e `valvula.mix`. A curva ao lado dela mostra o quanto o som é achatado, e
 brilha mais quanto mais forte ela é tocada. Como a válvula e o drive são o
 mesmo estágio, uma cadeia usa um ou o outro.
 
+## Afinação
+
+Um piano é afinado em doze passos iguais, mas por séculos a música foi
+tocada em outras afinações, e outras músicas dividem a oitava de outros
+jeitos. A linha `afinação:` escolhe uma para a peça inteira:
+
+```aratu
+tempo: 72
+tom: ré menor
+afinação: mesotônica
+órgão: keys.organ -> reverb
+órgão = | d4+f4+a4 _ _ _ | a3+c#4+e4 _ _ _ |
+```
+
+| Escreva | O que é |
+|---|---|
+| `afinação: werckmeister iii` | um temperamento barroco: cada tom tem uma cor própria |
+| `afinação: mesotônica` | a da Renascença: terças puras nos tons próximos |
+| `afinação: justa` | intervalos puros a partir da tônica |
+| `afinação: pitagórica`, `kirnberger iii`, `vallotti`, `young` | outros temperamentos históricos |
+| `afinação: 19-edo`, `afinação: 24-edo` | a oitava em 19, ou 24, passos iguais; 24 dá quartos de tom |
+| `afinação: lá = 415 Hz` | doze passos iguais com o lá em 415 Hz, a altura barroca |
+
+Um temperamento parte da tônica do `tom:` da peça; `em ré` lhe dá outra
+(`afinação: justa em ré`), e uma altura vem depois de uma vírgula:
+`afinação: werckmeister iii, lá = 415 Hz`. Com passos iguais cada tecla é
+um passo, então em `19-edo` de `c4` a `c#4` vai um dezenove avos de
+oitava. As notas são escritas como sempre; só a altura delas muda. A
+bateria não tem afinação.
+
+> Toque um acorde no `keys.harpsichord` com `afinação: mesotônica` e
+> depois com `afinação: 24-edo`, e escute as terças.
+
 ## Um número que muda num compasso
 
 Como qualquer mudança, um número pode mudar num compasso:
@@ -213,4 +254,30 @@ guitarra = | mi3 sol3 lá3 sol3 |
 guitarra: guitar.steel -> valvula -> reverb
 guitarra = | mi3 sol3 lá3 sol3 |
 guitarra.valvula.drive = 12 dB
+```
+
+Afine o cravo em Werckmeister III.
+
+```aratu exercise sound=1
+cravo: keys.harpsichord
+cravo = | c4 e4 g4 c5 |
+```
+
+```aratu answer
+afinação: werckmeister iii
+cravo: keys.harpsichord
+cravo = | c4 e4 g4 c5 |
+```
+
+Faça o sintetizador dizer O: um filtro de formantes na vogal 3.
+
+```aratu exercise sound=1
+voz: synth.saw -> reverb
+voz = | a3 c4 e4 c4 |
+```
+
+```aratu answer
+voz: synth.saw -> formante -> reverb
+voz = | a3 c4 e4 c4 |
+voz.formante.vowel = 3
 ```

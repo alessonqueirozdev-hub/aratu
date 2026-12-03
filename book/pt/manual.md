@@ -890,7 +890,7 @@ quilohertz, `40%` em porcentagem.
 
 Os efeitos são os do Manguebyte, e entram na cadeia em qualquer ordem
 (`baixo: synth.saw -> eq -> chorus -> delay`); o motor os roda sempre na
-mesma ordem, do filtro ao delay:
+mesma ordem, dos filtros ao delay granular:
 
 | Efeito | Parâmetros |
 |---|---|
@@ -904,6 +904,14 @@ mesma ordem, do filtro ao delay:
 | `tremolo`, `autopan` | `rate`, `depth`, `shape` (0 senoide, 1 triângulo, 2 quadrada, 3 e 4 serra), `sync` (em tempos) |
 | `delay` | `time` (em s ou ms), `feedback`, `mix`, `damping`, `pingpong`, `sync` (em tempos) |
 | `tube` (`valvula`) | `drive` (0 a 24 dB), `output`, `mix`: o drive do Manguebyte com a sua curva de válvula (forma 4), que achata o alto da onda antes do baixo e acrescenta harmônicos pares; numa cadeia, ou a válvula ou o drive |
+| `formant` (`formante`) | `vowel` (0 A, 1 E, 2 I, 3 O, 4 U, e as nuances entre elas), `shift` (-12 a 12 st), `gain` (dB), `mix` |
+| `tape` (`fita`) | `drive` (0 a 30 dB), `wow` e `flutter` (cents), `wow_rate`, `flutter_rate` (Hz), `asymmetry`, `drift`, `mix`; atrasa a sua parte em cerca de 9 ms |
+| `ringmod` | `frequency` (1 a 20000 Hz), `mix`, `spread` |
+| `freqshift` | `shift` (-5000 a 5000 Hz), `feedback`, `mix` |
+| `transient` (`transiente`) | `attack_gain`, `sustain_gain` (-24 a 24 dB), `attack_time`, `sustain_time` (ms) |
+| `multiband` (`multibanda`) | para `low_`, `mid_` e `high_`: `threshold`, `ratio`, `makeup`, `attack`, `release`; `knee`, e `low_freq`, `high_freq`, onde as bandas se encontram |
+| `widener` (`alargador`) | `width` (0 mono, 1 como está, 2 o mais largo), `bass_mono` (1 deixa os graves no meio), `bass_freq` |
+| `granular` | `position` (segundos atrás), `size` (ms), `density` (grãos por segundo), `pitch` (st), `mix`, `feedback`, `spray`, `pitch_spray`, `spread` |
 
 Ao lado de `eq`, `tube`, `drive`, `lowpass` e `highpass` numa cadeia, o
 editor desenha a curva do efeito com os números da parte: a resposta do
@@ -985,6 +993,25 @@ cópia do motor provisório ou um som parecido.
 
 Os parâmetros podem mudar por compasso como tudo mais: `at bar 16:
 baixo.reverb.mix = 0.65`.
+
+**Afinação.** `afinação:` (`tuning:`) afina a peça inteira; as notas são
+escritas como sempre e só a altura delas muda. Ela leva um temperamento,
+`werckmeister iii`, `mesotônica`, `justa`, `pitagórica`, `kirnberger iii`,
+`vallotti` ou `young`, que parte da tônica de `tom:` (dó quando não há)
+ou da nota depois de `em` (`afinação: justa em ré`); passos iguais na
+oitava, `19-edo` ou `24-edo`, em que cada tecla é um passo; e, depois de
+uma vírgula ou sozinha, a altura de uma nota: `afinação: werckmeister iii,
+lá = 415 Hz`, `afinação: lá = 432`. A bateria não tem afinação. O
+Manguebyte a toca a partir do seu motor de revisão 1; o motor provisório
+toca em doze passos iguais com o lá em 440 Hz.
+
+```aratu
+tempo: 72
+tom: ré menor
+afinação: mesotônica
+órgão: keys.organ -> reverb
+órgão = | d4+f4+a4 _ _ _ | a3+c#4+e4 _ _ _ |
+```
 
 ## 18. Números que se movem
 
@@ -1076,6 +1103,7 @@ pad: duck by kick 60% over 3 sixteenths
 | Escreva | Significa |
 |---|---|
 | `meter: 4/4`, `tempo: 96`, `key: A minor` | o quadro da peça |
+| `afinação: werckmeister iii`, `afinação: 19-edo, lá = 415 Hz` | a afinação: um temperamento, passos iguais, a altura do lá |
 | espaço | próximo tempo |
 | `cc`, `cccc`, `ccc` | colcheias, semicolcheias, tercina num tempo |
 | `_` | sustenta |
@@ -1157,6 +1185,7 @@ da mesma peça tocam exatamente igual.
 | `meter:` | `compasso:`, `fórmula:` | `compás:` |
 | `tempo:` | `andamento:`, `pulso:` | `pulso:` |
 | `key:` | `tom:`, `tonalidade:` | `tonalidad:`, `tono:` |
+| `tuning:` | `afinação:` | `afinación:` |
 | `pickup: beat 4` | `anacruse: tempo 4` | `anacrusa: tiempo 4` |
 | `seed` | `semente` | `semilla` |
 | `form:` | `forma:` | `forma:` |

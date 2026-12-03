@@ -207,6 +207,9 @@ pub enum Message {
     UnknownKey {
         text: String,
     },
+    UnknownTuning {
+        text: String,
+    },
     DuplicateHeader {
         name: String,
     },
@@ -572,6 +575,12 @@ impl Message {
             (UnknownKey { text }, En) => {
                 format!("`{text}` is not a key; write it like `A minor` or `F# major`")
             }
+            (UnknownTuning { text }, En) => format!(
+                "`{text}` is not a tuning; write a temperament (`werckmeister iii`, `meantone in D`, `just`), equal steps (`19-edo`), or the pitch of A (`A = 415 Hz`)"
+            ),
+            (UnknownTuning { text }, Pt) => format!(
+                "`{text}` não é uma afinação; escreva um temperamento (`werckmeister iii`, `mesotônica em ré`, `justa`), passos iguais (`19-edo`) ou a altura do lá (`lá = 415 Hz`)"
+            ),
             (UnknownKey { text }, Pt) => {
                 format!("`{text}` não é um tom; escreva como `A minor` ou `F# major`")
             }
@@ -1064,6 +1073,9 @@ impl Message {
             (TempoOutOfRange { bpm }, Es) => {
                 format!("un tempo de {bpm} está fuera de 10 a 400 pulsos por minuto")
             }
+            (UnknownTuning { text }, Es) => format!(
+                "`{text}` no es una afinación; escribe un temperamento (`werckmeister iii`, `mesotónica en re`, `justa`), pasos iguales (`19-edo`) o la altura del la (`la = 415 Hz`)"
+            ),
             (UnknownKey { text }, Es) => {
                 format!("`{text}` no es una tonalidad; escríbela como `A minor` o `F# major`")
             }

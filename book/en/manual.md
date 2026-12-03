@@ -881,7 +881,7 @@ kilohertz, `40%` in percent.
 
 The effects are Manguebyte's, and go in the chain in any order
 (`bass: synth.saw -> eq -> chorus -> delay`); the engine always runs them
-in the same order, from the filter to the delay:
+in the same order, from the filters to the granular delay:
 
 | Effect | Parameters |
 |---|---|
@@ -895,6 +895,14 @@ in the same order, from the filter to the delay:
 | `tremolo`, `autopan` | `rate`, `depth`, `shape` (0 sine, 1 triangle, 2 square, 3 and 4 saw), `sync` (in beats) |
 | `delay` | `time` (in s or ms), `feedback`, `mix`, `damping`, `pingpong`, `sync` (in beats) |
 | `tube` (`valvula`) | `drive` (0 to 24 dB), `output`, `mix`: Manguebyte's drive with its tube curve (shape 4), which flattens the top of the wave sooner than the bottom and adds even harmonics; a chain has the tube or the drive |
+| `formant` | `vowel` (0 A, 1 E, 2 I, 3 O, 4 U, and the shades between), `shift` (-12 to 12 st), `gain` (dB), `mix` |
+| `tape` | `drive` (0 to 30 dB), `wow` and `flutter` (cents), `wow_rate`, `flutter_rate` (Hz), `asymmetry`, `drift`, `mix`; it puts its part about 9 ms late |
+| `ringmod` | `frequency` (1 to 20000 Hz), `mix`, `spread` |
+| `freqshift` | `shift` (-5000 to 5000 Hz), `feedback`, `mix` |
+| `transient` | `attack_gain`, `sustain_gain` (-24 to 24 dB), `attack_time`, `sustain_time` (ms) |
+| `multiband` | for `low_`, `mid_` and `high_`: `threshold`, `ratio`, `makeup`, `attack`, `release`; `knee`, and `low_freq`, `high_freq`, where the bands meet |
+| `widener` | `width` (0 mono, 1 as it is, 2 widest), `bass_mono` (1 keeps the lows in the middle), `bass_freq` |
+| `granular` | `position` (seconds back), `size` (ms), `density` (grains a second), `pitch` (st), `mix`, `feedback`, `spray`, `pitch_spray`, `spread` |
 
 Beside `eq`, `tube`, `drive`, `lowpass` and `highpass` in a chain, the
 editor draws the effect's curve from the part's numbers: the response of
@@ -978,6 +986,25 @@ or a similar sound.
 
 Parameters can change by bar like anything else: `at bar 16:
 bass.reverb.mix = 0.65`.
+
+**Tuning.** `tuning:` tunes the whole piece; the notes are written as
+always and only their pitch changes. It takes a temperament,
+`werckmeister iii`, `meantone`, `just`, `pythagorean`, `kirnberger iii`,
+`vallotti` or `young`, which starts from the tonic of `key:` (C when there
+is none) or from the note after `in` (`tuning: just in D`); equal steps to
+the octave, `19-edo` or `24-edo`, where each key is one step; and, after a
+comma or alone, the pitch of a note: `tuning: werckmeister iii, A = 415
+Hz`, `tuning: A = 432`. Drums have no tuning. Manguebyte plays it from its
+engine of revision 1 on; the stand-in plays twelve equal steps at A =
+440 Hz.
+
+```aratu
+tempo: 72
+key: D minor
+tuning: meantone
+organ: keys.organ -> reverb
+organ = | d4+f4+a4 _ _ _ | a3+c#4+e4 _ _ _ |
+```
 
 ## 18. Numbers that move
 
@@ -1068,6 +1095,7 @@ pad: duck by kick 60% over 3 sixteenths
 | Write | Means |
 |---|---|
 | `meter: 4/4`, `tempo: 96`, `key: A minor` | the frame of the piece |
+| `tuning: werckmeister iii`, `tuning: 19-edo, A = 415 Hz` | the tuning: a temperament, equal steps, the pitch of A |
 | space | next beat |
 | `cc`, `cccc`, `ccc` | eighths, sixteenths, a triplet in one beat |
 | `_` | hold |
@@ -1149,6 +1177,7 @@ play exactly the same.
 | `meter:` | `compasso:`, `fórmula:` | `compás:` |
 | `tempo:` | `andamento:`, `pulso:` | `pulso:` |
 | `key:` | `tom:`, `tonalidade:` | `tonalidad:`, `tono:` |
+| `tuning:` | `afinação:` | `afinación:` |
 | `pickup: beat 4` | `anacruse: tempo 4` | `anacrusa: tiempo 4` |
 | `seed` | `semente` | `semilla` |
 | `form:` | `forma:` | `forma:` |

@@ -1319,3 +1319,35 @@ difference between samples in the job's summary, with both renders as WAV
 files kept for two weeks. It fails if a piece goes silent or its RMS moves
 by more than a decibel; the last bits are reported, not judged. It is a
 check for a person to listen with, not a replacement.
+
+## Tunings and eight more effects (3 December 2026)
+
+Manguebyte's browser engine of revision 1 (Manguebyte #61, 711ed45) plays
+eight more effects and tunings, and moves a sampler's controllers. Aratu
+takes the first two.
+
+**The effects** are names in a chain like the others, with their numbers
+in the parameter table at Manguebyte's ranges: `formant` (`formante`),
+`tape` (`fita`, `cinta`), `ringmod`, `freqshift`, `transient`
+(`transiente`, `transitorio`), `multiband` (`multibanda`), `widener`
+(`alargador`) and `granular`. The engine runs them in its own order,
+which `voices::EFFECTS` follows. The stand-in has none of them; the tape
+puts its part about 9 ms late, which Manguebyte reports and nothing yet
+corrects.
+
+**`tuning:`** (`afinação:`, `afinación:`) is a line of the frame, beside
+`key:`: a temperament (`werckmeister iii`, `meantone`, `just`, and the
+others Manguebyte names), equal steps (`19-edo`), and the pitch of a note
+(`A = 415 Hz`), in any order after commas. A temperament starts from the
+tonic of the key unless `in D` says otherwise, since a musician tunes to
+the key the piece is in. The language goes on writing keys: the schedule,
+the checks and the exercises' notes do not depend on the tuning, and the
+editor hands it to every Manguebyte part that plays notes
+(`engine.setTuning`); drums have none, and the stand-in, and a DAW plugin
+older than revision 1, play twelve equal steps. A sound exercise compares
+the tuning as it is written out (`werckmeister iii in C`).
+
+**Controllers** are not in the language yet: they move what an SFZ
+instrument binds with `_onccN`, and none of Aratu's recorded voices binds
+anything. The sustain pedal (controller 64) on the sampled pianos is the
+likely first use.

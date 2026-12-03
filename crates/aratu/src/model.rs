@@ -17,6 +17,9 @@ pub struct Piece {
     pub meter: Meter,
     pub tempo: f64,
     pub key: Option<Key>,
+    /// `tuning:`, which Manguebyte's engine plays; none is twelve equal
+    /// steps at A = 440 Hz.
+    pub tuning: Option<crate::tuning::Tuning>,
     /// The length of the pickup bar in beats; zero when there is none.
     pub pickup: Ratio,
     pub seed: Seed,
@@ -375,6 +378,7 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
         meter: Meter::COMMON,
         tempo: 120.0,
         key: None,
+        tuning: None,
         pickup: Ratio::ZERO,
         seed: Seed::Fixed(1),
         parts: Vec::new(),
@@ -418,6 +422,10 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
             StmtKind::Key(k) => {
                 piece.key = Some(*k);
                 "key"
+            }
+            StmtKind::Tuning(t) => {
+                piece.tuning = Some(*t);
+                "tuning"
             }
             StmtKind::Pickup(b) => {
                 pickup_beat = Some((*b, s.span));

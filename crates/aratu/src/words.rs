@@ -32,6 +32,7 @@ pub const SYNONYMS: &[(&str, &[&str])] = &[
     ("meter", &["compasso", "formula", "metrica", "compas"]),
     ("tempo", &["andamento", "pulso", "bpm"]),
     ("key", &["tom", "tonalidade", "tonalidad", "tono"]),
+    ("tuning", &["afinacao", "afinacion"]),
     ("pickup", &["anacruse", "anacrusa"]),
     ("seed", &["semente", "semilla"]),
     ("form", &["forma", "estrutura", "estructura"]),
@@ -102,6 +103,11 @@ pub const SYNONYMS: &[(&str, &[&str])] = &[
     ("breakdown", &["quebra", "quiebre"]),
     // Effects.
     ("tube", &["valvula"]),
+    ("formant", &["formante"]),
+    ("tape", &["fita", "cinta"]),
+    ("transient", &["transiente", "transitorio"]),
+    ("multiband", &["multibanda"]),
+    ("widener", &["alargador"]),
     // Drawings under a line.
     ("wave", &["onda"]),
     ("roll", &["rolo", "rollo"]),

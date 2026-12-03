@@ -97,6 +97,12 @@ impl Json {
         self
     }
 
+    pub fn null(&mut self) -> &mut Json {
+        self.before_value();
+        self.out.push_str("null");
+        self
+    }
+
     pub fn finish(self) -> String {
         self.out
     }

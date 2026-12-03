@@ -15,7 +15,7 @@
 // with the DAW; the browser then makes no sound of its own. A part's voice is the code at the head of its chain
 // (`bass: bass.slap -> reverb`), from the catalogue in the crate.
 
-import type { AratuEvent, BarInfo, ParamValue, PartInfo, Program, VoiceCatalogue } from "./aratu";
+import type { AratuEvent, BarInfo, ParamValue, PartInfo, Program, Tuning, VoiceCatalogue } from "./aratu";
 import { type Instrument, ManguebyteEngine, type PresetKind } from "../public/manguebyte/engine.js";
 import { AratuBridge } from "../public/manguebyte/bridge.js";
 import { detailOf, limited } from "./download";
@@ -272,6 +272,15 @@ const MB_EFFECTS = new Set([
   "tremolo",
   "autopan",
   "delay",
+  // Revision 1 of Manguebyte's engine.
+  "formant",
+  "tape",
+  "ringmod",
+  "freqshift",
+  "transient",
+  "multiband",
+  "widener",
+  "granular",
 ]);
 
 /** The tube: Manguebyte's drive with its tube curve (shape 4, a tanh
@@ -534,6 +543,8 @@ export class Engine {
   /** Manguebyte's engine, made when a part first needs it. */
   private mbEngine: Promise<ManguebyteEngine | null> | null = null;
   private mbLive: ManguebyteEngine | null = null;
+  /** The piece's tuning, which every Manguebyte part that plays notes gets. */
+  private tuning: Tuning | null = null;
   /** Where Manguebyte's output joins the stand-in's on the way out. */
   private readonly mbOut: GainNode;
   /** The DAW the parts play in, through the Aratu Bridge plugin on this
@@ -697,6 +708,26 @@ export class Engine {
   configure(program: Program, playing = false): void {
     const moving = new Set(playing ? program.moving.map((m) => `${m.part}	${m.id}`) : []);
     for (const part of program.parts) this.configurePart(part, program.params, moving);
+    const tuning = program.tuning ?? null;
+    if (JSON.stringify(tuning) !== JSON.stringify(this.tuning)) {
+      this.tuning = tuning;
+      for (const c of this.chains.values()) {
+        for (const part of [c.mb, c.next]) if (part?.made) void this.tuneMb(part);
+      }
+    }
+  }
+
+  /** Gives a Manguebyte part the piece's tuning (`tuning:`). Drums have
+   * none, and an engine of revision 0 cannot: they play as written, in
+   * twelve equal steps, as the stand-in always does. */
+  private async tuneMb(part: MbPart): Promise<void> {
+    const engine = this.mbLive;
+    if (!engine || engine.revision < 1 || KIT_KINDS.has(part.kind)) return;
+    try {
+      await engine.setTuning(part.index, this.tuning);
+    } catch (error) {
+      console.warn("Manguebyte:", error);
+    }
   }
 
   private configurePart(part: PartInfo, globals: ParamValue[], moving: Set<string>): void {
@@ -1047,6 +1078,9 @@ export class Engine {
       throw new Error("the DAW was let go while connecting");
     }
     this.daw.bridge = bridge;
+    // A plugin from before tunings says so: the piece then plays in twelve
+    // equal steps there.
+    await bridge.queryRevision();
     bridge.onstate = (state) => {
       if (state === "closed" || state === "error") {
         if (this.daw?.bridge === bridge) this.mbLive = null;
@@ -1160,6 +1194,7 @@ export class Engine {
       const now = this.ctx.currentTime;
       if (want.preset) engine.setPreset(part.index, part.kind as PresetKind, want.preset, now);
       for (const [id, v] of Object.entries(want.knobs ?? {})) engine.setParam(part.index, id, v, now);
+      if (this.tuning) await this.tuneMb(part);
       if (sampled) {
         await limited(engine.loadSfz(part.index, `samples/${voice}/voice.sfz`, { base: this.base }));
         if (c.next !== part) return this.dropPart(part);

@@ -76,6 +76,14 @@ bass = | c2 _ c2 eb2 | f2 _ g2 bb1 |
 | `autopan` | the sound moving from one speaker to the other |
 | `delay` | echo |
 | `reverb` | the sound in a room, a church, a hall |
+| `formant` | a vowel in the sound, A E I O U, as a mouth shapes it |
+| `tape` | a tape recorder: warm saturation and a pitch that wavers |
+| `ringmod` | metallic, like a bell, the sound multiplied by a tone |
+| `freqshift` | every partial moved by the same hertz: out of tune on purpose |
+| `transient` | sharpens or softens the attack of each note |
+| `multiband` | a compressor for the lows, the mids and the highs apart |
+| `widener` | opens the sound out between the speakers |
+| `granular` | breaks the sound into small grains and scatters them |
 
 ## Numbers become knobs
 
@@ -150,6 +158,39 @@ curve beside it shows how much the sound is flattened, and glows the
 harder it is driven. The tube and the drive are the same stage, so a
 chain uses one or the other.
 
+## Tuning
+
+A piano is tuned in twelve equal steps, but music was played for
+centuries in other tunings, and other musics divide the octave in other
+ways. The line `tuning:` chooses one for the whole piece:
+
+```aratu
+tempo: 72
+key: D minor
+tuning: meantone
+organ: keys.organ -> reverb
+organ = | d4+f4+a4 _ _ _ | a3+c#4+e4 _ _ _ |
+```
+
+| Write | What it is |
+|---|---|
+| `tuning: werckmeister iii` | a Baroque temperament: every key has a colour of its own |
+| `tuning: meantone` | the Renaissance's: pure thirds in the nearby keys |
+| `tuning: just` | pure intervals from the tonic |
+| `tuning: pythagorean`, `kirnberger iii`, `vallotti`, `young` | other historical temperaments |
+| `tuning: 19-edo`, `tuning: 24-edo` | the octave in 19, or 24, equal steps; 24 gives quarter tones |
+| `tuning: A = 415 Hz` | twelve equal steps with A at 415 Hz, Baroque pitch |
+
+A temperament starts from the tonic of the piece's `key:`; `in D` gives it
+another (`tuning: just in D`), and a pitch goes after a comma:
+`tuning: werckmeister iii, A = 415 Hz`. With equal steps each key is one
+step, so in `19-edo` from `c4` to `c#4` is a nineteenth of an octave. The
+notes are written as always; only their pitch changes. Drums have no
+tuning.
+
+> Play a chord on `keys.harpsichord` with `tuning: meantone` and then with
+> `tuning: 24-edo`, and listen to the thirds.
+
 ## A number that changes at a bar
 
 Like any change, a number can change at a bar:
@@ -216,4 +257,30 @@ guitar = | e3 g3 a3 g3 |
 guitar: guitar.steel -> tube -> reverb
 guitar = | e3 g3 a3 g3 |
 guitar.tube.drive = 12 dB
+```
+
+Tune the harpsichord in Werckmeister III.
+
+```aratu exercise sound=1
+harpsichord: keys.harpsichord
+harpsichord = | c4 e4 g4 c5 |
+```
+
+```aratu answer
+tuning: werckmeister iii
+harpsichord: keys.harpsichord
+harpsichord = | c4 e4 g4 c5 |
+```
+
+Make the synthesizer say O: a formant filter on the vowel 3.
+
+```aratu exercise sound=1
+lead: synth.saw -> reverb
+lead = | a3 c4 e4 c4 |
+```
+
+```aratu answer
+lead: synth.saw -> formant -> reverb
+lead = | a3 c4 e4 c4 |
+lead.formant.vowel = 3
 ```

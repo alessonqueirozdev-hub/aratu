@@ -95,6 +95,8 @@ pub enum Problem {
         expected: String,
         found: String,
     },
+    /// The piece's tuning, as written (`tuning:`), the expected and the found.
+    Tuning { expected: String, found: String },
     /// A part should go through an effect (`missing`), or should not.
     Effect {
         part: String,
@@ -421,6 +423,14 @@ fn same_number(id: &str, a: f64, b: f64) -> bool {
 /// its notes.
 fn sound(student: &Piece, answer: &Piece) -> Vec<Problem> {
     let mut problems = Vec::new();
+    let tuning = |p: &Piece| p.tuning.unwrap_or_default().describe(p.key);
+    let (ta, ts) = (tuning(answer), tuning(student));
+    if ta != ts {
+        problems.push(Problem::Tuning {
+            expected: ta,
+            found: ts,
+        });
+    }
     let mut seen: Vec<&str> = Vec::new();
     for a in answer.all_parts() {
         if seen.contains(&a.name.as_str()) {
@@ -896,6 +906,14 @@ impl Problem {
                     Lang::En => format!("The part {part} should play {e}, but plays {f}."),
                 }
             }
+            Problem::Tuning {
+                ref expected,
+                ref found,
+            } => match lang {
+                Lang::Pt => format!("A afinação devia ser {expected}, mas é {found}."),
+                Lang::Es => format!("La afinación debería ser {expected}, pero es {found}."),
+                Lang::En => format!("The tuning should be {expected}, but is {found}."),
+            },
             Problem::Effect {
                 ref part,
                 ref effect,
