@@ -798,8 +798,12 @@ piezas** las lista todas, para abrir, renombrar o borrar. Una pieza tiene
 como mucho 64 KB, y su nombre y sus comentarios pasan por la moderación de
 MusiMind. Abrir un ejemplo, un enlace compartido o una pieza del libro
 deja la pieza de la cuenta como estaba. La sesión es un token de acceso de
-pocos minutos y un token de renovación que se cambia por un par nuevo
-cuando se acaba, guardados en este navegador; **Salir** la termina. El
+pocos minutos (guardado en este navegador) y un token de renovación que la
+API guarda en una cookie que la página no puede leer, que se cambia por un
+token de acceso nuevo cuando se acaba; **Salir** la termina. **Continuar con
+Google** abre la misma cuenta por Google; la primera entrada por Google
+todavía pide la fecha de nacimiento, un responsable para menores de 18 y la
+aceptación de los términos antes de crear la cuenta. El
 botón solo aparece donde la API de MusiMind responde junto al editor (en
 `/api`).
 
