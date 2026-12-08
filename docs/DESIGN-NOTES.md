@@ -1351,3 +1351,35 @@ the tuning as it is written out (`werckmeister iii in C`).
 instrument binds with `_onccN`, and none of Aratu's recorded voices binds
 anything. The sustain pedal (controller 64) on the sampled pianos is the
 likely first use.
+
+## More sounds, and the panel by category (8 December 2026)
+
+The Sounds panel was one list of 133 voices. It is now a list of
+categories (the families), each folding open to its groups, which the
+Rust catalogue defines (`voices::GROUPS`: `keys.pianos`, `keys.organs`,
+`drums.brazilian` and so on) so that the panel, the book and a later
+editor feature share them. The search looks in everything and opens what
+matches; which categories the viewer opened is kept in `localStorage`
+(`aratu.sounds.open`), and the panel works without it. The sections are
+native `details`, so the keyboard and screen readers work.
+
+159 voices were added, none of them downloads: each is a named setting of
+an instrument Manguebyte's engine already has (its preset and knobs), and
+some have effects of their own (`fx` in `MB_VOICES`: a chorus on the
+accordion, tape on `drums.lofi_tape`). Voice effects never include the
+filters, the delay or the reverb, because the part's defaults set those
+after the voice does. A chain that names an effect the voice has keeps the
+voice's numbers.
+
+`scripts/voices-render.mjs` (part of `npm run smoke`) renders every
+voice Manguebyte plays by itself, each in an engine of its own (the shared
+reverb and limiter remember the voice before), and fails on a silent,
+clipped or non-finite voice, one more than 12 dB from the typical level,
+or two voices that are almost one sound. `--audio=` and `--json=` hash the
+render, which proved that the 117 voices there before are bit for bit what
+they were.
+
+The bare voice codes (`flute`, `clarinet`, `sax`, `trumpet`, `trombone`)
+were played by the triangle stand-in, because the editor took a code with
+no dot for "no voice written" except `harp` and `harmonica`. It now asks
+the table of voices.

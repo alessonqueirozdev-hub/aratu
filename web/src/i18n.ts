@@ -295,9 +295,9 @@ const words = {
   // The Sounds panel.
   sounds: { pt: "Sons", es: "Sonidos", en: "Sounds" },
   soundsHelp: {
-    pt: "Cada som tem um código. Escreva-o depois do nome da parte, como em baixo: bass.slap, ou clique no código para colocá-lo onde está o cursor. ▶ toca um compasso dele.",
-    es: "Cada sonido tiene un código. Escríbelo después del nombre de la parte, como en bajo: bass.slap, o haz clic en el código para ponerlo donde está el cursor. ▶ toca un compás.",
-    en: "Each sound has a code. Write it after the part's name, as in bass: bass.slap, or click the code to put it where the cursor is. ▶ plays a bar of it.",
+    pt: "Escolha uma categoria e abra-a para ver os sons. Cada som tem um código. Escreva-o depois do nome da parte, como em baixo: bass.slap, ou clique no código para colocá-lo onde está o cursor. ▶ toca um compasso dele.",
+    es: "Elige una categoría y ábrela para ver los sonidos. Cada sonido tiene un código. Escríbelo después del nombre de la parte, como en bajo: bass.slap, o haz clic en el código para ponerlo donde está el cursor. ▶ toca un compás.",
+    en: "Pick a category and open it to see its sounds. Each sound has a code. Write it after the part's name, as in bass: bass.slap, or click the code to put it where the cursor is. ▶ plays a bar of it.",
   },
   soundSearch: { pt: "Buscar um som", es: "Buscar un sonido", en: "Find a sound" },
   soundNone: { pt: "Nenhum som com esse nome.", es: "Ningún sonido con ese nombre.", en: "No sound by that name." },

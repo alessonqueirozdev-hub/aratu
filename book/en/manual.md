@@ -916,7 +916,7 @@ are not there yet.
 `bass: bass.slap -> reverb`, `drums: drums.808`, `piano: piano.grand`. The
 **Sounds** panel, beside the messages in Play, lists them all by family
 (drum kits, keyboards, mallets and bells, plucked strings, bowed strings,
-basses, winds, voices, synthesizers), plays a bar of each and puts the code in the text with a
+basses, winds, voices, synthesizers), each a category that opens with a click and divides into groups (the pianos, the organs, the Brazilian percussion…), with more than two hundred and seventy sounds; the search opens the categories where it finds something and the panel remembers the ones left open. It plays a bar of each and puts the code in the text with a
 click. A code that does not exist is reported, with the closest one: *"did
 you mean `bass.slap`?"*. Without a code, drums, guitar and chords pick
 their own.

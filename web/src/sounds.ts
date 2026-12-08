@@ -22,7 +22,11 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 };
 
+/** Where this browser keeps which categories of the panel are open. */
+const OPEN_KEY = "aratu.sounds.open";
+
 export class SoundsPanel {
+  private open: Set<string> | null = null;
   private catalogue: VoiceCatalogue | null = null;
   private filter = "";
   private stopPreview: (() => void) | null = null;
@@ -92,17 +96,76 @@ export class SoundsPanel {
     box.innerHTML = "";
     let shown = 0;
     for (const family of this.catalogue.families) {
-      const voices = family.voices.filter(
-        (v) => !q || v.code.includes(q) || v.name.toLowerCase().includes(q) || family.name.toLowerCase().includes(q),
-      );
-      if (voices.length === 0) continue;
-      box.append(el("h3", "sound-family", family.name));
-      for (const v of voices) {
-        box.append(this.row(v, family.code === "drums"));
-        shown++;
+      const groups = family.groups
+        .map((g) => ({
+          g,
+          voices: g.voices.filter(
+            (v) =>
+              !q ||
+              v.code.includes(q) ||
+              v.name.toLowerCase().includes(q) ||
+              g.name.toLowerCase().includes(q) ||
+              family.name.toLowerCase().includes(q),
+          ),
+        }))
+        .filter((x) => x.voices.length > 0);
+      if (groups.length === 0) continue;
+      const count = groups.reduce((n, x) => n + x.voices.length, 0);
+      // Searching opens what matches; otherwise each category is as it was left.
+      const category = this.fold(family.code, family.name, count, "sound-family", q !== "");
+      const single = groups.length === 1;
+      for (const { g, voices } of groups) {
+        let into: HTMLElement = category.body;
+        if (!single) {
+          const group = this.fold(g.code, g.name, voices.length, "sound-group", q !== "");
+          category.body.append(group.root);
+          into = group.body;
+        }
+        for (const v of voices) {
+          into.append(this.row(v, family.code === "drums"));
+          shown++;
+        }
       }
+      box.append(category.root);
     }
     if (shown === 0) box.append(el("p", "sound-none", tr("soundNone", lang)));
+  }
+
+  /** A folding section: a native `details`, which the keyboard and screen
+   * readers already know. Its open state is kept for this viewer. */
+  private fold(code: string, name: string, count: number, cls: string, searching: boolean) {
+    const root = el("details", cls);
+    root.dataset.fold = code;
+    root.open = searching || this.opened().has(code);
+    const head = el("summary", `${cls}-name`);
+    head.append(el("span", "", name), el("span", "sound-count", String(count)));
+    const body = el("div", `${cls}-body`);
+    root.append(head, body);
+    root.ontoggle = () => {
+      // A search opens sections without the viewer asking: not remembered.
+      if (this.filter.trim() !== "") return;
+      const now = this.opened();
+      if (root.open) now.add(code);
+      else now.delete(code);
+      try {
+        localStorage.setItem(OPEN_KEY, JSON.stringify([...now]));
+      } catch {
+        // Without storage the sections open as they are shown.
+      }
+    };
+    return { root, body };
+  }
+
+  /** The categories and groups the viewer has left open. */
+  private opened(): Set<string> {
+    if (this.open) return this.open;
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(OPEN_KEY) ?? "[]");
+      this.open = new Set(Array.isArray(saved) ? saved.filter((x): x is string => typeof x === "string") : []);
+    } catch {
+      this.open = new Set();
+    }
+    return this.open;
   }
 
   private row(v: VoiceInfo, kit: boolean): HTMLElement {

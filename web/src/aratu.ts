@@ -309,8 +309,15 @@ export interface VoiceInfo {
   demo: string;
 }
 
+/** A family of voices (a category in the Sounds panel), in groups. */
+export interface VoiceFamily {
+  code: string;
+  name: string;
+  groups: { code: string; name: string; voices: VoiceInfo[] }[];
+}
+
 export interface VoiceCatalogue {
-  families: { code: string; name: string; voices: VoiceInfo[] }[];
+  families: VoiceFamily[];
   /** Short names kept from before the catalogue, and what they play. */
   aliases: Record<string, string>;
 }

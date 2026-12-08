@@ -114,10 +114,12 @@ async function renderPiece(dir, out, id) {
   /** The editor's mbChain: the effects a chain names, switched on. */
   async function setChain(c) {
     const effects = {};
+    const own = voices[c.voice]?.fx ?? {};
+    for (const [e, numbers] of Object.entries(own)) effects[e] = { ...numbers };
     for (const e of c.effects) {
       if (e === "tube") effects.drive ??= { ...tube };
-      else if (e === "drive") effects.drive = {};
-      else if (effectNames.has(e)) effects[e] = {};
+      else if (e === "drive") effects.drive = { ...own.drive };
+      else if (effectNames.has(e)) effects[e] = { ...own[e] };
     }
     await engine.setEffects(c.index, effects);
   }
@@ -171,7 +173,7 @@ async function renderPiece(dir, out, id) {
   // its instrument gets, its effects, the defaults and the numbers written.
   for (const part of program.parts) {
     const head = part.chain[0] ?? "";
-    const known = head.includes(".") || head === "harp" || head === "harmonica";
+    const known = head.includes(".") || head in voices || existsSync(join(pub, "samples", head, "voice.sfz"));
     const isBass = /bass|baixo|bajo/i.test(part.name);
     const voice = known
       ? head

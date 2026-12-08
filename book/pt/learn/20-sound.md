@@ -19,15 +19,15 @@ estala. Os códigos têm duas partes, a família e o instrumento:
 
 | Família | Alguns sons |
 |---|---|
-| teclados | `piano.grand`, `piano.upright`, `keys.epiano`, `keys.organ`, `keys.harpsichord` |
-| percussão de teclas e sinos | `mallets.marimba`, `mallets.vibraphone`, `mallets.celesta`, `mallets.steelpan`, `bells.tubular` |
-| cordas dedilhadas | `guitar.nylon`, `guitar.steel`, `harp` |
-| cordas de arco | `strings.violin`, `strings.viola`, `strings.cello`, `strings.bass`, `strings.section`, `strings.violin_pizz` |
-| baixos | `bass.finger`, `bass.slap`, `bass.808`, `bass.acid`, `bass.synth` |
-| sopros | `flute`, `clarinet`, `sax`, `trumpet`, `trombone`, `sax.tenor`, `recorder.alto` |
-| vozes | `choir.aah`, `choir.ooh`, `voice.solo` |
-| sintetizadores | `synth.saw`, `synth.pad`, `synth.supersaw`, `poly.trance_supersaw`, `poly.reese`, `poly.house_pluck`, `poly.string_machine` |
-| baterias | `drums.kit`, `drums.808`, `drums.909`, `drums.606`, `drums.cr78`, `drums.trap`, `drums.house`, `drums.techno`, `drums.dnb`, `drums.lofi`, `drums.acoustic`, `drums.alesson` |
+| teclados | `piano.grand`, `piano.upright`, `piano.honky_tonk`, `keys.epiano`, `keys.rhodes`, `keys.organ`, `organ.gospel`, `keys.accordion`, `keys.harpsichord` |
+| percussão de teclas e sinos | `mallets.marimba`, `mallets.vibraphone`, `mallets.celesta`, `mallets.steelpan`, `mallets.mbira`, `mallets.music_box`, `bells.tubular`, `bells.church` |
+| cordas dedilhadas | `guitar.nylon`, `guitar.steel`, `guitar.flamenco`, `guitar.cavaquinho`, `guitar.banjo`, `world.oud`, `world.sitar`, `harp` |
+| cordas de arco | `strings.violin`, `strings.viola`, `strings.cello`, `strings.bass`, `strings.section`, `strings.violin_pizz`, `strings.rabeca`, `strings.section_swell` |
+| baixos | `bass.finger`, `bass.slap`, `bass.fretless`, `bass.808`, `bass.dub`, `bass.acid`, `bass.squelch`, `bass.synth`, `bass.fm` |
+| sopros | `flute`, `flute.pan`, `flute.pife`, `clarinet`, `sax`, `sax.smooth`, `trumpet`, `trumpet.muted`, `trombone`, `sax.tenor`, `recorder.alto` |
+| vozes | `choir.aah`, `choir.ooh`, `choir.whisper`, `voice.solo`, `voice.opera`, `voice.chop` |
+| sintetizadores | `synth.saw`, `synth.pad`, `synth.supersaw`, `lead.theremin`, `lead.80s`, `pad.warm_slow`, `pluck.soft`, `brass.fat`, `fx.storm`, `poly.reese`, `poly.string_machine` |
+| baterias | `drums.kit`, `drums.808`, `drums.909`, `drums.lofi`, `drums.jazz`, `drums.rock`, `drums.samba`, `drums.maracatu`, `drums.acoustic`, `drums.alesson` |
 
 Abra o painel **Sons**, ao lado das mensagens em Tocar, para ouvir cada um
 e pôr o código no texto com um clique. Todos tocam pelo motor do
@@ -44,6 +44,28 @@ famosas (`drums.808`, `drums.909`, `drums.606`, `drums.cr78`) e estilos
 as peças têm os mesmos nomes em todas, então trocar o kit não muda o
 ritmo. Cordas de arco, sopros e coro são modelados enquanto tocam, sem
 nada para baixar.
+
+O painel **Sons** organiza tudo em **categorias** (as famílias da tabela) que se
+abrem com um clique, e dentro delas em **grupos**: nos teclados, os pianos, os
+elétricos, os órgãos e as palhetas; nas baterias, as eletrônicas, as acústicas e a
+percussão brasileira. O Aratu guarda quais você deixou abertas. A busca olha
+todas de uma vez e abre as que acham algo.
+
+Além dos sons-base há variações prontas, feitas com o que o motor já sabe
+fazer, sem nada para baixar: `piano.lofi`, `organ.gospel`, `keys.accordion`,
+`guitar.viola_caipira`, `strings.rabeca`, `flute.pife`, `drums.samba`,
+`drums.maracatu`, `lead.theremin`, `pad.warm_slow`, `bass.dub`. Algumas
+levam efeitos próprios (o coro do acordeão, a fita do `drums.lofi_tape`); os
+instrumentos do mundo (`world.oud`, `world.koto`, `world.sitar`) são
+aproximações modeladas, não gravações.
+
+```aratu
+tempo: 96
+sanfona: keys.accordion
+baixo: bass.pick
+sanfona = | [c4 e4 g4] _ _ _ | [f4 a4 c5] _ _ _ |
+baixo = | c2 _ g2 _ | f2 _ c2 _ |
+```
 
 > Troque `drums: drums.808` por `drums.909` e depois por `drums.lofi`
 > num ritmo seu. Depois ponha a melodia num `flute` e num `strings.violin`.

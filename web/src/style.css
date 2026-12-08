@@ -1384,15 +1384,76 @@ button:active {
   line-height: 1.45;
 }
 
-.sound-family {
-  margin: 16px 0 4px;
-  padding-bottom: 3px;
+.sound-family,
+.sound-group {
+  margin: 0;
   border-bottom: 1px solid var(--line);
+}
+
+.sound-family-name,
+.sound-group-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 2px;
   color: var(--muted);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sound-family-name::-webkit-details-marker,
+.sound-group-name::-webkit-details-marker {
+  display: none;
+}
+
+.sound-family-name > span:first-child::before,
+.sound-group-name > span:first-child::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.2em;
+  transition: transform 0.12s;
+}
+
+.sound-family[open] > .sound-family-name > span:first-child::before,
+.sound-group[open] > .sound-group-name > span:first-child::before {
+  transform: rotate(90deg);
+}
+
+.sound-family-name:focus-visible,
+.sound-group-name:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.sound-group-name {
+  padding-left: 14px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.sound-count {
+  flex: none;
+  padding: 0 7px;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.sound-family-body {
+  padding-bottom: 6px;
+}
+
+.sound-group-body {
+  padding: 0 0 4px 14px;
 }
 
 .sound-row {

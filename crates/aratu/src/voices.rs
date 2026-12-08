@@ -147,6 +147,23 @@ const TRAP: &str = "hh = cccc cccc cccc cccc\nbd = b - - b\nclap = - p - p";
 /// For the instruments that start above middle C (the xylophone from G4, the
 /// alto recorder from F4): they play at the pitch written.
 const HIGH: &str = "| c5 e5 g5 c6 |";
+const SLAP: &str = "| e2 E3 e2 E3 |";
+const ACID: &str = "| c2 c3 c2 eb2 |";
+const GONG: &str = "| c3 _ _ _ |";
+/// The Brazilian kits: their own percussion, on top of the kit.
+const SAMBA: &str = "surdo = m O m O
+tamborim = o-oo -oo- o-oo -oo-
+pandeiro = pdtd pdtd pdtd pdtd
+shaker = Ssss Ssss Ssss Ssss";
+const BAIAO: &str = "zabumba = | o - -o m |
+triangle = fo fo fo fo
+agogo = a g ag -";
+const MARACATU: &str = "alfaia = o m o m
+gongue = o - o o
+sd = - - s -";
+const BOSSA: &str = "bd = b - b -
+sd = - - s s
+hh = cc cc cc cc";
 
 pub const VOICES: &[Voice] = &[
     v(
@@ -1144,7 +1161,1872 @@ pub const VOICES: &[Voice] = &[
         ["Sirene", "Sirena", "Siren"],
         HIT,
     ),
+    v(
+        "drums.808_boom",
+        Drums,
+        Synthesized,
+        ["Bateria 808 grave", "Batería 808 grave", "Deep 808 kit"],
+        BEAT,
+    ),
+    v(
+        "drums.909_punch",
+        Drums,
+        Synthesized,
+        [
+            "Bateria 909 com punch",
+            "Batería 909 con punch",
+            "Punchy 909 kit",
+        ],
+        BEAT,
+    ),
+    v(
+        "drums.trap_dark",
+        Drums,
+        Synthesized,
+        [
+            "Bateria trap sombria",
+            "Batería trap oscura",
+            "Dark trap kit",
+        ],
+        TRAP,
+    ),
+    v(
+        "drums.lofi_tape",
+        Drums,
+        Synthesized,
+        [
+            "Bateria lo-fi em fita",
+            "Batería lo-fi en cinta",
+            "Tape lo-fi kit",
+        ],
+        BEAT,
+    ),
+    v(
+        "drums.industrial",
+        Drums,
+        Synthesized,
+        ["Bateria industrial", "Batería industrial", "Industrial kit"],
+        FOUR,
+    ),
+    v(
+        "drums.synthwave",
+        Drums,
+        Synthesized,
+        ["Bateria synthwave", "Batería synthwave", "Synthwave kit"],
+        BEAT,
+    ),
+    v(
+        "drums.jazz",
+        Drums,
+        Synthesized,
+        ["Bateria de jazz", "Batería de jazz", "Jazz kit"],
+        BEAT,
+    ),
+    v(
+        "drums.rock",
+        Drums,
+        Synthesized,
+        ["Bateria de rock", "Batería de rock", "Rock kit"],
+        BEAT,
+    ),
+    v(
+        "drums.funk",
+        Drums,
+        Synthesized,
+        ["Bateria de funk", "Batería de funk", "Funk kit"],
+        BEAT,
+    ),
+    v(
+        "drums.brushes",
+        Drums,
+        Synthesized,
+        [
+            "Bateria com vassourinhas",
+            "Batería con escobillas",
+            "Brushes kit",
+        ],
+        BEAT,
+    ),
+    v(
+        "drums.samba",
+        Drums,
+        Synthesized,
+        ["Bateria de samba", "Batería de samba", "Samba kit"],
+        SAMBA,
+    ),
+    v(
+        "drums.baiao",
+        Drums,
+        Synthesized,
+        ["Bateria de baião", "Batería de baião", "Baião kit"],
+        BAIAO,
+    ),
+    v(
+        "drums.maracatu",
+        Drums,
+        Synthesized,
+        ["Bateria de maracatu", "Batería de maracatú", "Maracatu kit"],
+        MARACATU,
+    ),
+    v(
+        "drums.bossa",
+        Drums,
+        Synthesized,
+        [
+            "Bateria de bossa nova",
+            "Batería de bossa nova",
+            "Bossa nova kit",
+        ],
+        BOSSA,
+    ),
+    v(
+        "piano.bright",
+        Keys,
+        Synthesized,
+        ["Piano brilhante", "Piano brillante", "Bright piano"],
+        CHORD,
+    ),
+    v(
+        "piano.soft",
+        Keys,
+        Synthesized,
+        ["Piano suave", "Piano suave", "Soft piano"],
+        CHORD,
+    ),
+    v(
+        "piano.honky_tonk",
+        Keys,
+        Synthesized,
+        [
+            "Piano de bar desafinado",
+            "Piano de taberna desafinado",
+            "Honky-tonk piano",
+        ],
+        CHORD,
+    ),
+    v(
+        "piano.lofi",
+        Keys,
+        Synthesized,
+        ["Piano lo-fi", "Piano lo-fi", "Lo-fi piano"],
+        CHORD,
+    ),
+    v(
+        "piano.toy",
+        Keys,
+        Synthesized,
+        ["Piano de brinquedo", "Piano de juguete", "Toy piano"],
+        HIGH,
+    ),
+    v(
+        "keys.rhodes",
+        Keys,
+        Synthesized,
+        ["Piano Rhodes", "Piano Rhodes", "Rhodes piano"],
+        CHORD,
+    ),
+    v(
+        "keys.suitcase",
+        Keys,
+        Synthesized,
+        [
+            "Piano suitcase com autopan",
+            "Piano suitcase con autopan",
+            "Suitcase piano",
+        ],
+        CHORD,
+    ),
+    v(
+        "keys.dx",
+        Keys,
+        Synthesized,
+        ["Piano DX de FM", "Piano DX de FM", "DX FM piano"],
+        CHORD,
+    ),
+    v(
+        "keys.stage",
+        Keys,
+        Synthesized,
+        [
+            "Piano elétrico de palco",
+            "Piano eléctrico de escenario",
+            "Stage electric piano",
+        ],
+        CHORD,
+    ),
+    v(
+        "keys.wurly_tremolo",
+        Keys,
+        Synthesized,
+        [
+            "Wurly com tremolo",
+            "Wurly con trémolo",
+            "Wurly with tremolo",
+        ],
+        CHORD,
+    ),
+    v(
+        "keys.clav_phaser",
+        Keys,
+        Synthesized,
+        [
+            "Clavinete com phaser",
+            "Clavinet con phaser",
+            "Phased clavinet",
+        ],
+        STAB,
+    ),
+    v(
+        "organ.gospel",
+        Keys,
+        Synthesized,
+        ["Órgão gospel", "Órgano gospel", "Gospel organ"],
+        PAD,
+    ),
+    v(
+        "organ.full",
+        Keys,
+        Synthesized,
+        ["Órgão cheio", "Órgano lleno", "Full organ"],
+        PAD,
+    ),
+    v(
+        "organ.ballad",
+        Keys,
+        Synthesized,
+        ["Órgão de balada", "Órgano de balada", "Ballad organ"],
+        PAD,
+    ),
+    v(
+        "organ.rock",
+        Keys,
+        Synthesized,
+        [
+            "Órgão de rock rasgado",
+            "Órgano de rock rasgado",
+            "Rock organ",
+        ],
+        PAD,
+    ),
+    v(
+        "organ.principal",
+        Keys,
+        Synthesized,
+        [
+            "Órgão principal de igreja",
+            "Órgano principal de iglesia",
+            "Church principal organ",
+        ],
+        PAD,
+    ),
+    v(
+        "keys.virginal",
+        Keys,
+        Synthesized,
+        [
+            "Cravo sintetizado",
+            "Clave sintetizado",
+            "Synth harpsichord",
+        ],
+        RUN,
+    ),
+    v(
+        "keys.accordion",
+        Keys,
+        Synthesized,
+        ["Acordeão", "Acordeón", "Accordion"],
+        CHORD,
+    ),
+    v(
+        "keys.musette",
+        Keys,
+        Synthesized,
+        ["Acordeão musette", "Acordeón musette", "Musette accordion"],
+        CHORD,
+    ),
+    v(
+        "keys.harmonium",
+        Keys,
+        Synthesized,
+        ["Harmônio", "Armonio", "Harmonium"],
+        PAD,
+    ),
+    v(
+        "mallets.soft_marimba",
+        Mallets,
+        Synthesized,
+        [
+            "Marimba de baquetas macias",
+            "Marimba de baquetas blandas",
+            "Soft-mallet marimba",
+        ],
+        RUN,
+    ),
+    v(
+        "mallets.hard_xylophone",
+        Mallets,
+        Synthesized,
+        [
+            "Xilofone de baquetas duras",
+            "Xilófono de baquetas duras",
+            "Hard-mallet xylophone",
+        ],
+        HIGH,
+    ),
+    v(
+        "mallets.motor_vibes",
+        Mallets,
+        Synthesized,
+        [
+            "Vibrafone com motor",
+            "Vibráfono con motor",
+            "Vibraphone with motor",
+        ],
+        RUN,
+    ),
+    v(
+        "mallets.dry_vibes",
+        Mallets,
+        Synthesized,
+        ["Vibrafone seco", "Vibráfono seco", "Dry vibraphone"],
+        RUN,
+    ),
+    v(
+        "mallets.music_box",
+        Mallets,
+        Synthesized,
+        ["Caixinha de música", "Caja de música", "Music box"],
+        HIGH,
+    ),
+    v(
+        "mallets.mbira",
+        Mallets,
+        Synthesized,
+        ["Mbira", "Mbira", "Mbira"],
+        RUN,
+    ),
+    v(
+        "mallets.balafon",
+        Mallets,
+        Synthesized,
+        ["Balafom", "Balafón", "Balafon"],
+        RUN,
+    ),
+    v(
+        "mallets.gamelan",
+        Mallets,
+        Synthesized,
+        [
+            "Metalofone de gamelão",
+            "Metalófono de gamelán",
+            "Gamelan metallophone",
+        ],
+        RUN,
+    ),
+    v(
+        "mallets.crystal",
+        Mallets,
+        Synthesized,
+        [
+            "Celesta de cristal",
+            "Celesta de cristal",
+            "Crystal celesta",
+        ],
+        HIGH,
+    ),
+    v(
+        "bells.church",
+        Mallets,
+        Synthesized,
+        ["Sino de igreja", "Campana de iglesia", "Church bell"],
+        LONG,
+    ),
+    v(
+        "bells.hand",
+        Mallets,
+        Synthesized,
+        ["Sinos de mão", "Campanillas de mano", "Handbells"],
+        RUN,
+    ),
+    v(
+        "bells.glass",
+        Mallets,
+        Synthesized,
+        ["Sino de vidro FM", "Campana de vidrio FM", "FM glass bell"],
+        RUN,
+    ),
+    v(
+        "bells.gong",
+        Mallets,
+        Synthesized,
+        ["Gongo FM", "Gong FM", "FM gong"],
+        GONG,
+    ),
+    v(
+        "bells.crotales",
+        Mallets,
+        Synthesized,
+        ["Crótalos", "Crótalos", "Crotales"],
+        HIGH,
+    ),
+    v(
+        "bells.chimes",
+        Mallets,
+        Synthesized,
+        ["Sinos de vento", "Carillón de viento", "Wind chimes"],
+        HIGH,
+    ),
+    v(
+        "guitar.muted",
+        Plucked,
+        Synthesized,
+        ["Violão abafado", "Guitarra apagada", "Palm-muted guitar"],
+        CHORD,
+    ),
+    v(
+        "guitar.jazz",
+        Plucked,
+        Synthesized,
+        ["Guitarra de jazz", "Guitarra de jazz", "Jazz guitar"],
+        CHORD,
+    ),
+    v(
+        "guitar.twelve",
+        Plucked,
+        Synthesized,
+        [
+            "Violão de doze cordas",
+            "Guitarra de doce cuerdas",
+            "Twelve-string guitar",
+        ],
+        CHORD,
+    ),
+    v(
+        "guitar.flamenco",
+        Plucked,
+        Synthesized,
+        ["Violão flamenco", "Guitarra flamenca", "Flamenco guitar"],
+        CHORD,
+    ),
+    v(
+        "guitar.country",
+        Plucked,
+        Synthesized,
+        ["Violão country", "Guitarra country", "Country guitar"],
+        CHORD,
+    ),
+    v(
+        "guitar.clean",
+        Plucked,
+        Synthesized,
+        [
+            "Guitarra limpa com chorus",
+            "Guitarra limpia con chorus",
+            "Clean chorus guitar",
+        ],
+        CHORD,
+    ),
+    v(
+        "guitar.crunch",
+        Plucked,
+        Synthesized,
+        [
+            "Guitarra com crunch",
+            "Guitarra con crunch",
+            "Crunch guitar",
+        ],
+        CHORD,
+    ),
+    v(
+        "guitar.lead",
+        Plucked,
+        Synthesized,
+        [
+            "Guitarra solo distorcida",
+            "Guitarra solista distorsionada",
+            "Distorted lead guitar",
+        ],
+        LEAD,
+    ),
+    v(
+        "guitar.cavaquinho",
+        Plucked,
+        Synthesized,
+        ["Cavaquinho", "Cavaquinho", "Cavaquinho"],
+        RUN,
+    ),
+    v(
+        "guitar.viola_caipira",
+        Plucked,
+        Synthesized,
+        ["Viola caipira", "Viola caipira", "Viola caipira"],
+        CHORD,
+    ),
+    v(
+        "guitar.ukulele",
+        Plucked,
+        Synthesized,
+        ["Ukulele", "Ukelele", "Ukulele"],
+        CHORD,
+    ),
+    v(
+        "guitar.banjo",
+        Plucked,
+        Synthesized,
+        ["Banjo", "Banjo", "Banjo"],
+        RUN,
+    ),
+    v(
+        "guitar.mandolin",
+        Plucked,
+        Synthesized,
+        ["Bandolim", "Mandolina", "Mandolin"],
+        RUN,
+    ),
+    v(
+        "world.oud",
+        Plucked,
+        Synthesized,
+        ["Alaúde árabe (oud)", "Laúd árabe (oud)", "Oud"],
+        RUN,
+    ),
+    v(
+        "world.koto",
+        Plucked,
+        Synthesized,
+        ["Koto", "Koto", "Koto"],
+        RUN,
+    ),
+    v(
+        "world.shamisen",
+        Plucked,
+        Synthesized,
+        ["Shamisen", "Shamisen", "Shamisen"],
+        RUN,
+    ),
+    v(
+        "world.sitar",
+        Plucked,
+        Synthesized,
+        ["Sitar", "Sitar", "Sitar"],
+        RUN,
+    ),
+    v(
+        "strings.violin_tasto",
+        Strings,
+        Synthesized,
+        ["Violino sul tasto", "Violín sul tasto", "Violin sul tasto"],
+        LONG,
+    ),
+    v(
+        "strings.violin_ponticello",
+        Strings,
+        Synthesized,
+        [
+            "Violino sul ponticello",
+            "Violín sul ponticello",
+            "Violin sul ponticello",
+        ],
+        LONG,
+    ),
+    v(
+        "strings.violin_legato",
+        Strings,
+        Synthesized,
+        [
+            "Violino legato expressivo",
+            "Violín legato expresivo",
+            "Expressive legato violin",
+        ],
+        LEAD,
+    ),
+    v(
+        "strings.violin_spiccato",
+        Strings,
+        Synthesized,
+        ["Violino spiccato", "Violín spiccato", "Spiccato violin"],
+        RUN,
+    ),
+    v(
+        "strings.rabeca",
+        Strings,
+        Synthesized,
+        ["Rabeca", "Rabel (rabeca)", "Rabeca fiddle"],
+        LEAD,
+    ),
+    v(
+        "strings.viola_warm",
+        Strings,
+        Synthesized,
+        ["Viola quente", "Viola cálida", "Warm viola"],
+        LONG,
+    ),
+    v(
+        "strings.cello_warm",
+        Strings,
+        Synthesized,
+        ["Violoncelo quente", "Violonchelo cálido", "Warm cello"],
+        LONG,
+    ),
+    v(
+        "strings.cello_spiccato",
+        Strings,
+        Synthesized,
+        [
+            "Violoncelo spiccato",
+            "Violonchelo spiccato",
+            "Spiccato cello",
+        ],
+        LOW,
+    ),
+    v(
+        "strings.bass_slow",
+        Strings,
+        Synthesized,
+        ["Contrabaixo lento", "Contrabajo lento", "Slow double bass"],
+        LOW,
+    ),
+    v(
+        "strings.section_swell",
+        Strings,
+        Synthesized,
+        [
+            "Cordas em crescendo",
+            "Cuerdas en crescendo",
+            "String swell",
+        ],
+        PAD,
+    ),
+    v(
+        "strings.section_tremolo",
+        Strings,
+        Synthesized,
+        ["Cordas em trêmolo", "Cuerdas en trémolo", "String tremolo"],
+        PAD,
+    ),
+    v(
+        "strings.section_staccato",
+        Strings,
+        Synthesized,
+        [
+            "Cordas em staccato",
+            "Cuerdas en staccato",
+            "String staccato",
+        ],
+        STAB,
+    ),
+    v(
+        "strings.section_wide",
+        Strings,
+        Synthesized,
+        ["Cordas amplas", "Cuerdas amplias", "Wide string section"],
+        PAD,
+    ),
+    v(
+        "bass.pick",
+        Bass,
+        Synthesized,
+        ["Baixo de palheta", "Bajo con púa", "Picked bass"],
+        LOW,
+    ),
+    v(
+        "bass.fretless",
+        Bass,
+        Synthesized,
+        ["Baixo fretless", "Bajo fretless", "Fretless bass"],
+        LOW,
+    ),
+    v(
+        "bass.muted",
+        Bass,
+        Synthesized,
+        ["Baixo abafado", "Bajo apagado", "Muted bass"],
+        LOW,
+    ),
+    v(
+        "bass.slap_bright",
+        Bass,
+        Synthesized,
+        [
+            "Baixo slap brilhante",
+            "Bajo slap brillante",
+            "Bright slap bass",
+        ],
+        SLAP,
+    ),
+    v(
+        "bass.dub",
+        Bass,
+        Synthesized,
+        ["Baixo dub", "Bajo dub", "Dub bass"],
+        LOW,
+    ),
+    v(
+        "bass.808_boom",
+        Bass,
+        Synthesized,
+        [
+            "Baixo 808 estrondoso",
+            "Bajo 808 atronador",
+            "Booming 808 bass",
+        ],
+        LOW,
+    ),
+    v(
+        "bass.808_dirty",
+        Bass,
+        Synthesized,
+        ["Baixo 808 sujo", "Bajo 808 sucio", "Dirty 808 bass"],
+        LOW,
+    ),
+    v(
+        "bass.sub",
+        Bass,
+        Synthesized,
+        ["Subgrave senoidal", "Subgrave senoidal", "Sine sub bass"],
+        LOW,
+    ),
+    v(
+        "bass.squelch",
+        Bass,
+        Synthesized,
+        [
+            "Baixo acid esguichado",
+            "Bajo acid chillón",
+            "Squelchy acid bass",
+        ],
+        ACID,
+    ),
+    v(
+        "bass.acid_square",
+        Bass,
+        Synthesized,
+        [
+            "Baixo acid de onda quadrada",
+            "Bajo acid de onda cuadrada",
+            "Square acid bass",
+        ],
+        ACID,
+    ),
+    v(
+        "bass.acid_wet",
+        Bass,
+        Synthesized,
+        [
+            "Baixo acid ressonante",
+            "Bajo acid resonante",
+            "Resonant acid bass",
+        ],
+        ACID,
+    ),
+    v(
+        "bass.pulse",
+        Bass,
+        Synthesized,
+        ["Baixo de pulso", "Bajo de pulso", "Pulse bass"],
+        LOW,
+    ),
+    v(
+        "bass.growl",
+        Bass,
+        Synthesized,
+        ["Baixo rosnado", "Bajo gruñón", "Growl bass"],
+        LOW,
+    ),
+    v(
+        "bass.house",
+        Bass,
+        Synthesized,
+        ["Baixo de house", "Bajo de house", "House bass"],
+        LOW,
+    ),
+    v(
+        "bass.fm",
+        Bass,
+        Synthesized,
+        ["Baixo FM", "Bajo FM", "FM bass"],
+        LOW,
+    ),
+    v(
+        "bass.fm_hard",
+        Bass,
+        Synthesized,
+        ["Baixo FM duro", "Bajo FM duro", "Hard FM bass"],
+        LOW,
+    ),
+    v(
+        "flute.breathy",
+        Winds,
+        Synthesized,
+        ["Flauta soprada", "Flauta soplada", "Breathy flute"],
+        LEAD,
+    ),
+    v(
+        "flute.pan",
+        Winds,
+        Synthesized,
+        ["Flauta de pã", "Flauta de pan", "Pan flute"],
+        LEAD,
+    ),
+    v(
+        "flute.pife",
+        Winds,
+        Synthesized,
+        ["Pífano", "Pífano", "Pífano fife"],
+        LEAD,
+    ),
+    v(
+        "flute.shakuhachi",
+        Winds,
+        Synthesized,
+        ["Shakuhachi", "Shakuhachi", "Shakuhachi"],
+        LEAD,
+    ),
+    v(
+        "flute.bansuri",
+        Winds,
+        Synthesized,
+        ["Bansuri", "Bansuri", "Bansuri"],
+        LEAD,
+    ),
+    v(
+        "flute.piccolo",
+        Winds,
+        Synthesized,
+        ["Flautim", "Flautín", "Piccolo"],
+        HIGH,
+    ),
+    v(
+        "flute.ocarina",
+        Winds,
+        Synthesized,
+        ["Ocarina", "Ocarina", "Ocarina"],
+        LEAD,
+    ),
+    v(
+        "clarinet.chalumeau",
+        Winds,
+        Synthesized,
+        [
+            "Clarinete grave (chalumeau)",
+            "Clarinete grave (chalumeau)",
+            "Chalumeau clarinet",
+        ],
+        LEAD,
+    ),
+    v(
+        "clarinet.klezmer",
+        Winds,
+        Synthesized,
+        ["Clarinete klezmer", "Clarinete klezmer", "Klezmer clarinet"],
+        LEAD,
+    ),
+    v(
+        "sax.smooth",
+        Winds,
+        Synthesized,
+        ["Sax suave", "Saxo suave", "Smooth sax"],
+        LEAD,
+    ),
+    v(
+        "sax.growl",
+        Winds,
+        Synthesized,
+        ["Sax rasgado", "Saxo rasgado", "Growling sax"],
+        LEAD,
+    ),
+    v(
+        "sax.breathy",
+        Winds,
+        Synthesized,
+        ["Sax soprado", "Saxo soplado", "Breathy sax"],
+        LEAD,
+    ),
+    v(
+        "trumpet.muted",
+        Winds,
+        Synthesized,
+        [
+            "Trompete com surdina",
+            "Trompeta con sordina",
+            "Muted trumpet",
+        ],
+        LEAD,
+    ),
+    v(
+        "trumpet.flugel",
+        Winds,
+        Synthesized,
+        ["Fliscorne", "Fliscorno", "Flugelhorn"],
+        LEAD,
+    ),
+    v(
+        "trumpet.mariachi",
+        Winds,
+        Synthesized,
+        [
+            "Trompete de mariachi",
+            "Trompeta de mariachi",
+            "Mariachi trumpet",
+        ],
+        LEAD,
+    ),
+    v(
+        "trombone.soft",
+        Winds,
+        Synthesized,
+        ["Trombone suave", "Trombón suave", "Soft trombone"],
+        LONG,
+    ),
+    v(
+        "trombone.growl",
+        Winds,
+        Synthesized,
+        ["Trombone rasgado", "Trombón rasgado", "Growling trombone"],
+        LONG,
+    ),
+    v(
+        "choir.eh",
+        Voices,
+        Synthesized,
+        ["Coro em é", "Coro en e", "Choir on eh"],
+        PAD,
+    ),
+    v(
+        "choir.ee",
+        Voices,
+        Synthesized,
+        ["Coro em i", "Coro en i", "Choir on ee"],
+        PAD,
+    ),
+    v(
+        "choir.oh",
+        Voices,
+        Synthesized,
+        ["Coro em ó", "Coro en o", "Choir on oh"],
+        PAD,
+    ),
+    v(
+        "choir.uu",
+        Voices,
+        Synthesized,
+        ["Coro em u", "Coro en u", "Choir on oo"],
+        PAD,
+    ),
+    v(
+        "choir.soft",
+        Voices,
+        Synthesized,
+        ["Coro suave", "Coro suave", "Soft choir"],
+        PAD,
+    ),
+    v(
+        "choir.whisper",
+        Voices,
+        Synthesized,
+        ["Coro sussurrado", "Coro susurrado", "Whispering choir"],
+        PAD,
+    ),
+    v(
+        "choir.swell",
+        Voices,
+        Synthesized,
+        ["Coro em crescendo", "Coro en crescendo", "Choir swell"],
+        PAD,
+    ),
+    v(
+        "voice.hum",
+        Voices,
+        Synthesized,
+        ["Voz cantarolada", "Voz tarareada", "Hummed voice"],
+        LONG,
+    ),
+    v(
+        "voice.opera",
+        Voices,
+        Synthesized,
+        ["Voz lírica", "Voz lírica", "Operatic voice"],
+        LONG,
+    ),
+    v(
+        "voice.chop",
+        Voices,
+        Synthesized,
+        ["Voz picotada", "Voz cortada", "Vocal chop"],
+        RUN,
+    ),
+    v(
+        "voice.robot",
+        Voices,
+        Synthesized,
+        ["Voz de robô", "Voz de robot", "Robot voice"],
+        LONG,
+    ),
+    v(
+        "lead.fat_saw",
+        Synth,
+        Synthesized,
+        [
+            "Lead de serra gorda",
+            "Lead de sierra gruesa",
+            "Fat saw lead",
+        ],
+        LEAD,
+    ),
+    v(
+        "lead.soft",
+        Synth,
+        Synthesized,
+        ["Lead suave", "Lead suave", "Soft lead"],
+        LEAD,
+    ),
+    v(
+        "lead.theremin",
+        Synth,
+        Synthesized,
+        ["Teremim", "Theremín", "Theremin"],
+        LEAD,
+    ),
+    v(
+        "lead.80s",
+        Synth,
+        Synthesized,
+        ["Lead dos anos 80", "Lead de los 80", "80s lead"],
+        LEAD,
+    ),
+    v(
+        "lead.glide",
+        Synth,
+        Synthesized,
+        [
+            "Lead monofônico deslizante",
+            "Lead monofónico deslizante",
+            "Gliding mono lead",
+        ],
+        LEAD,
+    ),
+    v(
+        "lead.bit",
+        Synth,
+        Synthesized,
+        ["Lead de 8 bits", "Lead de 8 bits", "8-bit lead"],
+        LEAD,
+    ),
+    v(
+        "lead.scream",
+        Synth,
+        Synthesized,
+        ["Lead gritado", "Lead gritado", "Screaming lead"],
+        LEAD,
+    ),
+    v(
+        "lead.pwm",
+        Synth,
+        Synthesized,
+        ["Lead PWM", "Lead PWM", "PWM lead"],
+        LEAD,
+    ),
+    v(
+        "lead.pluck_lead",
+        Synth,
+        Synthesized,
+        ["Lead curto", "Lead corto", "Plucked lead"],
+        LEAD,
+    ),
+    v(
+        "lead.flute_synth",
+        Synth,
+        Synthesized,
+        ["Flauta sintética", "Flauta sintética", "Synth flute"],
+        LEAD,
+    ),
+    v(
+        "pad.warm_slow",
+        Synth,
+        Synthesized,
+        ["Pad quente e lento", "Pad cálido y lento", "Slow warm pad"],
+        PAD,
+    ),
+    v(
+        "pad.glass_slow",
+        Synth,
+        Synthesized,
+        [
+            "Pad de vidro lento",
+            "Pad de vidrio lento",
+            "Slow glass pad",
+        ],
+        PAD,
+    ),
+    v(
+        "pad.dark_sine",
+        Synth,
+        Synthesized,
+        [
+            "Pad escuro senoidal",
+            "Pad oscuro senoidal",
+            "Dark sine pad",
+        ],
+        PAD,
+    ),
+    v(
+        "pad.analog_wide",
+        Synth,
+        Synthesized,
+        [
+            "Pad analógico amplo",
+            "Pad analógico amplio",
+            "Wide analog pad",
+        ],
+        PAD,
+    ),
+    v(
+        "pad.ensemble",
+        Synth,
+        Synthesized,
+        [
+            "Pad de ensemble de cordas",
+            "Pad de ensemble de cuerdas",
+            "String ensemble pad",
+        ],
+        PAD,
+    ),
+    v(
+        "pad.vocal",
+        Synth,
+        Synthesized,
+        ["Pad vocal", "Pad vocal", "Vocal pad"],
+        PAD,
+    ),
+    v(
+        "pad.tape",
+        Synth,
+        Synthesized,
+        ["Pad em fita", "Pad en cinta", "Tape pad"],
+        PAD,
+    ),
+    v(
+        "pad.space",
+        Synth,
+        Synthesized,
+        ["Pad espacial", "Pad espacial", "Space pad"],
+        PAD,
+    ),
+    v(
+        "pad.choir_dream",
+        Synth,
+        Synthesized,
+        [
+            "Pad de coro sonhado",
+            "Pad de coro soñado",
+            "Dream choir pad",
+        ],
+        PAD,
+    ),
+    v(
+        "pad.sweep_slow",
+        Synth,
+        Synthesized,
+        [
+            "Pad de varredura lenta",
+            "Pad de barrido lento",
+            "Slow sweep pad",
+        ],
+        PAD,
+    ),
+    v(
+        "pad.pulse_soft",
+        Synth,
+        Synthesized,
+        ["Pad de pulso suave", "Pad de pulso suave", "Soft pulse pad"],
+        PAD,
+    ),
+    v(
+        "pluck.soft",
+        Synth,
+        Synthesized,
+        ["Pluck suave", "Pluck suave", "Soft pluck"],
+        RUN,
+    ),
+    v(
+        "pluck.edm",
+        Synth,
+        Synthesized,
+        ["Pluck de EDM", "Pluck de EDM", "EDM pluck"],
+        RUN,
+    ),
+    v(
+        "pluck.harp",
+        Synth,
+        Synthesized,
+        ["Harpa sintética", "Arpa sintética", "Synth harp"],
+        RUN,
+    ),
+    v(
+        "pluck.dream",
+        Synth,
+        Synthesized,
+        [
+            "Pluck de sino sonhado",
+            "Pluck de campana soñada",
+            "Dream bell pluck",
+        ],
+        RUN,
+    ),
+    v(
+        "pluck.crystal",
+        Synth,
+        Synthesized,
+        [
+            "Pluck de cristal longo",
+            "Pluck de cristal largo",
+            "Long crystal pluck",
+        ],
+        RUN,
+    ),
+    v(
+        "pluck.chip",
+        Synth,
+        Synthesized,
+        ["Pluck de 8 bits", "Pluck de 8 bits", "Chip pluck"],
+        RUN,
+    ),
+    v(
+        "brass.fat",
+        Synth,
+        Synthesized,
+        [
+            "Metais sintéticos gordos",
+            "Metales sintéticos gruesos",
+            "Fat synth brass",
+        ],
+        STAB,
+    ),
+    v(
+        "brass.wide",
+        Synth,
+        Synthesized,
+        [
+            "Metais suaves amplos",
+            "Metales suaves amplios",
+            "Wide soft horns",
+        ],
+        STAB,
+    ),
+    v(
+        "brass.house_stab",
+        Synth,
+        Synthesized,
+        ["Stab de house", "Stab de house", "House stab"],
+        STAB,
+    ),
+    v(
+        "brass.mellow",
+        Synth,
+        Synthesized,
+        ["Metais macios", "Metales suaves", "Mellow brass"],
+        STAB,
+    ),
+    v(
+        "fx.storm",
+        Synth,
+        Synthesized,
+        ["Tempestade", "Tormenta", "Storm"],
+        HIT,
+    ),
+    v(
+        "fx.riser_short",
+        Synth,
+        Synthesized,
+        ["Subida curta", "Subida corta", "Short riser"],
+        HIT,
+    ),
+    v(
+        "fx.zap_echo",
+        Synth,
+        Synthesized,
+        [
+            "Laser com ressonância",
+            "Láser con resonancia",
+            "Resonant zap",
+        ],
+        HIT,
+    ),
+    v(
+        "fx.sub_drop",
+        Synth,
+        Synthesized,
+        ["Queda de subgrave", "Caída de subgrave", "Sub drop"],
+        HIT,
+    ),
+    v(
+        "fx.static",
+        Synth,
+        Synthesized,
+        ["Estática", "Estática", "Static"],
+        HIT,
+    ),
 ];
+
+/// A group of voices inside a family, for the Sounds panel and the book:
+/// the piano and the organ are both keyboards, and a person looking for an
+/// organ should not have to read past every piano.
+#[derive(Clone, Copy, Debug)]
+pub struct Group {
+    /// `family.group`, such as `keys.organs`.
+    pub code: &'static str,
+    pub family: Family,
+    names: [&'static str; 3],
+    /// The codes of its voices, in the order they are listed.
+    pub voices: &'static [&'static str],
+}
+
+impl Group {
+    pub fn name(&self, lang: Lang) -> &'static str {
+        match lang {
+            Lang::Pt => self.names[0],
+            Lang::Es => self.names[1],
+            Lang::En => self.names[2],
+        }
+    }
+}
+
+const fn g(
+    code: &'static str,
+    family: Family,
+    names: [&'static str; 3],
+    voices: &'static [&'static str],
+) -> Group {
+    Group {
+        code,
+        family,
+        names,
+        voices,
+    }
+}
+
+/// Every voice is in one group, and every group is in the family its voices
+/// are: a test holds the table to that. Families and groups are listed in
+/// the order the panel shows them.
+pub const GROUPS: &[Group] = &[
+    g(
+        "drums.electronic",
+        Drums,
+        ["Eletrônicas", "Electrónicas", "Electronic kits"],
+        &[
+            "drums.kit",
+            "drums.808",
+            "drums.909",
+            "drums.606",
+            "drums.cr78",
+            "drums.trap",
+            "drums.techno",
+            "drums.house",
+            "drums.dnb",
+            "drums.lofi",
+            "drums.808_boom",
+            "drums.909_punch",
+            "drums.trap_dark",
+            "drums.lofi_tape",
+            "drums.industrial",
+            "drums.synthwave",
+        ],
+    ),
+    g(
+        "drums.acoustic",
+        Drums,
+        ["Acústicas", "Acústicas", "Acoustic kits"],
+        &[
+            "drums.acoustic",
+            "drums.alesson",
+            "drums.modeled",
+            "drums.jazz",
+            "drums.rock",
+            "drums.funk",
+            "drums.brushes",
+        ],
+    ),
+    g(
+        "drums.brazilian",
+        Drums,
+        [
+            "Percussão brasileira",
+            "Percusión brasileña",
+            "Brazilian percussion",
+        ],
+        &[
+            "drums.samba",
+            "drums.baiao",
+            "drums.maracatu",
+            "drums.bossa",
+        ],
+    ),
+    g(
+        "keys.pianos",
+        Keys,
+        ["Pianos", "Pianos", "Pianos"],
+        &[
+            "piano.grand",
+            "piano.upright",
+            "poly.polysynth_piano",
+            "piano.bright",
+            "piano.soft",
+            "piano.honky_tonk",
+            "piano.lofi",
+            "piano.toy",
+        ],
+    ),
+    g(
+        "keys.electric",
+        Keys,
+        [
+            "Elétricos e sintetizados",
+            "Eléctricos y sintetizados",
+            "Electric and synth keys",
+        ],
+        &[
+            "keys.epiano",
+            "poly.fm_electric_piano",
+            "poly.wurly",
+            "poly.clavinet",
+            "poly.juno_keys",
+            "poly.vibraphone",
+            "keys.rhodes",
+            "keys.suitcase",
+            "keys.dx",
+            "keys.stage",
+            "keys.wurly_tremolo",
+            "keys.clav_phaser",
+        ],
+    ),
+    g(
+        "keys.organs",
+        Keys,
+        ["Órgãos", "Órganos", "Organs"],
+        &[
+            "keys.organ",
+            "organ.pipe",
+            "poly.drawbar_organ",
+            "organ.gospel",
+            "organ.full",
+            "organ.ballad",
+            "organ.rock",
+            "organ.principal",
+        ],
+    ),
+    g(
+        "keys.reeds",
+        Keys,
+        [
+            "Cravos e palhetas",
+            "Clavecines y lengüetas",
+            "Harpsichords and reeds",
+        ],
+        &[
+            "keys.harpsichord",
+            "keys.virginal",
+            "keys.accordion",
+            "keys.musette",
+            "keys.harmonium",
+        ],
+    ),
+    g(
+        "mallets.mallets",
+        Mallets,
+        ["Lâminas", "Láminas", "Mallets"],
+        &[
+            "mallets.marimba",
+            "mallets.vibraphone",
+            "mallets.xylophone",
+            "mallets.glockenspiel",
+            "mallets.kalimba",
+            "mallets.celesta",
+            "mallets.steelpan",
+            "mallets.soft_marimba",
+            "mallets.hard_xylophone",
+            "mallets.motor_vibes",
+            "mallets.dry_vibes",
+            "mallets.music_box",
+            "mallets.mbira",
+            "mallets.balafon",
+            "mallets.gamelan",
+            "mallets.crystal",
+        ],
+    ),
+    g(
+        "mallets.bells",
+        Mallets,
+        ["Sinos", "Campanas", "Bells"],
+        &[
+            "bells.tubular",
+            "keys.bell",
+            "bells.church",
+            "bells.hand",
+            "bells.glass",
+            "bells.gong",
+            "bells.crotales",
+            "bells.chimes",
+        ],
+    ),
+    g(
+        "plucked.guitars",
+        Plucked,
+        ["Violões e guitarras", "Guitarras", "Guitars"],
+        &[
+            "guitar.nylon",
+            "guitar.steel",
+            "guitar.muted",
+            "guitar.jazz",
+            "guitar.twelve",
+            "guitar.flamenco",
+            "guitar.country",
+            "guitar.clean",
+            "guitar.crunch",
+            "guitar.lead",
+        ],
+    ),
+    g(
+        "plucked.folk",
+        Plucked,
+        ["Cordas populares", "Cuerdas populares", "Folk strings"],
+        &[
+            "harp",
+            "guitar.cavaquinho",
+            "guitar.viola_caipira",
+            "guitar.ukulele",
+            "guitar.banjo",
+            "guitar.mandolin",
+        ],
+    ),
+    g(
+        "plucked.world",
+        Plucked,
+        ["Cordas do mundo", "Cuerdas del mundo", "World strings"],
+        &["world.oud", "world.koto", "world.shamisen", "world.sitar"],
+    ),
+    g(
+        "strings.solo",
+        Strings,
+        ["Solistas", "Solistas", "Solo strings"],
+        &[
+            "strings.violin",
+            "strings.viola",
+            "strings.cello",
+            "strings.bass",
+            "strings.violin_tasto",
+            "strings.violin_ponticello",
+            "strings.violin_legato",
+            "strings.violin_spiccato",
+            "strings.rabeca",
+            "strings.viola_warm",
+            "strings.cello_warm",
+            "strings.cello_spiccato",
+            "strings.bass_slow",
+        ],
+    ),
+    g(
+        "strings.sections",
+        Strings,
+        ["Naipes", "Secciones", "Sections"],
+        &[
+            "strings.section",
+            "strings.section_swell",
+            "strings.section_tremolo",
+            "strings.section_staccato",
+            "strings.section_wide",
+        ],
+    ),
+    g(
+        "strings.pizzicato",
+        Strings,
+        ["Pizzicato", "Pizzicato", "Pizzicato"],
+        &[
+            "strings.violin_pizz",
+            "strings.cello_pizz",
+            "strings.bass_pizz",
+        ],
+    ),
+    g(
+        "bass.electric",
+        Bass,
+        ["Baixos elétricos", "Bajos eléctricos", "Electric basses"],
+        &[
+            "bass.finger",
+            "bass.slap",
+            "bass.pick",
+            "bass.fretless",
+            "bass.muted",
+            "bass.slap_bright",
+        ],
+    ),
+    g(
+        "bass.sub",
+        Bass,
+        ["808 e subgraves", "808 y subgraves", "808 and sub"],
+        &[
+            "bass.808",
+            "poly.deep_sub",
+            "poly.808_glide",
+            "bass.dub",
+            "bass.808_boom",
+            "bass.808_dirty",
+            "bass.sub",
+        ],
+    ),
+    g(
+        "bass.acid",
+        Bass,
+        ["Acid", "Acid", "Acid"],
+        &[
+            "bass.acid",
+            "poly.acid_line",
+            "bass.squelch",
+            "bass.acid_square",
+            "bass.acid_wet",
+        ],
+    ),
+    g(
+        "bass.synth",
+        Bass,
+        ["Baixos sintetizados", "Bajos sintetizados", "Synth basses"],
+        &[
+            "bass.synth",
+            "poly.moog_bass",
+            "poly.reese",
+            "poly.wobble_bass",
+            "poly.fm_growl",
+            "poly.house_organ_bass",
+            "poly.garage_square",
+            "poly.wavetable_growl",
+            "poly.synthpop_bass",
+            "poly.funk_bass",
+            "poly.rolling_bass",
+            "poly.rubber_bass",
+            "poly.talking_bass",
+            "bass.pulse",
+            "bass.growl",
+            "bass.house",
+            "bass.fm",
+            "bass.fm_hard",
+        ],
+    ),
+    g(
+        "winds.flutes",
+        Winds,
+        ["Flautas", "Flautas", "Flutes"],
+        &[
+            "flute",
+            "recorder.alto",
+            "flute.breathy",
+            "flute.pan",
+            "flute.pife",
+            "flute.shakuhachi",
+            "flute.bansuri",
+            "flute.piccolo",
+            "flute.ocarina",
+        ],
+    ),
+    g(
+        "winds.reeds",
+        Winds,
+        ["Palhetas", "Cañas", "Reeds"],
+        &[
+            "clarinet",
+            "sax",
+            "sax.tenor",
+            "harmonica",
+            "clarinet.chalumeau",
+            "clarinet.klezmer",
+            "sax.smooth",
+            "sax.growl",
+            "sax.breathy",
+        ],
+    ),
+    g(
+        "winds.brass",
+        Winds,
+        ["Metais", "Metales", "Brass"],
+        &[
+            "trumpet",
+            "trombone",
+            "trumpet.muted",
+            "trumpet.flugel",
+            "trumpet.mariachi",
+            "trombone.soft",
+            "trombone.growl",
+        ],
+    ),
+    g(
+        "voices.choirs",
+        Voices,
+        ["Coros", "Coros", "Choirs"],
+        &[
+            "choir.aah",
+            "choir.ooh",
+            "choir.eh",
+            "choir.ee",
+            "choir.oh",
+            "choir.uu",
+            "choir.soft",
+            "choir.whisper",
+            "choir.swell",
+        ],
+    ),
+    g(
+        "voices.solo",
+        Voices,
+        ["Solistas", "Solistas", "Solo voices"],
+        &[
+            "voice.solo",
+            "voice.hum",
+            "voice.opera",
+            "voice.chop",
+            "voice.robot",
+        ],
+    ),
+    g(
+        "synth.basic",
+        Synth,
+        ["Ondas básicas", "Ondas básicas", "Basic waves"],
+        &["synth.saw", "synth.square", "synth.triangle", "synth.sine"],
+    ),
+    g(
+        "synth.leads",
+        Synth,
+        ["Leads", "Leads", "Leads"],
+        &[
+            "synth.lead",
+            "synth.supersaw",
+            "poly.trance_supersaw",
+            "poly.square_lead",
+            "poly.sync_lead",
+            "poly.chiptune",
+            "poly.hoover",
+            "poly.mono_saw_lead",
+            "poly.whistle_lead",
+            "poly.digital_lead",
+            "poly.talking_lead",
+            "poly.screamer",
+            "poly.future_lead",
+            "lead.fat_saw",
+            "lead.soft",
+            "lead.theremin",
+            "lead.80s",
+            "lead.glide",
+            "lead.bit",
+            "lead.scream",
+            "lead.pwm",
+            "lead.pluck_lead",
+            "lead.flute_synth",
+        ],
+    ),
+    g(
+        "synth.pads",
+        Synth,
+        ["Pads", "Pads", "Pads"],
+        &[
+            "synth.pad",
+            "synth.strings",
+            "poly.warm_analog_pad",
+            "poly.string_machine",
+            "poly.glass_pad",
+            "poly.dark_drone",
+            "poly.choir_pad",
+            "poly.formant_pad",
+            "poly.pwm_pad",
+            "poly.shimmer_pad",
+            "poly.evolving_spectra",
+            "poly.soft_sine_pad",
+            "poly.comb_wash",
+            "poly.sweep_pad",
+            "pad.warm_slow",
+            "pad.glass_slow",
+            "pad.dark_sine",
+            "pad.analog_wide",
+            "pad.ensemble",
+            "pad.vocal",
+            "pad.tape",
+            "pad.space",
+            "pad.choir_dream",
+            "pad.sweep_slow",
+            "pad.pulse_soft",
+        ],
+    ),
+    g(
+        "synth.plucks",
+        Synth,
+        ["Plucks", "Plucks", "Plucks"],
+        &[
+            "synth.pluck",
+            "poly.house_pluck",
+            "poly.bell_pluck",
+            "poly.marimba",
+            "poly.plucked_string",
+            "poly.future_pluck",
+            "poly.glass_pluck",
+            "poly.trance_pluck",
+            "poly.pizzicato",
+            "poly.kalimba",
+            "pluck.soft",
+            "pluck.edm",
+            "pluck.harp",
+            "pluck.dream",
+            "pluck.crystal",
+            "pluck.chip",
+        ],
+    ),
+    g(
+        "synth.brass",
+        Synth,
+        ["Metais e stabs", "Metales y stabs", "Brass and stabs"],
+        &[
+            "synth.brass",
+            "poly.synth_brass",
+            "poly.brass_stab",
+            "poly.jump_brass",
+            "poly.rave_chord_stab",
+            "poly.soft_horns",
+            "poly.fanfare",
+            "brass.fat",
+            "brass.wide",
+            "brass.house_stab",
+            "brass.mellow",
+        ],
+    ),
+    g(
+        "synth.fx",
+        Synth,
+        ["Efeitos", "Efectos", "Effects"],
+        &[
+            "poly.riser",
+            "poly.downlifter",
+            "poly.noise_sweep",
+            "poly.laser_zap",
+            "poly.random_bleeps",
+            "poly.wind",
+            "poly.impact_boom",
+            "poly.siren",
+            "fx.storm",
+            "fx.riser_short",
+            "fx.zap_echo",
+            "fx.sub_drop",
+            "fx.static",
+        ],
+    ),
+];
+
+/// The group a voice is listed in.
+pub fn group_of(code: &str) -> Option<&'static Group> {
+    GROUPS.iter().find(|g| g.voices.contains(&code))
+}
+
+/// The voices of a group, as the catalogue has them.
+pub fn voices_of(group: &Group) -> impl Iterator<Item = &'static Voice> + '_ {
+    group
+        .voices
+        .iter()
+        .filter_map(|c| VOICES.iter().find(|v| v.code == *c))
+}
 
 /// Short names kept from before the catalogue, and what they play.
 pub const ALIASES: &[(&str, &str)] = &[
@@ -1244,6 +3126,71 @@ mod tests {
         }
         for (alias, to) in ALIASES {
             assert!(find(alias).is_some_and(|v| v.code == *to), "{alias}");
+        }
+    }
+
+    #[test]
+    fn every_voice_is_in_one_group_of_its_family() {
+        for v in VOICES {
+            let groups: Vec<_> = GROUPS
+                .iter()
+                .filter(|g| g.voices.contains(&v.code))
+                .collect();
+            assert_eq!(groups.len(), 1, "{} is in {} groups", v.code, groups.len());
+            assert_eq!(groups[0].family, v.family, "{}", v.code);
+        }
+        for g in GROUPS {
+            assert!(!g.voices.is_empty(), "{}", g.code);
+            assert_eq!(voices_of(g).count(), g.voices.len(), "{}", g.code);
+            assert!(g.code.starts_with(g.family.code()), "{}", g.code);
+            for lang in [Lang::Pt, Lang::Es, Lang::En] {
+                assert!(!g.name(lang).is_empty());
+            }
+        }
+        // Families come in the order of Family::ALL, each one with a group.
+        let mut last = 0;
+        for g in GROUPS {
+            let at = Family::ALL.iter().position(|f| *f == g.family).unwrap();
+            assert!(at >= last, "{} is out of order", g.code);
+            last = at;
+        }
+        for f in Family::ALL {
+            assert!(GROUPS.iter().any(|g| g.family == f), "{}", f.code());
+        }
+        let in_groups: usize = GROUPS.iter().map(|g| g.voices.len()).sum();
+        assert_eq!(in_groups, VOICES.len());
+    }
+
+    /// The Sounds panel plays a voice's demo as a part of a piece; it must
+    /// compile, and a drum kit's with no complaint about its lines.
+    #[test]
+    fn every_demo_compiles_as_the_panel_plays_it() {
+        for v in VOICES {
+            let (part, body) = if v.family == Family::Drums {
+                (
+                    "drums",
+                    v.demo
+                        .lines()
+                        .map(|l| format!("  {l}"))
+                        .collect::<Vec<_>>()
+                        .join(
+                            "
+",
+                        ),
+                )
+            } else {
+                ("som", format!("  melodia = {}", v.demo))
+            };
+            let src = format!(
+                "tempo: 100
+{part}: {}
+{part} {{
+{body}
+}}",
+                v.code
+            );
+            let c = crate::compile(&src);
+            assert!(c.diagnostics.is_empty(), "{}: {:?}", v.code, c.diagnostics);
         }
     }
 

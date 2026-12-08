@@ -20,15 +20,15 @@ chasquea. Los códigos tienen dos partes, la familia y el instrumento:
 
 | Familia | Algunos sonidos |
 |---|---|
-| teclados | `piano.grand`, `piano.upright`, `keys.epiano`, `keys.organ`, `keys.harpsichord` |
-| percusión de láminas y campanas | `mallets.marimba`, `mallets.vibraphone`, `mallets.celesta`, `mallets.steelpan`, `bells.tubular` |
-| cuerdas pulsadas | `guitar.nylon`, `guitar.steel`, `harp` |
-| cuerdas frotadas | `strings.violin`, `strings.viola`, `strings.cello`, `strings.bass`, `strings.section`, `strings.violin_pizz` |
-| bajos | `bass.finger`, `bass.slap`, `bass.808`, `bass.acid`, `bass.synth` |
-| vientos | `flute`, `clarinet`, `sax`, `trumpet`, `trombone`, `sax.tenor`, `recorder.alto` |
-| voces | `choir.aah`, `choir.ooh`, `voice.solo` |
-| sintetizadores | `synth.saw`, `synth.pad`, `synth.supersaw`, `poly.trance_supersaw`, `poly.reese`, `poly.house_pluck`, `poly.string_machine` |
-| baterías | `drums.kit`, `drums.808`, `drums.909`, `drums.606`, `drums.cr78`, `drums.trap`, `drums.house`, `drums.techno`, `drums.dnb`, `drums.lofi`, `drums.acoustic`, `drums.alesson` |
+| teclados | `piano.grand`, `piano.upright`, `piano.honky_tonk`, `keys.epiano`, `keys.rhodes`, `keys.organ`, `organ.gospel`, `keys.accordion`, `keys.harpsichord` |
+| percusión de láminas y campanas | `mallets.marimba`, `mallets.vibraphone`, `mallets.celesta`, `mallets.steelpan`, `mallets.mbira`, `mallets.music_box`, `bells.tubular`, `bells.church` |
+| cuerdas pulsadas | `guitar.nylon`, `guitar.steel`, `guitar.flamenco`, `guitar.cavaquinho`, `guitar.banjo`, `world.oud`, `world.sitar`, `harp` |
+| cuerdas frotadas | `strings.violin`, `strings.viola`, `strings.cello`, `strings.bass`, `strings.section`, `strings.violin_pizz`, `strings.rabeca`, `strings.section_swell` |
+| bajos | `bass.finger`, `bass.slap`, `bass.fretless`, `bass.808`, `bass.dub`, `bass.acid`, `bass.squelch`, `bass.synth`, `bass.fm` |
+| vientos | `flute`, `flute.pan`, `flute.pife`, `clarinet`, `sax`, `sax.smooth`, `trumpet`, `trumpet.muted`, `trombone`, `sax.tenor`, `recorder.alto` |
+| voces | `choir.aah`, `choir.ooh`, `choir.whisper`, `voice.solo`, `voice.opera`, `voice.chop` |
+| sintetizadores | `synth.saw`, `synth.pad`, `synth.supersaw`, `lead.theremin`, `lead.80s`, `pad.warm_slow`, `pluck.soft`, `brass.fat`, `fx.storm`, `poly.reese`, `poly.string_machine` |
+| baterías | `drums.kit`, `drums.808`, `drums.909`, `drums.lofi`, `drums.jazz`, `drums.rock`, `drums.samba`, `drums.maracatu`, `drums.acoustic`, `drums.alesson` |
 
 Abre el panel **Sonidos**, junto a los mensajes en Tocar, para escuchar
 cada uno y poner el código en el texto con un clic. Todos suenan con el
@@ -45,6 +45,28 @@ famosas (`drums.808`, `drums.909`, `drums.606`, `drums.cr78`) y estilos
 las piezas tienen los mismos nombres en todas, así que cambiar el kit no
 cambia el ritmo. Las cuerdas frotadas, los vientos y el coro se modelan
 mientras suenan, sin nada que descargar.
+
+El panel **Sonidos** organiza todo en **categorías** (las familias de la tabla)
+que se abren con un clic, y dentro de ellas en **grupos**: en los teclados, los
+pianos, los eléctricos, los órganos y las lengüetas; en las baterías, las
+electrónicas, las acústicas y la percusión brasileña. Aratu recuerda cuáles
+dejaste abiertas. La búsqueda mira todas a la vez y abre las que encuentran algo.
+
+Además de los sonidos base hay variaciones listas, hechas con lo que el motor ya
+sabe hacer, sin nada que descargar: `piano.lofi`, `organ.gospel`,
+`keys.accordion`, `guitar.viola_caipira`, `strings.rabeca`, `flute.pife`,
+`drums.samba`, `drums.maracatu`, `lead.theremin`, `pad.warm_slow`, `bass.dub`.
+Algunas llevan efectos propios (el coro del acordeón, la cinta de
+`drums.lofi_tape`); los instrumentos del mundo (`world.oud`, `world.koto`,
+`world.sitar`) son aproximaciones modeladas, no grabaciones.
+
+```aratu
+tempo: 96
+acordeon: keys.accordion
+bajo: bass.pick
+acordeon = | [c4 e4 g4] _ _ _ | [f4 a4 c5] _ _ _ |
+bajo = | c2 _ g2 _ | f2 _ c2 _ |
+```
 
 > Cambia `drums: drums.808` por `drums.909` y después por `drums.lofi` en
 > un ritmo tuyo. Después pon la melodía en un `flute` y en un

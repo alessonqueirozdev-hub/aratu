@@ -52,13 +52,22 @@ const percussion = table("PERC_KEYS");
 assert.ok(Object.keys(voices).length > 50, "MB_VOICES was not read");
 
 const problems = [];
+
+/** Each effect's numbers by name, from a part that has them all. */
+const effectIds = new Map();
+await engine.createPart(0, "synth", "all");
+for (const { id } of await engine.params(0)) {
+  const [e, k] = id.split(".");
+  if (k !== undefined && !id.startsWith("synth.")) effectIds.set(e, (effectIds.get(e) ?? new Set()).add(k));
+}
+await engine.removePart(0);
 const KITS = new Set(["drums", "sampler_kit", "analog_kit", "drum_kit"]);
 
 /** The keys to try a part on: a kit's kick and snare, a pitched part's
  * middle, high and low C. */
 const keysFor = (kind) => (KITS.has(kind) ? [36, 38] : [60, 72, 48, 36]);
 
-async function play(name, kind, { preset, knobs = {}, sfz } = {}) {
+async function play(name, kind, { preset, knobs = {}, fx = {}, sfz } = {}) {
   await engine.createPart(0, kind, "none");
   if (preset !== undefined) engine.setPreset(0, kind, preset);
   const ids = new Set((await engine.params(0)).map((p) => p.id));
@@ -66,6 +75,12 @@ async function play(name, kind, { preset, knobs = {}, sfz } = {}) {
     if (!ids.has(id)) problems.push(`${name}: the ${kind} part has no ${id}`);
     engine.setParam(0, id, value);
   }
+  // The voice's own effects, with numbers the effect has.
+  for (const e of Object.keys(fx)) {
+    if (!effectIds.has(e)) problems.push(`${name}: no effect ${e}`);
+    for (const k of Object.keys(fx[e])) if (!effectIds.get(e)?.has(k)) problems.push(`${name}: ${e} has no ${k}`);
+  }
+  await engine.setEffects(0, fx);
   let keys = keysFor(kind);
   if (sfz) {
     const summary = await engine.loadSfz(0, `samples/${name}/voice.sfz`, { base: pathToFileURL(`${pub}/`).href });

@@ -20,15 +20,15 @@ snaps. The codes have two parts, the family and the instrument:
 
 | Family | Some sounds |
 |---|---|
-| keyboards | `piano.grand`, `piano.upright`, `keys.epiano`, `keys.organ`, `keys.harpsichord` |
-| mallets and bells | `mallets.marimba`, `mallets.vibraphone`, `mallets.celesta`, `mallets.steelpan`, `bells.tubular` |
-| plucked strings | `guitar.nylon`, `guitar.steel`, `harp` |
-| bowed strings | `strings.violin`, `strings.viola`, `strings.cello`, `strings.bass`, `strings.section`, `strings.violin_pizz` |
-| basses | `bass.finger`, `bass.slap`, `bass.808`, `bass.acid`, `bass.synth` |
-| winds | `flute`, `clarinet`, `sax`, `trumpet`, `trombone`, `sax.tenor`, `recorder.alto` |
-| voices | `choir.aah`, `choir.ooh`, `voice.solo` |
-| synthesizers | `synth.saw`, `synth.pad`, `synth.supersaw`, `poly.trance_supersaw`, `poly.reese`, `poly.house_pluck`, `poly.string_machine` |
-| drum kits | `drums.kit`, `drums.808`, `drums.909`, `drums.606`, `drums.cr78`, `drums.trap`, `drums.house`, `drums.techno`, `drums.dnb`, `drums.lofi`, `drums.acoustic`, `drums.alesson` |
+| keyboards | `piano.grand`, `piano.upright`, `piano.honky_tonk`, `keys.epiano`, `keys.rhodes`, `keys.organ`, `organ.gospel`, `keys.accordion`, `keys.harpsichord` |
+| mallets and bells | `mallets.marimba`, `mallets.vibraphone`, `mallets.celesta`, `mallets.steelpan`, `mallets.mbira`, `mallets.music_box`, `bells.tubular`, `bells.church` |
+| plucked strings | `guitar.nylon`, `guitar.steel`, `guitar.flamenco`, `guitar.cavaquinho`, `guitar.banjo`, `world.oud`, `world.sitar`, `harp` |
+| bowed strings | `strings.violin`, `strings.viola`, `strings.cello`, `strings.bass`, `strings.section`, `strings.violin_pizz`, `strings.rabeca`, `strings.section_swell` |
+| basses | `bass.finger`, `bass.slap`, `bass.fretless`, `bass.808`, `bass.dub`, `bass.acid`, `bass.squelch`, `bass.synth`, `bass.fm` |
+| winds | `flute`, `flute.pan`, `flute.pife`, `clarinet`, `sax`, `sax.smooth`, `trumpet`, `trumpet.muted`, `trombone`, `sax.tenor`, `recorder.alto` |
+| voices | `choir.aah`, `choir.ooh`, `choir.whisper`, `voice.solo`, `voice.opera`, `voice.chop` |
+| synthesizers | `synth.saw`, `synth.pad`, `synth.supersaw`, `lead.theremin`, `lead.80s`, `pad.warm_slow`, `pluck.soft`, `brass.fat`, `fx.storm`, `poly.reese`, `poly.string_machine` |
+| drum kits | `drums.kit`, `drums.808`, `drums.909`, `drums.lofi`, `drums.jazz`, `drums.rock`, `drums.samba`, `drums.maracatu`, `drums.acoustic`, `drums.alesson` |
 
 Open the **Sounds** panel, beside the messages in Play, to hear each one
 and put its code in the text with a click. They all play through
@@ -45,6 +45,29 @@ and effects such as `poly.riser`. The electronic kits copy famous machines
 the drums have the same names in all of them, so changing the kit does not
 change the rhythm. Bowed strings, winds and the choir are modelled as they
 play, with nothing to download.
+
+The **Sounds** panel arranges everything in **categories** (the families of
+the table) that open with a click, and inside them in **groups**: in the
+keyboards, the pianos, the electric keys, the organs and the reeds; in the
+drum kits, the electronic ones, the acoustic ones and the Brazilian
+percussion. Aratu remembers which ones you left open. The search looks in all
+of them at once and opens the ones that find something.
+
+Beyond the base sounds there are ready variations, made from what the engine
+already does, with nothing to download: `piano.lofi`, `organ.gospel`,
+`keys.accordion`, `guitar.viola_caipira`, `strings.rabeca`, `flute.pife`,
+`drums.samba`, `drums.maracatu`, `lead.theremin`, `pad.warm_slow`,
+`bass.dub`. Some carry effects of their own (the accordion's chorus, the
+tape of `drums.lofi_tape`); the instruments of the world (`world.oud`,
+`world.koto`, `world.sitar`) are modelled approximations, not recordings.
+
+```aratu
+tempo: 96
+accordion: keys.accordion
+bass: bass.pick
+accordion = | [c4 e4 g4] _ _ _ | [f4 a4 c5] _ _ _ |
+bass = | c2 _ g2 _ | f2 _ c2 _ |
+```
 
 > Change `drums: drums.808` to `drums.909` and then to `drums.lofi` in a
 > rhythm of yours. Then put the melody on a `flute` and on a

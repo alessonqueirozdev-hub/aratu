@@ -924,7 +924,7 @@ no código, ou escritos embaixo da cadeia quando ainda não estão.
 `baixo: bass.slap -> reverb`, `drums: drums.808`, `piano: piano.grand`. O
 painel **Sons**, ao lado das mensagens em Tocar, lista todos por família
 (baterias, teclados, teclados de percussão e sinos, cordas dedilhadas,
-cordas de arco, baixos, sopros, vozes, sintetizadores), toca um compasso de cada um e põe o código
+cordas de arco, baixos, sopros, vozes, sintetizadores), cada uma uma categoria que se abre com um clique e se divide em grupos (os pianos, os órgãos, a percussão brasileira…), com mais de duzentos e setenta sons; a busca abre as categorias onde acha algo e o painel guarda as que ficaram abertas. Toca um compasso de cada um e põe o código
 no texto com um clique. Um código que não existe é avisado, com o mais
 parecido: *"seria `bass.slap`?"*. Sem código, a bateria, o violão e as
 cifras escolhem sozinhos.

@@ -945,7 +945,7 @@ de la cadena cuando todavía no están.
 cadena: `bajo: bass.slap -> reverb`, `drums: drums.808`, `piano:
 piano.grand`. El panel **Sonidos**, junto a los mensajes en Tocar, los
 muestra todos por familia (baterías, teclados, láminas y campanas, cuerdas
-pulsadas, cuerdas frotadas, bajos, vientos, voces, sintetizadores), toca un compás de cada uno y pone
+pulsadas, cuerdas frotadas, bajos, vientos, voces, sintetizadores), cada una una categoría que se abre con un clic y se divide en grupos (los pianos, los órganos, la percusión brasileña…), con más de doscientos setenta sonidos; la búsqueda abre las categorías donde encuentra algo y el panel guarda las que quedaron abiertas. Toca un compás de cada uno y pone
 el código en el texto con un clic. Un código que no existe se avisa, con el
 más parecido: *"¿quisiste decir `bass.slap`?"*. Sin código, la batería, la
 guitarra y los acordes eligen solos.

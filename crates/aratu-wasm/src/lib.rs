@@ -564,11 +564,12 @@ pub extern "C" fn aratu_grid(handle: u32, max_bars: u32) {
     set_out(grid_json(handle, max_bars as usize));
 }
 
-/// Every voice a part can play, by family, named in `lang`, with an example
-/// to hear it: `{"families":[{"code","name","voices":[{"code","name",
-/// "sampled","demo"}]}],"aliases":{...}}`.
+/// Every voice a part can play, by family and group inside the family,
+/// named in `lang`, with an example to hear it: `{"families":[{"code",
+/// "name","groups":[{"code","name","voices":[{"code","name","sampled",
+/// "demo"}]}]}],"aliases":{...}}`.
 pub fn voices_json(lang: Lang) -> String {
-    use aratu::voices::{ALIASES, Family, Source, VOICES};
+    use aratu::voices::{ALIASES, Family, GROUPS, Source, voices_of};
     let mut j = Json::new();
     j.open_obj();
     j.key("families").open_arr();
@@ -576,13 +577,21 @@ pub fn voices_json(lang: Lang) -> String {
         j.open_obj();
         j.key("code").str(f.code());
         j.key("name").str(f.name(lang));
-        j.key("voices").open_arr();
-        for v in VOICES.iter().filter(|v| v.family == f) {
+        j.key("groups").open_arr();
+        for g in GROUPS.iter().filter(|g| g.family == f) {
             j.open_obj();
-            j.key("code").str(v.code);
-            j.key("name").str(v.name(lang));
-            j.key("sampled").bool(v.source == Source::Sampled);
-            j.key("demo").str(v.demo);
+            j.key("code").str(g.code);
+            j.key("name").str(g.name(lang));
+            j.key("voices").open_arr();
+            for v in voices_of(g) {
+                j.open_obj();
+                j.key("code").str(v.code);
+                j.key("name").str(v.name(lang));
+                j.key("sampled").bool(v.source == Source::Sampled);
+                j.key("demo").str(v.demo);
+                j.close_obj();
+            }
+            j.close_arr();
             j.close_obj();
         }
         j.close_arr();
@@ -777,6 +786,20 @@ pub extern "C" fn aratu_out_len() -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_voice_catalogue_lists_every_voice_once_in_its_group() {
+        let json = voices_json(Lang::En);
+        for v in aratu::voices::VOICES {
+            let own = format!("{}\"", v.code);
+            let found = json
+                .split("{\"code\":\"")
+                .filter(|part| part.starts_with(&own) && part.contains("\"sampled\""))
+                .count();
+            assert_eq!(found, 1, "{}", v.code);
+        }
+        assert!(json.contains("\"groups\":[{\"code\":\"drums.electronic\""));
+    }
 
     #[test]
     fn exercises_are_checked_by_what_they_play() {
