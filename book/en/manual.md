@@ -771,8 +771,11 @@ first). **My pieces** lists them, to open, rename or delete. A piece is at
 most 64 KB, and its name and comments go through MusiMind's moderation.
 Opening an example, a shared link or a piece from the book leaves the
 account's piece as it was. The session is an access token of a few minutes
-and a refresh token traded for a new pair when it runs out, kept in this
-browser; **Sign out** ends it. The button is there only where MusiMind's
+(kept in this browser) and a refresh token the API keeps in a cookie the
+page cannot read, traded for a new access token when it runs out; **Sign
+out** ends it. **Continue with Google** opens the same account through
+Google; a first Google sign-in still asks for the date of birth, a
+guardian under 18 and the terms before the account is made. The button is there only where MusiMind's
 API answers beside the editor (under `/api`).
 
 **Playing in a DAW.** The **DAW** button, in Play, connects to

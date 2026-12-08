@@ -8,7 +8,7 @@
 // piece from the book takes the editor away from the account's piece, so
 // nothing is saved over it.
 
-import { Account, ApiError, type PieceSummary, type Version, isMinor } from "./account";
+import { Account, ApiError, type PendingSignUp, type PieceSummary, type Version, isMinor } from "./account";
 import { type Lang, type Word, tr } from "./i18n";
 
 export interface PiecesOptions {
@@ -103,8 +103,20 @@ export class Pieces {
     void o.account.isAvailable().then((yes) => {
       o.button.hidden = !yes;
       this.render();
+      // Back from Google: the session, or what it still asks for, is shown.
+      if (yes) void this.backFromGoogle();
     });
     this.render();
+  }
+
+  private async backFromGoogle(): Promise<void> {
+    const result = await this.o.account.finishGoogle();
+    if (result === "none") return;
+    this.error = result === "failed" ? this.t("acctGoogleFailed") : "";
+    this.panel.hidden = false;
+    this.render();
+    this.place();
+    if (result === "in") void this.loadList();
   }
 
   private t(word: Word): string {
@@ -215,7 +227,8 @@ export class Pieces {
     b.textContent = user ? (user.name || user.email).split(/[\s@]/)[0] : this.t("acctSignIn");
     b.classList.toggle("on", !!user);
     b.title = user ? `${user.name ?? ""} ${user.email}`.trim() : this.t("acctSignInHint");
-    this.panel.replaceChildren(...(user ? this.signedIn() : this.signedOut()));
+    const pending = this.o.account.pending;
+    this.panel.replaceChildren(...(user ? this.signedIn() : pending ? this.finishForm(pending) : this.signedOut()));
     if (!this.panel.hidden) this.place();
   }
 
@@ -246,7 +259,13 @@ export class Pieces {
       tabs.append(t);
     }
     const about = el("p", "acct-about", this.t("acctAbout"));
-    return [el("h3", "", this.t("acctTitle")), about, tabs, this.tab === "in" ? this.signInForm() : this.signUpForm()];
+    return [
+      el("h3", "", this.t("acctTitle")),
+      about,
+      ...this.googleButton(),
+      tabs,
+      this.tab === "in" ? this.signInForm() : this.signUpForm(),
+    ];
   }
 
   private field(label: Word, input: HTMLInputElement): HTMLLabelElement {
@@ -297,12 +316,14 @@ export class Pieces {
     return f;
   }
 
-  private signUpForm(): HTMLFormElement {
-    const f = el("form", "acct-form");
-    const name = this.input("text", "name", "name");
-    const email = this.input("email", "email", "email");
-    const password = this.input("password", "new-password", "new-password");
-    password.minLength = 8;
+  /** What MusiMind asks of whoever makes an account: the date of birth, a
+   * guardian under 18 and the terms. Shared by signing up and by finishing
+   * a first Google sign-in. */
+  private legal(): {
+    nodes: HTMLElement[];
+    birth: string;
+    guardian: { nome: string; email: string } | undefined;
+  } {
     const birth = this.input("date", "birth", "bday");
     birth.max = new Date().toISOString().slice(0, 10);
     const guardian = el("fieldset", "acct-guardian");
@@ -330,15 +351,31 @@ export class Pieces {
     const [before, middle, after] = this.t("acctTerms").split(/\{terms\}|\{privacy\}/);
     words.append(before ?? "", link("acctTermsLink", "https://musimind.com.br/termos"), middle ?? "", link("acctPrivacyLink", "https://musimind.com.br/privacidade"), after ?? "");
     terms.append(accept, words);
+    return {
+      nodes: [this.field("acctBirth", birth), guardian, terms],
+      get birth() {
+        return birth.value;
+      },
+      get guardian() {
+        return minor() ? { nome: gName.value.trim(), email: gEmail.value.trim() } : undefined;
+      },
+    };
+  }
+
+  private signUpForm(): HTMLFormElement {
+    const f = el("form", "acct-form");
+    const name = this.input("text", "name", "name");
+    const email = this.input("email", "email", "email");
+    const password = this.input("password", "new-password", "new-password");
+    password.minLength = 8;
+    const legal = this.legal();
     const go = el("button", "btn acct-go", this.t("acctCreate"));
     go.type = "submit";
     f.append(
       this.field("acctName", name),
       this.field("acctEmail", email),
       this.field("acctNewPassword", password),
-      this.field("acctBirth", birth),
-      guardian,
-      terms,
+      ...legal.nodes,
       this.errorLine(),
       go,
     );
@@ -350,8 +387,8 @@ export class Pieces {
           name: name.value.trim(),
           email: email.value.trim(),
           password: password.value,
-          birthDate: birth.value,
-          guardian: minor() ? { nome: gName.value.trim(), email: gEmail.value.trim() } : undefined,
+          birthDate: legal.birth,
+          guardian: legal.guardian,
           acceptTerms: true,
         });
         this.error = "";
@@ -362,6 +399,50 @@ export class Pieces {
       }
     };
     return f;
+  }
+
+  /** "Continue with Google", and the line that sets it apart from the form. */
+  private googleButton(): HTMLElement[] {
+    const go = el("button", "btn acct-google", this.t("acctGoogle"));
+    go.type = "button";
+    go.onclick = () => {
+      go.disabled = true;
+      this.o.account.startGoogle().catch(() => {
+        this.error = this.t("acctGoogleFailed");
+        this.render();
+      });
+    };
+    return [go, el("p", "acct-or", this.t("acctOr"))];
+  }
+
+  /** A first sign-in with Google, back with the e-mail and not yet an
+   * account: MusiMind needs the birth date (and a guardian under 18) and the
+   * terms before it makes one. */
+  private finishForm(p: PendingSignUp): HTMLElement[] {
+    const f = el("form", "acct-form");
+    const legal = this.legal();
+    const go = el("button", "btn acct-go", this.t("acctFinish"));
+    go.type = "submit";
+    const cancel = el("button", "btn acct-go", this.t("acctCancel"));
+    cancel.type = "button";
+    cancel.onclick = () => {
+      this.error = "";
+      this.o.account.cancelGoogle();
+    };
+    f.append(...legal.nodes, this.errorLine(), go, cancel);
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      go.disabled = true;
+      try {
+        await this.o.account.completeGoogle({ birthDate: legal.birth, guardian: legal.guardian });
+        this.error = "";
+        void this.loadList();
+      } catch (err) {
+        this.error = err instanceof ApiError ? this.details(err) : this.t("acctOffline");
+        this.render();
+      }
+    };
+    return [el("h3", "", this.t("acctFinishTitle")), el("p", "acct-about", this.t("acctFinishAbout").replace("{email}", p.email)), f];
   }
 
   /** The first reason the API gave for each field, or its message. */

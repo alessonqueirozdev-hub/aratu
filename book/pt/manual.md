@@ -780,8 +780,12 @@ para, como rascunho, e **Salvar versão** guarda uma versão numerada que
 no máximo 64 KB, e o nome e os comentários passam pela moderação do
 MusiMind. Abrir um exemplo, um link compartilhado ou uma peça do livro
 deixa a peça da conta como estava. A sessão é um token de acesso de poucos
-minutos e um token de renovação trocado por um par novo quando ele acaba,
-guardados neste navegador; **Sair** encerra. O botão só aparece onde a API
+minutos (guardado neste navegador) e um token de renovação que a API guarda
+num cookie que a página não consegue ler, trocado por um token de acesso
+novo quando ele acaba; **Sair** encerra. **Continuar com o Google** abre a
+mesma conta pelo Google; a primeira entrada pelo Google ainda pede a data de
+nascimento, um responsável para menores de 18 e o aceite dos termos antes de
+criar a conta. O botão só aparece onde a API
 do MusiMind responde ao lado do editor (em `/api`).
 
 **Tocar numa DAW.** O botão **DAW**, em Tocar, conecta ao plugin
