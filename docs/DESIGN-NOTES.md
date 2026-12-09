@@ -2162,3 +2162,69 @@ round).
 
 The manual says each of these in its three languages (chapters 13, 14 and
 16).
+
+## Phase 1 built: values and sums (9 December 2026)
+
+The third pull request agreed above. What the design said, as built, and
+where building it decided something the design had left open or had wrong.
+
+**As designed.** `seja`/`sea`/`let` name a value (a number, a note with its
+octave, a duration, semitones, degrees, a percentage, a quantity in Hz, ms
+or dB), at the top of a piece or inside a block, seen only there; names may
+not be notes, dynamics, keywords, built-ins, or a part's, line's, pattern's,
+section's, motif's, row's or list's, and are defined once, with no circles
+(`crates/aratu/src/expr.rs`, `parse.rs`). Sums use `+ - * / mod` and
+brackets, with exact fractions and overflow told, never wrapped. `+n` is
+degrees and `+n st` semitones for notes, values and motifs alike
+(`riff+passo` reads a value); `.transpose n` keeps counting semitones and
+warns, `.transpose n graus` moves by degrees (`Transform::Degrees`). The
+built-ins `compasso`, `volta` and `tempo` (the beat) are computed by the
+scheduler as it lays out a bar (`Sound::Value`, `Action::ParamEach`), and
+`seção` is told as not yet. Lengths everywhere take fractions, `16ths` and
+`8ths`, and values (`over meio`, `eco passo * 3`); `×3` is a count wherever
+`x3` is; `[…] x4` spaced is told with the way to write it. A number written
+in a `seja` at the top of the piece gets a knob (`id: "value"` in the
+editor's controls), which rewrites the text, so every use follows at the
+next bar line. The editor's keywords are written from `words.rs` into
+`web/src/words.ts`, which a test keeps in step. Every new mistake has its
+message in the three languages (`tests/values.rs` checks each). The book
+has a new lesson, "Valores e contas" (`learn/24-values.md`, five exercises),
+and the manual's reference and keyword tables, and "inside", say it.
+
+**Decided while building:**
+
+- `volta` in a line counts from where the line starts sounding (bar 1, or
+  `at bar n`), not from the editor's anchor: lines keep their place in the
+  bar when edited live, so a line written while playing counts its rounds
+  as if it had been there from the start. A section's rounds go on
+  counting when the form starts over (`verso x2` played twice is rounds 1
+  to 4).
+- Where each built-in is read in phase 1: all three in the notes of a bar
+  (`| raiz+volta |`, through a value or written there); `compasso` in a
+  parameter's number at the top of a piece or in a part (set again at each
+  bar line, as a step). A built-in anywhere else (a time, the frame, a
+  verb, a length, a motif's `+`, a parameter in a pattern or section, a
+  motion) is told: the number there must be fixed.
+- Degrees in a value count in the piece's first key, as motifs do; the
+  verb `.transpose n graus` counts in the key in force at the bar.
+- Durations add only within one unit (`1 compasso + 2 tempos` is told); a
+  unit binds to the value right before it, so half a bar is `0.5 bar` or
+  `(1/2) bar`.
+- `seja = 3` stays a number for every part, as `x = 3` is, and
+  `seja = | … |` a line called `seja`; `seja` alone is told.
+- A note computed off the keyboard plays nothing; the first 64 bars and
+  rounds are tried when the text is read, and a warning names the bar.
+- A value's knob turns from 0 to 1 for a share, and in whole steps around
+  a whole number.
+- Book blocks that wrote `.transpose +7` now write `+7 st`; the record of
+  events shows them playing exactly as before.
+
+**Migration.** Every example and every book block whose text did not
+change plays bit for bit as recorded by the previous pull request
+(`tests/golden.rs` against `tests/golden.txt` as it was); the nine blocks
+rewritten with `st` play the same events too. The record is then written
+again with the new lesson in it.
+
+**Left for later:** motif transformations in any order (`riff+2.inv`),
+built-ins in a motif's `+` and in motions, conditions on `seção` (phase 3),
+`every N beats`.

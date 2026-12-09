@@ -40,6 +40,8 @@ pub struct Piece {
     pub rows: Vec<(String, Vec<i32>)>,
     /// What `bass.wave` and `arp.roll` draw, and where they are written.
     pub visuals: Vec<Shown>,
+    /// The numbers written as values (`seja forca = 0.8`), for their knobs.
+    pub values: Vec<ValueKnob>,
 }
 
 /// A drawing of what a part or a line plays, under the line that asks for
@@ -247,6 +249,13 @@ pub enum Action {
         /// `-> 4000 Hz over 4 bars`: from `value` to another.
         motion: Option<Motion>,
     },
+    /// `volume = 0.2 * (compasso mod 4 + 1)`: a parameter computed again
+    /// at each bar line.
+    ParamEach {
+        part: Option<String>,
+        id: String,
+        expr: crate::expr::Expr,
+    },
     Transform {
         target: String,
         transform: Transform,
@@ -391,6 +400,7 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
         lists: ast.lists.clone(),
         rows: ast.rows.clone(),
         visuals: Vec::new(),
+        values: ast.values.clone(),
     };
 
     // The frame.
@@ -604,7 +614,7 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
                     sweep: None,
                 },
                 When::Bare,
-            ) => match &s.part {
+            ) if value.each.is_none() => match &s.part {
                 Some(p) => {
                     let id = crate::voices::param_id(
                         path.iter()
@@ -912,7 +922,30 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
             },
             // A parameter that moves is a command even without a time: it
             // starts moving where it is written while playing live.
-            StmtKind::Param { path, value, sweep } if s.when != When::Bare || sweep.is_some() => {
+            StmtKind::Param { path, value, sweep }
+                if s.when != When::Bare || sweep.is_some() || value.each.is_some() =>
+            {
+                // A number computed at each bar line holds from where it is
+                // written, at the top of the piece or in a part, and does
+                // not move.
+                if let Some(e) = &value.each {
+                    if s.when != When::Bare || sweep.is_some() || s.scope != Scope::Top {
+                        let builtin = e.builtin().map_or("compasso", |(b, _)| b.name());
+                        diags.push(Diagnostic::error(
+                            value.span,
+                            Message::FixedNeeded {
+                                builtin: src
+                                    .get(
+                                        e.builtin().map_or(value.span, |(_, sp)| sp).start
+                                            ..e.builtin().map_or(value.span, |(_, sp)| sp).end,
+                                    )
+                                    .unwrap_or(builtin)
+                                    .to_string(),
+                            },
+                        ));
+                        continue;
+                    }
+                }
                 let names: Vec<&str> = piece.all_parts().map(|p| p.name.as_str()).collect();
                 let (part, id_path) = match &s.part {
                     Some(p) => (Some(p.text.clone()), &path[..]),
@@ -931,6 +964,22 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
                 let Some((v, factor)) = param_value(&id, value, diags) else {
                     continue;
                 };
+                if let Some(e) = &value.each {
+                    piece.commands.push(Command {
+                        at,
+                        beat,
+                        until,
+                        action: Action::ParamEach {
+                            part,
+                            id,
+                            expr: (**e).clone(),
+                        },
+                        span: s.span,
+                        key: collapse(&src[s.span.start..s.span.end]),
+                    });
+                    let _ = (v, factor);
+                    continue;
+                }
                 let motion = match sweep {
                     None => None,
                     Some(sw) => {

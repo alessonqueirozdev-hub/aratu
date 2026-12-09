@@ -365,6 +365,9 @@ struct Instance<'p> {
     origin: u64,
     /// The pattern or section it comes from.
     group: Option<&'p str>,
+    /// Which time round it is in, from 1: of the line, or of the pattern
+    /// or section it is played from. `volta` reads it.
+    round: i64,
 }
 
 struct Scheduler<'p> {
@@ -628,6 +631,19 @@ impl<'p> Scheduler<'p> {
             }
             let mut sets: Vec<(Ratio, &'p Command, f64, bool)> = Vec::new();
             for (b, c) in &self.timed {
+                // Computed at each bar line: set where it starts, where
+                // rendering starts, and wherever it changes.
+                if let Action::ParamEach { id, expr, .. } = &c.action {
+                    if c.in_bar(*b, g) {
+                        let now = self.each_value(id, expr, g);
+                        let before = (g > *b && g > from).then(|| self.each_value(id, expr, g - 1));
+                        if let (Some(v), true) = (now, before.is_none_or(|x| x != now)) {
+                            let beat = if g == from { from_beat } else { Ratio::ZERO };
+                            sets.push((beat, c, v, false));
+                        }
+                    }
+                    continue;
+                }
                 let Action::Param { value, motion, .. } = &c.action else {
                     continue;
                 };
@@ -648,7 +664,9 @@ impl<'p> Scheduler<'p> {
                 }
             }
             for (beat, c, value, reset) in sets {
-                let Action::Param { part, id, .. } = &c.action else {
+                let (Action::Param { part, id, .. } | Action::ParamEach { part, id, .. }) =
+                    &c.action
+                else {
                     continue;
                 };
                 let clock = self.clocks.last().unwrap();
@@ -1331,6 +1349,7 @@ impl<'p> Scheduler<'p> {
                             local: None,
                             origin: 1,
                             group: None,
+                            round: 1,
                         });
                     }
                 } else {
@@ -1340,6 +1359,7 @@ impl<'p> Scheduler<'p> {
                         local: Some(g - line.from),
                         origin: 1,
                         group: None,
+                        round: (g - line.from).div_euclid((line.order.len() as i64).max(1)) + 1,
                     });
                 }
             }
@@ -1356,20 +1376,38 @@ impl<'p> Scheduler<'p> {
             .map(|(i, t)| sec_len(*i) * *t as i64)
             .sum();
         if total > 0 {
+            let cycle = (g - 1).div_euclid(total);
             let mut pos = (g - 1).rem_euclid(total);
+            // How many times the form reaches each section in one cycle, and
+            // how many times it has reached it before in this one.
+            let mut before: HashMap<usize, i64> = HashMap::new();
+            let per_cycle = |s: usize| {
+                piece
+                    .form
+                    .iter()
+                    .filter(|(i, _)| *i == s)
+                    .map(|(_, t)| *t as i64)
+                    .sum::<i64>()
+            };
             for (i, times) in &piece.form {
                 let len = sec_len(*i) * *times as i64;
                 if pos < len {
                     let sec = &piece.sections[*i];
+                    let round = cycle * per_cycle(*i)
+                        + before.get(i).copied().unwrap_or(0)
+                        + pos / sec_len(*i)
+                        + 1;
                     push_group(
                         &mut out,
                         &sec.parts,
                         pos % sec_len(*i),
                         2 + *i as u64,
                         &sec.name,
+                        round,
                     );
                     break;
                 }
+                *before.entry(*i).or_insert(0) += *times as i64;
                 pos -= len;
             }
         }
@@ -1377,7 +1415,8 @@ impl<'p> Scheduler<'p> {
         // The pattern being played, unless an `every` takes its place. A
         // `play ... once` takes the place of the one before only while it
         // lasts; that one keeps counting its bars meanwhile.
-        let mut current: Option<(usize, i64)> = None;
+        // (pattern, bar in it, which round of its phrase)
+        let mut current: Option<(usize, i64, i64)> = None;
         for (b, c) in &self.timed {
             if *b > g {
                 break;
@@ -1394,17 +1433,18 @@ impl<'p> Scheduler<'p> {
                 if *once && g - b >= total {
                     continue;
                 }
+                let round = (g - b).div_euclid(total.max(1)) + 1;
                 let mut pos = (g - b).rem_euclid(total.max(1));
                 for ((i, _), len) in list.iter().zip(&lens) {
                     if pos < *len {
-                        current = Some((*i, pos % group_len(&piece.patterns[*i].parts)));
+                        current = Some((*i, pos % group_len(&piece.patterns[*i].parts), round));
                         break;
                     }
                     pos -= len;
                 }
             }
         }
-        let mut layers: Vec<(usize, i64)> = Vec::new();
+        let mut layers: Vec<(usize, i64, i64)> = Vec::new();
         for c in &self.every {
             let At::Every { bars, first } = c.at else {
                 continue;
@@ -1427,10 +1467,15 @@ impl<'p> Scheduler<'p> {
             } else {
                 (pos >= bars - len).then(|| pos - (bars - len))
             };
+            let round = (g - 1).div_euclid(bars) + 1;
             if let Some(mut local) = local {
                 for ((pattern, _), l) in list.iter().zip(&lens) {
                     if local < *l {
-                        let at = (*pattern, local % group_len(&piece.patterns[*pattern].parts));
+                        let at = (
+                            *pattern,
+                            local % group_len(&piece.patterns[*pattern].parts),
+                            round,
+                        );
                         if add {
                             layers.push(at);
                         } else {
@@ -1454,10 +1499,10 @@ impl<'p> Scheduler<'p> {
                 if once && g - b >= len {
                     continue;
                 }
-                layers.push((i, (g - b).rem_euclid(len)));
+                layers.push((i, (g - b).rem_euclid(len), (g - b).div_euclid(len) + 1));
             }
         }
-        for (k, (i, local)) in current.into_iter().chain(layers).enumerate() {
+        for (k, (i, local, round)) in current.into_iter().chain(layers).enumerate() {
             let pat = &piece.patterns[i];
             push_group(
                 &mut out,
@@ -1465,6 +1510,7 @@ impl<'p> Scheduler<'p> {
                 local,
                 1000 + (k as u64) * 100 + i as u64,
                 &pat.name,
+                round,
             );
         }
         out
@@ -1981,12 +2027,14 @@ impl<'p> Scheduler<'p> {
                 velocity *= 0.35;
             }
             let mut transpose = 0;
+            let mut degrees = 0;
             let mut invert = false;
             let mut echo = None;
             for t in &self.transforms(&inst, g, p.start) {
                 match t {
                     Transform::Velocity(x) => velocity *= x,
                     Transform::Transpose(n) => transpose += *n as i32,
+                    Transform::Degrees(n) => degrees += *n as i32,
                     Transform::Invert | Transform::RetroInvert => invert = true,
                     Transform::Echo { length, times } => echo = Some((*length, *times)),
                     _ => {}
@@ -2011,8 +2059,15 @@ impl<'p> Scheduler<'p> {
             if velocity == 0 {
                 continue;
             }
+            let tonality = self.key_at(g);
             let pitch = |n: i32| -> Option<EventKind> {
                 let n = if invert { 2 * first_pitch - n } else { n } + transpose;
+                // `+2 graus`: along the scale of the key in force.
+                let n = if degrees == 0 {
+                    n
+                } else {
+                    by_degrees(n, tonality, degrees)
+                };
                 u8::try_from(n)
                     .ok()
                     .filter(|n| *n < 128)
@@ -2034,6 +2089,22 @@ impl<'p> Scheduler<'p> {
                 }
                 Sound::Notes(ns) => {
                     kinds.extend(ns.iter().filter_map(|n| pitch(*n)).map(|k| (k, 0.0)))
+                }
+                // `raiz+volta`: computed for this bar, this round and this
+                // beat; a note off the keyboard does not play.
+                Sound::Value(v) => {
+                    let cx = crate::expr::Ctx {
+                        key: v.key,
+                        bar: Some(g),
+                        round: Some(inst.round),
+                        beat: Some(p.start.floor() + 1),
+                    };
+                    if let Some(n) = crate::expr::eval(&v.expr, &cx)
+                        .ok()
+                        .and_then(|x| crate::expr::as_note(x, v.key))
+                    {
+                        kinds.extend(pitch(n).map(|k| (k, 0.0)));
+                    }
                 }
                 Sound::Chord(c) => kinds.extend(
                     c.block_voicing()
@@ -2290,6 +2361,27 @@ fn place_key(at: Ratio) -> u64 {
     mix(at.num() as u64 ^ (at.den() as u64) << 32)
 }
 
+impl Scheduler<'_> {
+    /// A parameter computed from `compasso` (`bar`), at bar `g`, in the
+    /// parameter's own unit and range.
+    fn each_value(&self, id: &str, expr: &crate::expr::Expr, g: i64) -> Option<f64> {
+        let cx = crate::expr::Ctx {
+            bar: Some(g),
+            ..crate::expr::Ctx::fixed(self.piece.key.unwrap_or(Key {
+                tonic: 0,
+                minor: false,
+            }))
+        };
+        let v = crate::expr::eval(expr, &cx).ok()?;
+        let (n, unit) = crate::parse::number_and_unit(v)?;
+        match crate::params::lookup(id) {
+            Some(info) => crate::params::normalize(n, unit.as_deref(), info)
+                .map(|x| x.clamp(info.min, info.max)),
+            None => Some(n),
+        }
+    }
+}
+
 fn part_key(inst: &Instance) -> u64 {
     mix(inst.origin ^ mix(inst.part.name.len() as u64 ^ inst.part.span.start as u64))
 }
@@ -2328,6 +2420,7 @@ fn push_group<'p>(
     local: i64,
     origin: u64,
     name: &'p str,
+    round: i64,
 ) {
     for part in parts {
         for line in &part.lines {
@@ -2337,6 +2430,7 @@ fn push_group<'p>(
                 local: Some(local),
                 origin,
                 group: Some(name),
+                round,
             });
         }
     }

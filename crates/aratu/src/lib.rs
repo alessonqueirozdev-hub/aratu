@@ -11,6 +11,7 @@ pub mod ast;
 pub mod diag;
 pub mod dynamics;
 pub mod exercise;
+pub mod expr;
 pub mod grid;
 pub mod grooves;
 pub mod lex;

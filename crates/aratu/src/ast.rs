@@ -14,6 +14,17 @@ pub struct Ast {
     pub lists: Vec<(String, usize)>,
     /// The piece's twelve-tone rows (and other note vectors), by name.
     pub rows: Vec<(String, Vec<i32>)>,
+    /// The numbers written as values (`seja forca = 0.8`), for their knobs.
+    pub values: Vec<ValueKnob>,
+}
+
+/// A number written as a value, which the editor draws as a knob.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ValueKnob {
+    pub name: String,
+    /// Where the number is written.
+    pub span: Span,
+    pub value: f64,
 }
 
 /// Where a statement was written.
@@ -206,9 +217,13 @@ pub struct PlayEntry {
 pub struct Value {
     pub number: f64,
     pub unit: Option<String>,
-    /// Where the number itself is written, for the knob that rewrites it.
+    /// Where the number itself is written, for the knob that rewrites it;
+    /// empty for a number computed from values, which has no knob of its own.
     pub number_span: Span,
     pub span: Span,
+    /// A number that changes as the piece plays (`200 Hz * (compasso mod 4
+    /// + 1)`), computed again at each bar line; `number` is its first.
+    pub each: Option<Box<crate::expr::Expr>>,
 }
 
 /// What may follow a parameter's value: `-> 4000 Hz over 4 bars`, or
@@ -275,6 +290,8 @@ pub enum Transform {
     Density(f64),
     Velocity(f64),
     Transpose(i64),
+    /// `melodia.transpose +2 graus`: by degrees of the key.
+    Degrees(i64),
     Invert,
     Retrograde,
     /// `bass.ri`: inverted and backwards.
@@ -493,6 +510,17 @@ pub enum Sound {
     /// A step of an arpeggiator: which note of the chord sounding it plays
     /// is found where it falls.
     Arp(ArpStyle),
+    /// A note computed from values as the piece plays: `raiz+volta`.
+    Value(Box<BarValue>),
+}
+
+/// A note that reads the bar, the round or the beat, kept to be computed
+/// where it sounds.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BarValue {
+    pub expr: crate::expr::Expr,
+    /// The key its degrees count in: the piece's first, as motifs use.
+    pub key: crate::theory::Key,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

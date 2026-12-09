@@ -69,7 +69,9 @@ class KnobWidget extends WidgetType {
       );
     }
     const c = this.control;
-    dom.title = `${c.part ? c.part + "." : ""}${c.id} = ${written(c, fromKnob(c, t))}${c.unit && c.factor === 1 ? " " + c.unit : ""}`;
+    // A value's knob (`seja forca = 0.8`) is named by the value alone.
+    const label = c.id === "value" ? c.part : `${c.part ? c.part + "." : ""}${c.id}`;
+    dom.title = `${label} = ${written(c, fromKnob(c, t))}${c.unit && c.factor === 1 ? " " + c.unit : ""}`;
   }
 
   /** The second needle: where a moving parameter is now. */

@@ -2,8 +2,9 @@
 
 *Written on 9 December 2026 from the parser as it is on `main` (`69a6fdd`):
 `crates/aratu/src/lex.rs`, `parse.rs`, `music.rs`, `motifs.rs`, `theory.rs`,
-`tuning.rs`, `percussion.rs` and `words.rs`. It describes the language as it
-is today, not as it is planned; the plan is in
+`tuning.rs`, `percussion.rs` and `words.rs`; updated the same day for phase 1
+(values and expressions, `expr.rs`, section 2.7). It describes the language
+as it is, not as it is planned; the plan is in
 [DESIGN-NOTES.md](DESIGN-NOTES.md), "Toward a programming language". When the
 parser and this file disagree, the parser is right and this file has a bug.*
 
@@ -144,7 +145,7 @@ They are collected before any line is read, so they may be used above the
 place they are written.
 
 ```ebnf
-definition   = motif_def | row_def ;
+definition   = motif_def | row_def | let_stmt ;   (* let_stmt: section 2.7 *)
 motif_def    = KW(motif) name "=" beat_word { beat_word } ;   (* no bar lines *)
 row_def      = KW(row) name "=" row_item { row_item } ;
 row_item     = integer                                (* 0 to 11 *)
@@ -167,17 +168,18 @@ action       = line_def | param | play | add | tempo_change | meter_change
              | chain ;
 
 (* `name = …` is a line when what follows is music, a parameter when the
-   name has a dot or what follows starts with a number (but not `2[`). *)
+   name has a dot or what follows starts with a number (but not `2[`) or
+   with a value's name. *)
 line_def     = name "=" ( music | arp_style ) ;     (* arp_style only for KW(arp) *)
-param        = path "=" value [ sweep ] ;
+param        = path "=" number_expr [ sweep ] ;
 
 play         = KW(play) name [ times ] { "," name [ times ] } [ once ] ;
 add          = KW(add) name [ once ] ;
 
-tempo_change = KW(tempo) number [ WORD(bpm) ] [ "->" number [ WORD(bpm) ] over ]
+tempo_change = KW(tempo) fixed [ WORD(bpm) ] [ "->" fixed [ WORD(bpm) ] over ]
              | KW(tempo) WORD(primo)
              | WORD(a) KW(tempo)
-             | ramp_word KW(to) number [ WORD(bpm) ] over ;
+             | ramp_word KW(to) fixed [ WORD(bpm) ] over ;
 ramp_word    = WORD(rit) | WORD(rall) | WORD(accel)
              | WORD(ritardando) | WORD(rallentando) | WORD(accelerando) ;
 meter_change = KW(meter) meter_sig ;
@@ -222,14 +224,20 @@ chain        = path { "->" path } ;      (* bass: synth.saw -> lowpass; or alone
 ```ebnf
 value        = number [ "%" | unit ] ;
 unit         = name ;                          (* any name but KW(over): Hz, kHz, ms, s, dB… *)
-sweep        = ( "->" | "<->" ) value KW(over) length
+number_expr  = value                           (* as written: it gets a knob *)
+             | expr ;                          (* section 2.7: a number, % or quantity *)
+sweep        = ( "->" | "<->" ) number_expr KW(over) length
                { [ "," ] ( KW(back) KW(over) length | KW(loop) ) } ;
 over         = KW(over) length ;
-length       = number unit_of_time ;           (* more than 0; fractions allowed *)
+length       = expr ;                          (* a duration above 0: `4 bars`, `4 16ths`,
+                                                  `0.5 bar`, `passo * 3` *)
 unit_of_time = KW(bar) | KW(bars) | KW(beat) | KW(beats)
-             | KW(eighth) | KW(eighths) | KW(sixteenth) | KW(sixteenths) ;
-times        = "x" integer                     (* one word: x3 *)
+             | KW(eighth) | KW(eighths) | KW(sixteenth) | KW(sixteenths)
+             | ( "8" | "16" ) ( "ths" | "th" ) ;
+times        = ( "x" | "×" ) integer           (* x3, ×3 *)
              | integer [ " " ] "x" ;           (* 3x, or 3 x *)
+fixed        = expr ;                          (* reading no built-in *)
+bar_number   = plain_expr ;                    (* `9`, `refrão_começa`, `4 * 2` *)
 once         = WORD(once) | ( WORD(uma) | WORD(una) ) WORD(vez) ;
 dynamic      = "ppp" | "pp" | "p" | "mp" | "mf" | "f" | "ff" | "fff"
              | "sfz" | "sf" | "sffz" | "fp" ;
@@ -238,6 +246,12 @@ mirror       = "inv" | "invert" | "inversion" | "i" | "inversao" | "inverter"
              | "retro" | "retrograde" | "r" | "retrogrado"  (* retrograde *)
              | "ri" | "retroinv" ;                      (* both; compared folded *)
 ```
+
+The verbs' numbers (`rotate`, `density`, `velocity`, `transpose`,
+`fast`, `slow`) and `echo`'s length are `fixed` expressions; `transpose n`
+without a unit counts semitones and warns, `transpose n st` counts
+semitones and `transpose n degrees` (`graus`, `grados`) degrees of the key.
+`at bar`, `from bar … to …` and `every` take a `bar_number`.
 
 ### 2.6 Arpeggiator lines (`parse.rs`, `arp_style`)
 
@@ -250,6 +264,55 @@ arp_step     = ( "8" | "16" | "32" ) ( "ths" | "th" | "nds" | "nd" )   (* 16ths 
 ```
 
 Octaves go from 1 to 4; the step is a sixteenth when not said.
+
+### 2.7 Values and expressions (`expr.rs`, phase 1)
+
+```ebnf
+let_stmt     = KW(let) name "=" expr ;          (* seja, sea, let; never after a when *)
+
+expr         = term { ( "+" | "-" ) term } ;    (* a "-" before ">" ends it: `->` *)
+term         = unary { ( "*" | "/" | WORD(mod) ) unary } ;
+unary        = "-" unary | "+" unary | primary [ expr_unit ] ;
+primary      = decimal                          (* exact: 0.42 is 42/100 *)
+             | note_value                       (* with its octave: lá2, c4, fá#3 *)
+             | builtin
+             | name                             (* a value *)
+             | "(" expr ")" ;
+plain_expr   = (* expr with no expr_unit, where a word after a number is the
+                  statement's own: `every 4 bars`, `at bar 9 beat 3` *) ;
+decimal      = digit { digit } [ "." digit { digit } ] ;   (* 15 digits at most *)
+note_value   = note_letter_or_syllable [ accidentals ] octave ;
+builtin      = BUILTIN(bar) | BUILTIN(loop) | BUILTIN(beat) | BUILTIN(section) ;
+expr_unit    = unit_of_time | "st" | KW(degrees) | KW(degree) | "%"
+             | "Hz" | "hz" | "kHz" | "khz" | "ms" | "s" | "dB" | "db" ;
+```
+
+`BUILTIN(…)` is a word of `BUILTINS` in `words.rs`, read only inside an
+expression: `compasso`, `volta`, `tempo` (the beat) and `seção` in
+Portuguese, `compás`, `vuelta`, `tiempo`, `sección` in Spanish. A unit binds
+to the value right before it: `1/2 bar` is 1 divided by two bars, so a
+fraction of a bar is `(1/2) bar` or `0.5 bar`.
+
+What each sum gives (`Val` in `expr.rs`): numbers with numbers; a note plus
+a number (or `n degrees`) is that many degrees up the piece's first key,
+plus `n st` that many semitones; a duration, a percentage or a quantity
+with a number for `*` and `/`, and with one of the same unit for `+` and
+`-`; `a mod n` from 0 to `n - 1` for a whole `n` above 0. Anything else is
+told (section 2.7 of DESIGN-NOTES.md lists the messages).
+
+Where a value is read:
+
+- after `seja … =`, at the top of the piece or in a block (seen only in
+  that block);
+- as a parameter's number (`number_expr`), which may read `compasso` at
+  the top of the piece or in a part, and is then set again at each bar
+  line;
+- as a `fixed` number: a tempo, a verb's number, a length, a sweep's
+  target, a bar number (`bar_number`);
+- in a bar of a line of notes, in the forms of `value_use` (section 3),
+  which may read `compasso`, `volta` and `tempo`;
+- after a motif's `+` or `-` (`riff+passo`), a value holding a whole
+  number of degrees or of semitones.
 
 ## 3. Music (`music.rs`)
 
@@ -285,10 +348,13 @@ jump         = ( "D.S." | "D.S" | "DS" | "D.C." | "D.C" | "DC" )
 (* One word, no spaces inside except within brackets, braces and a
    Euclidean rhythm's parentheses. *)
 beat_word    = motif_use [ glued_repeat ]
+             | value_use                        (* lines of notes only *)
              | integer "[" slots "]"            (* a group across that many beats *)
              | slots [ glued_repeat ] ;         (* repeat only after ] } ) *)
+value_use    = name [ ( "+" | "-" ) ( integer | name ) [ "st" ] ]
+             | name "+" note_value ;            (* `raiz+mi4`: a chord *)
 glued_repeat = ( "x" | "×" ) integer | integer "x" ;
-motif_use    = name { "." mirror } [ ( "+" | "-" ) integer [ "st" ] ] ;
+motif_use    = name { "." mirror } [ ( "+" | "-" ) ( integer [ "st" ] | name ) ] ;
                (* degrees of the key; st: semitones *)
 
 slots        = { slot } ;
@@ -363,9 +429,11 @@ they are part of the grammar as much as the productions are.
 
 1. **Line or parameter.** `name = …` is a parameter when the left side has a
    dot (`bass.volume = 1`) or the right side starts with a number that is not
-   a tuplet (`volume = 0.5`, but `hh = 2[c c c] c c` is music). A bare name with
-   a number, `x = 3`, is a parameter for every part, and an unknown one only
-   gets a warning.
+   a tuplet (`volume = 0.5`, but `hh = 2[c c c] c c` is music), or with a
+   value's name (`volume = forca`). A bare name with a number, `x = 3`, is a
+   parameter for every part, and an unknown one only gets a warning; a line
+   given a value (`melodia = raiz`) is told to write bars. `seja = | … |` is a
+   line called `seja`: `seja` is the keyword only before a name.
 2. **A line of music** is recognised by `|` after `=`, or nothing after `=`
    (the bars on the next lines).
 3. **Gesture or part.** `drop`, `build`, `breakdown`, `solo` and `groove` are
@@ -527,6 +595,12 @@ bars it is told honestly; `transpose` and `rotate` take whole numbers, and
   another improvisation, with the same seed. Moving `seed 7` from the end to
   the start of the piece changes it too.
 
+*Phase 1 settled, of the list below: `×3` and `3x` everywhere a count
+goes; `16ths` and `8ths` and fractions in every length; `+n` is degrees and
+`+n st` semitones everywhere, `.transpose n` warning without a unit;
+percentages in `velocity`. Still as found: `riff+2.inv`, the arpeggiator's
+steps, `every` in bars only.*
+
 **Same idea, different spellings** (what is left of the 16 October review;
 the proposal to unify them is in DESIGN-NOTES.md):
 
@@ -547,10 +621,8 @@ the proposal to unify them is in DESIGN-NOTES.md):
 
 ## 7. Size
 
-Sections 1 to 3 hold 110 productions, each name defined once: 12 for the
-text and its words; 62 for statements (1 for the statement itself, 5 for
-times, 16 for the frame, 8 for definitions and blocks, 19 for actions, 10
-shared pieces, 3 for the arpeggiator); 36 for music (22 for bars and beats,
-14 for sounds by kind of line). Nine rules sit outside EBNF (section 4).
-`words.rs` holds 71 keywords with 189 Portuguese and Spanish words for
-them.
+Sections 1 to 3 hold 124 productions, each name defined once:
+the 110 of the language as it was on `69a6fdd`, and 14 for phase 1
+(values, expressions, the numbers that take them, and the value in a bar).
+Nine rules sit outside EBNF (section 4). `words.rs` holds 74 keywords with
+195 Portuguese and Spanish words for them, and four built-ins with eight.

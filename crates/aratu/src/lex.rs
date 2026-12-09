@@ -378,6 +378,39 @@ impl<'a> Cursor<'a> {
         Some((value, Span::new(start, start + i)))
     }
 
+    /// The source text of a span inside this statement.
+    pub fn text_of(&self, span: Span) -> &'a str {
+        let from = span.start.saturating_sub(self.base).min(self.text.len());
+        let to = span
+            .end
+            .saturating_sub(self.base)
+            .clamp(from, self.text.len());
+        self.text.get(from..to).unwrap_or("")
+    }
+
+    /// The next character, without skipping spaces.
+    pub fn peek_here(&self) -> Option<char> {
+        self.text[self.pos..].chars().next()
+    }
+
+    /// Consumes characters from here while `f` holds, without skipping
+    /// spaces first.
+    pub fn take_while_here(&mut self, f: impl Fn(char) -> bool) -> &'a str {
+        let rest = &self.text[self.pos..];
+        let end = rest
+            .char_indices()
+            .find(|&(_, c)| !f(c))
+            .map_or(rest.len(), |(i, _)| i);
+        self.pos += end;
+        &rest[..end]
+    }
+
+    /// Whether the rest of the statement starts with `s`, after spaces.
+    pub fn looking_at(&mut self, s: &str) -> bool {
+        self.skip_ws();
+        self.text[self.pos..].starts_with(s)
+    }
+
     /// A whole number without sign.
     pub fn integer(&mut self) -> Option<(i64, Span)> {
         let save = self.pos;

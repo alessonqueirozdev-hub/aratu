@@ -304,6 +304,10 @@ pub fn controls(piece: &Piece) -> Vec<Control> {
     use aratu::model::{Action, ParamSet};
     let mut out = Vec::new();
     let mut push = |part: &str, p: &ParamSet, timed: bool| {
+        // A number computed from values has no knob: its values have.
+        if p.number_span.start == p.number_span.end {
+            return;
+        }
         if let Some(info) = params::lookup(&p.id) {
             out.push(Control {
                 id: info.id.to_string(),
@@ -358,6 +362,25 @@ pub fn controls(piece: &Piece) -> Vec<Control> {
             }
         }
     }
+    // `seja forca = 0.8`: the number of a value, which every use follows.
+    // Turning it rewrites the text, and the piece takes it at the next bar
+    // line, as any edit.
+    for v in &piece.values {
+        let (min, max, steps) = value_range(v.value);
+        out.push(Control {
+            id: "value".into(),
+            part: v.name.clone(),
+            span: v.span,
+            value: v.value,
+            factor: 1.0,
+            min,
+            max,
+            unit: "",
+            log: false,
+            timed: true,
+            steps,
+        });
+    }
     if let Some(span) = piece.tempo_span {
         out.push(Control {
             id: "tempo".into(),
@@ -378,6 +401,18 @@ pub fn controls(piece: &Piece) -> Vec<Control> {
     // of them, and has one knob.
     out.dedup_by_key(|c| c.span);
     out
+}
+
+/// The range a value's knob turns over: 0 to 1 for a share, and around a
+/// whole number in whole steps (a degree, a count, a bar).
+fn value_range(v: f64) -> (f64, f64, bool) {
+    if (0.0..=1.0).contains(&v) && v.fract() != 0.0 {
+        return (0.0, 1.0, false);
+    }
+    let whole = v.fract() == 0.0;
+    let reach = (v.abs() * 2.0).max(if whole { 8.0 } else { 1.0 });
+    let min = if v >= 0.0 { 0.0 } else { -reach };
+    (min, reach.max(v), whole)
 }
 
 /// Renders bars `from..to` of a kept program, in JSON, bar `from` from its
@@ -918,6 +953,33 @@ mod tests {
 #[cfg(test)]
 mod control_tests {
     use super::*;
+
+    #[test]
+    fn a_value_number_has_a_knob() {
+        let src = "seja forca = 0.8\nseja passo = 2\nbaixo = | c2 _ _ _ |\nbaixo.volume = forca";
+        let c = aratu::compile(src);
+        let knobs: Vec<(String, String, f64, bool)> = controls(&c.piece)
+            .into_iter()
+            .filter(|k| k.id == "value")
+            .map(|k| {
+                (
+                    k.part,
+                    src[k.span.start..k.span.end].to_string(),
+                    k.max,
+                    k.steps,
+                )
+            })
+            .collect();
+        assert_eq!(
+            knobs,
+            [
+                ("forca".to_string(), "0.8".to_string(), 1.0, false),
+                ("passo".to_string(), "2".to_string(), 8.0, true)
+            ]
+        );
+        // The parameter computed from it has no knob of its own.
+        assert!(controls(&c.piece).iter().all(|k| k.id != "volume"));
+    }
 
     #[test]
     fn numbers_that_set_parameters_become_knobs() {

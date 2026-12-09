@@ -717,8 +717,9 @@ Verbos cortos cambian una parte, una línea o un patrón sin reescribirlo:
 | `lead.echo 1 eighth x3` | cada sonido otra vez una corchea después, tres veces, cada vez más suave |
 
 Los nombres son los mismos de los motivos y las series: `.inv` o
-`.invert`, `.retro` o `.retrograde`, `.ri`. `transpose` cuenta semitonos y
-acepta escribir `3st`, como en los motivos. `fast` y `slow` llevan números
+`.invert`, `.retro` o `.retrograde`, `.ri`. `transpose` cuenta semitonos:
+escribe la unidad, `+7 st`, porque `+7` solo cuenta grados en todo lo demás
+(sin ella, Aratu avisa); `transpose +2 grados` sube dos grados de la escala. `fast` y `slow` llevan números
 enteros y se multiplican: `augment` es `slow 2`, `diminish` es `fast 2`, y
 `fast 2` con `slow 2` toca la línea como se escribió. `echo` lleva una
 duración, como `over`. `rotate` y `transpose` llevan números enteros.
@@ -728,7 +729,7 @@ que 1 necesita el `%` (`density 0.5%`), porque casi siempre se quiso decir
 
 ```aratu
 melodia = | do4 re mi sol | la sol mi re |
-melodia.transpose +7
+melodia.transpose +7 st
 ```
 
 ## 15. Tocar en vivo
@@ -1212,6 +1213,10 @@ pad: duck by kick 60% over 3 sixteenths
 | `reverb.mix = 0.5` (sin parte) | vale para todas las partes |
 | `todos: chorus -> delay` | efectos en todas las partes |
 | `master.reverb.decay = 3 s` | la mezcla: reverb, pegamento, limitador |
+| `sea raíz = la2`, `raíz+2`, `raíz+2 st` | un valor; dos grados arriba; dos semitonos |
+| `+`, `-`, `*`, `/`, `mod`, `( )` | cuentas: suma, resta, multiplicación, división, resto |
+| `compás`, `vuelta`, `tiempo` en una cuenta | el compás, la vuelta de la línea, el tiempo donde cae la nota |
+| `melodia.transpose +2 grados` | dos grados de la escala arriba (`+2 st`: semitonos) |
 
 ## 21. En español, portugués e inglés
 
@@ -1251,6 +1256,9 @@ de la misma pieza suenan exactamente igual.
 | `arp = up and down`, `down`, `triplets`, `octaves` | `arpejo = sobe e desce`, `desce`, `tercinas`, `oitavas` | `arpegio = sube y baja`, `baja`, `tresillos`, `octavas` |
 | `duck by kick` | `abaixa com o bumbo` | `agacha con el bombo` |
 | `drums` | `bateria` | `batería` |
+| `let` | `seja` | `sea` |
+| `bar`, `loop`, `beat` (en una cuenta) | `compasso`, `volta`, `tempo` | `compás`, `vuelta`, `tiempo` |
+| `degrees` | `graus` | `grados` |
 
 Los nombres de los matices (`mf`, `cresc`), del tempo (`rit`, `a tempo`) y
 de los signos (`D.S. al coda`) son italianos, como en la partitura, y

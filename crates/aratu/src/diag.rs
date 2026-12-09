@@ -541,6 +541,210 @@ pub enum Message {
     /// `every 4 bars: play fill once`: `every` plays it once each time
     /// already.
     EveryOnce,
+    // ---- Values and expressions (phase 1) ----
+    /// A number that does not fit: too many digits, or arithmetic too big.
+    TooBig {
+        text: String,
+    },
+    /// `seja raiz = lá`: a note in a value needs its octave.
+    NoteWithoutOctave {
+        note: String,
+    },
+    /// `seja a = b + 1`, `seja b = a`.
+    ValueCycle {
+        names: String,
+    },
+    /// A name that is no value.
+    UnknownValue {
+        name: String,
+        closest: Option<String>,
+    },
+    /// `seção` before conditions exist.
+    SectionNotYet,
+    /// Two kinds that do not go together, such as a note and a duration.
+    KindMismatch,
+    /// `dó4 + 1.5`
+    NoteFraction,
+    /// `dó4 + mi4`
+    NotesAdded,
+    /// `300 Hz + 20 ms`, `1 compasso + 2 tempos`
+    UnitsDiffer,
+    /// `1 tempo + 2`
+    MissingUnit,
+    /// `dó4 * 2`
+    NoteTimes,
+    /// `passo / 0`
+    DivideByZero,
+    /// `compasso mod 0`, `compasso mod 1.5`
+    BadMod,
+    /// `seja = 3`
+    LetNoName,
+    /// `seja raiz lá2`
+    LetNoEquals {
+        name: String,
+    },
+    /// `seja raiz =`
+    LetEmpty {
+        name: String,
+    },
+    /// `seja mi = 3`
+    ValueLikeANote {
+        name: String,
+    },
+    /// `seja tempo = 3`
+    ValueLikeAKeyword {
+        name: String,
+    },
+    /// `seja baixo = 3` when `baixo` names something already.
+    ValueNameUsed {
+        name: String,
+        by: Used,
+    },
+    /// A value defined twice.
+    ValueTwice {
+        name: String,
+    },
+    /// A built-in where the number must be fixed: a time, the frame, a
+    /// transformation, a length.
+    FixedNeeded {
+        builtin: String,
+    },
+    /// `volta` where there is no round to count.
+    LoopWithoutRound,
+    /// `tempo` (the beat) outside a bar.
+    BeatOutsideBar,
+    /// `no compasso 9: seja x = 3`
+    LetWithTime,
+    /// `seja baixo.volume = 1`
+    LetDotted {
+        path: String,
+    },
+    /// `melodia = raiz`
+    LineFromValue {
+        line: String,
+        value: String,
+    },
+    /// `toque raiz`
+    PlayValue {
+        name: String,
+    },
+    /// `baixo.volume * 2` in an expression.
+    ParamInExpression {
+        path: String,
+    },
+    /// A note computed above or below the keyboard, at some bar.
+    NoteOffKeyboard {
+        bar: i64,
+    },
+    /// `x = 3` and `x` read in an expression.
+    ParamNotValue {
+        name: String,
+    },
+    /// `.transpose 2` without a unit.
+    TransposeUnit {
+        steps: i64,
+    },
+    /// `[mi4 ré]` and `x4` apart in a bar.
+    SpacedRepeat {
+        text: String,
+    },
+    /// A value of the wrong kind where it is used: a note where a number
+    /// goes, a number where a note goes.
+    WrongKind {
+        want: Wanted,
+    },
+}
+
+/// What a name already names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Used {
+    Part,
+    Line,
+    Pattern,
+    Section,
+    Motif,
+    Row,
+    List,
+}
+
+/// What a place takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Wanted {
+    Number,
+    WholeNumber,
+    Note,
+    Duration,
+}
+
+fn used_pt(u: Used) -> &'static str {
+    match u {
+        Used::Part => "uma parte",
+        Used::Line => "uma linha",
+        Used::Pattern => "um padrão",
+        Used::Section => "uma seção",
+        Used::Motif => "um motivo",
+        Used::Row => "uma série",
+        Used::List => "uma lista",
+    }
+}
+
+fn used_es(u: Used) -> &'static str {
+    match u {
+        Used::Part => "una parte",
+        Used::Line => "una línea",
+        Used::Pattern => "un patrón",
+        Used::Section => "una sección",
+        Used::Motif => "un motivo",
+        Used::Row => "una serie",
+        Used::List => "una lista",
+    }
+}
+
+fn used_en(u: Used) -> &'static str {
+    match u {
+        Used::Part => "a part",
+        Used::Line => "a line",
+        Used::Pattern => "a pattern",
+        Used::Section => "a section",
+        Used::Motif => "a motif",
+        Used::Row => "a row",
+        Used::List => "a list",
+    }
+}
+
+fn wanted(w: Wanted, lang: Lang) -> &'static str {
+    match (w, lang) {
+        (Wanted::Number, Lang::Pt) => "um número",
+        (Wanted::Number, Lang::Es) => "un número",
+        (Wanted::Number, Lang::En) => "a number",
+        (Wanted::WholeNumber, Lang::Pt) => "um número inteiro",
+        (Wanted::WholeNumber, Lang::Es) => "un número entero",
+        (Wanted::WholeNumber, Lang::En) => "a whole number",
+        (Wanted::Note, Lang::Pt) => "uma nota (como `lá2`) ou um grau (como `5`)",
+        (Wanted::Note, Lang::Es) => "una nota (como `la2`) o un grado (como `5`)",
+        (Wanted::Note, Lang::En) => "a note (such as `a2`) or a degree (such as `5`)",
+        (Wanted::Duration, Lang::Pt) => "uma duração, como `2 tempos`",
+        (Wanted::Duration, Lang::Es) => "una duración, como `2 tiempos`",
+        (Wanted::Duration, Lang::En) => "a length, such as `2 beats`",
+    }
+}
+
+fn maybe_pt(closest: &Option<String>) -> String {
+    closest
+        .as_ref()
+        .map_or(String::new(), |c| format!("; você quis dizer `{c}`?"))
+}
+
+fn maybe_es(closest: &Option<String>) -> String {
+    closest
+        .as_ref()
+        .map_or(String::new(), |c| format!("; ¿quisiste decir `{c}`?"))
+}
+
+fn maybe_en(closest: &Option<String>) -> String {
+    closest
+        .as_ref()
+        .map_or(String::new(), |c| format!("; did you mean `{c}`?"))
 }
 
 fn defined_en(d: Defined) -> &'static str {
@@ -564,6 +768,15 @@ fn defined_es(d: Defined) -> &'static str {
         Defined::Motif => "un motivo",
         Defined::Row => "una serie",
         Defined::List => "una lista",
+    }
+}
+
+/// A whole number with its sign: `+7`, `-12`.
+fn signed(n: i64) -> String {
+    if n < 0 {
+        n.to_string()
+    } else {
+        format!("+{n}")
     }
 }
 
@@ -1432,6 +1645,105 @@ impl Message {
             (EveryOnce, En) => "`every` already plays it once each time; for one time only, write the bar: `at bar 8: play fill once`".into(),
             (EveryOnce, Pt) => "`a cada` já toca uma vez em cada grupo de compassos; para uma vez só, diga o compasso: `no compasso 8: toque fill uma vez`".into(),
             (EveryOnce, Es) => "`cada` ya lo toca una vez en cada grupo de compases; para una sola vez, di el compás: `en el compás 8: toca fill una vez`".into(),
+            (TooBig { text }, Pt) => format!("o número {}ficou grande demais para o Aratu guardar exato; use números menores", if text.is_empty() { String::new() } else { format!("`{text}` ") }),
+            (TooBig { text }, Es) => format!("el número {}quedó demasiado grande para que Aratu lo guarde exacto; usa números más pequeños", if text.is_empty() { String::new() } else { format!("`{text}` ") }),
+            (TooBig { text }, En) => format!("the number {}is too big for Aratu to keep exactly; use smaller numbers", if text.is_empty() { String::new() } else { format!("`{text}` ") }),
+            (NoteWithoutOctave { note }, Pt) => format!("num valor, a nota precisa da oitava: `{note}4`, não `{note}`"),
+            (NoteWithoutOctave { note }, Es) => format!("en un valor, la nota necesita su octava: `{note}4`, no `{note}`"),
+            (NoteWithoutOctave { note }, En) => format!("in a value, a note needs its octave: `{note}4`, not `{note}`"),
+            (ValueCycle { names }, Pt) => format!("um valor não pode depender de si mesmo: {names}"),
+            (ValueCycle { names }, Es) => format!("un valor no puede depender de sí mismo: {names}"),
+            (ValueCycle { names }, En) => format!("a value cannot depend on itself: {names}"),
+            (UnknownValue { name, closest }, Pt) => format!("não conheço o valor `{name}`; um valor se cria com `seja {name} = …`{}", maybe_pt(closest)),
+            (UnknownValue { name, closest }, Es) => format!("no conozco el valor `{name}`; un valor se crea con `sea {name} = …`{}", maybe_es(closest)),
+            (UnknownValue { name, closest }, En) => format!("I do not know the value `{name}`; a value is made with `let {name} = …`{}", maybe_en(closest)),
+            (SectionNotYet, Pt) => "`seção` só serve para comparar (`se seção == refrão`), o que ainda não existe no Aratu".into(),
+            (SectionNotYet, Es) => "`sección` solo sirve para comparar (`si sección == estribillo`), lo que todavía no existe en Aratu".into(),
+            (SectionNotYet, En) => "`section` is only for comparing (`if section == chorus`), which Aratu does not have yet".into(),
+            (KindMismatch, Pt) => "esta conta junta coisas que não combinam: números com números, notas com graus (`+2`) ou semitons (`+2 st`), durações com durações".into(),
+            (KindMismatch, Es) => "esta cuenta junta cosas que no combinan: números con números, notas con grados (`+2`) o semitonos (`+2 st`), duraciones con duraciones".into(),
+            (KindMismatch, En) => "this sum mixes things that do not go together: numbers with numbers, notes with degrees (`+2`) or semitones (`+2 st`), lengths with lengths".into(),
+            (NoteFraction, Pt) => "uma nota sobe um número inteiro de graus ou de semitons: `+1` ou `+2`, não `+1,5`".into(),
+            (NoteFraction, Es) => "una nota sube un número entero de grados o de semitonos: `+1` o `+2`, no `+1,5`".into(),
+            (NoteFraction, En) => "a note moves a whole number of degrees or semitones: `+1` or `+2`, not `+1.5`".into(),
+            (NotesAdded, Pt) => "somar duas notas não dá uma nota; para tocá-las juntas, escreva na música: `dó4+mi4`".into(),
+            (NotesAdded, Es) => "sumar dos notas no da una nota; para tocarlas juntas, escríbelas en la música: `do4+mi4`".into(),
+            (NotesAdded, En) => "adding two notes does not give a note; to play them together, write them in the music: `c4+e4`".into(),
+            (UnitsDiffer, Pt) => "não dá para somar medidas diferentes, como `Hz` com `ms`, ou `compasso` com `tempos`; use uma unidade só".into(),
+            (UnitsDiffer, Es) => "no se pueden sumar medidas distintas, como `Hz` con `ms`, o `compás` con `tiempos`; usa una sola unidad".into(),
+            (UnitsDiffer, En) => "measures of different kinds do not add up, such as `Hz` and `ms`, or `bar` and `beats`; use one unit".into(),
+            (MissingUnit, Pt) => "um dos números não tem unidade: some com a unidade dos dois lados, como `1 tempo + 2 tempos`".into(),
+            (MissingUnit, Es) => "uno de los números no tiene unidad: suma con la unidad en los dos lados, como `1 tiempo + 2 tiempos`".into(),
+            (MissingUnit, En) => "one of the numbers has no unit: add with the unit on both sides, such as `1 beat + 2 beats`".into(),
+            (NoteTimes, Pt) => "não dá para multiplicar ou dividir uma nota; para subir, some graus (`dó4 + 2`) ou semitons (`dó4 + 2 st`)".into(),
+            (NoteTimes, Es) => "no se puede multiplicar ni dividir una nota; para subir, suma grados (`do4 + 2`) o semitonos (`do4 + 2 st`)".into(),
+            (NoteTimes, En) => "a note cannot be multiplied or divided; to move it up, add degrees (`c4 + 2`) or semitones (`c4 + 2 st`)".into(),
+            (DivideByZero, Pt) => "divisão por zero".into(),
+            (DivideByZero, Es) => "división por cero".into(),
+            (DivideByZero, En) => "division by zero".into(),
+            (BadMod, Pt) => "`mod` precisa de um número inteiro maior que zero depois dele, como `mod 4`".into(),
+            (BadMod, Es) => "`mod` necesita un número entero mayor que cero después, como `mod 4`".into(),
+            (BadMod, En) => "`mod` needs a whole number above zero after it, such as `mod 4`".into(),
+            (LetNoName, Pt) => "falta o nome do valor depois de `seja`: `seja raiz = lá2`".into(),
+            (LetNoName, Es) => "falta el nombre del valor después de `sea`: `sea raíz = la2`".into(),
+            (LetNoName, En) => "the value's name is missing after `let`: `let root = a2`".into(),
+            (LetNoEquals { name }, Pt) => format!("falta `=` depois de `seja {name}`: `seja {name} = lá2`"),
+            (LetNoEquals { name }, Es) => format!("falta `=` después de `sea {name}`: `sea {name} = la2`"),
+            (LetNoEquals { name }, En) => format!("`=` is missing after `let {name}`: `let {name} = a2`"),
+            (LetEmpty { name }, Pt) => format!("falta o valor depois de `seja {name} =`: um número, uma nota (`lá2`) ou uma duração (`2 tempos`)"),
+            (LetEmpty { name }, Es) => format!("falta el valor después de `sea {name} =`: un número, una nota (`la2`) o una duración (`2 tiempos`)"),
+            (LetEmpty { name }, En) => format!("the value is missing after `let {name} =`: a number, a note (`a2`) or a length (`2 beats`)"),
+            (ValueLikeANote { name }, Pt) => format!("`{name}` já é uma nota; escolha outro nome para o valor, como `alvo` ou `nota_{name}`"),
+            (ValueLikeANote { name }, Es) => format!("`{name}` ya es una nota; elige otro nombre para el valor, como `meta` o `nota_{name}`"),
+            (ValueLikeANote { name }, En) => format!("`{name}` is a note already; choose another name for the value, such as `target` or `note_{name}`"),
+            (ValueLikeAKeyword { name }, Pt) => format!("`{name}` é uma palavra do Aratu; escolha outro nome para o valor"),
+            (ValueLikeAKeyword { name }, Es) => format!("`{name}` es una palabra de Aratu; elige otro nombre para el valor"),
+            (ValueLikeAKeyword { name }, En) => format!("`{name}` is one of Aratu's words; choose another name for the value"),
+            (ValueNameUsed { name, by }, Pt) => format!("`{name}` já é o nome de {}; escolha outro nome para o valor", used_pt(*by)),
+            (ValueNameUsed { name, by }, Es) => format!("`{name}` ya es el nombre de {}; elige otro nombre para el valor", used_es(*by)),
+            (ValueNameUsed { name, by }, En) => format!("`{name}` already names {}; choose another name for the value", used_en(*by)),
+            (ValueTwice { name }, Pt) => format!("`{name}` tem dois valores; um nome guarda um valor só"),
+            (ValueTwice { name }, Es) => format!("`{name}` tiene dos valores; un nombre guarda un solo valor"),
+            (ValueTwice { name }, En) => format!("`{name}` has two values; a name holds one value"),
+            (FixedNeeded { builtin }, Pt) => format!("aqui o número precisa ser fixo, e `{builtin}` muda enquanto a música toca; ele vale numa nota do compasso ou num parâmetro"),
+            (FixedNeeded { builtin }, Es) => format!("aquí el número tiene que ser fijo, y `{builtin}` cambia mientras suena la música; sirve en una nota del compás o en un parámetro"),
+            (FixedNeeded { builtin }, En) => format!("the number here must be fixed, and `{builtin}` changes as the music plays; it works in a note of a bar or in a parameter"),
+            (LoopWithoutRound, Pt) => "`volta` conta as voltas de uma linha, de um padrão ou de uma seção, e aqui não há nenhum; para contar compassos, use `compasso`".into(),
+            (LoopWithoutRound, Es) => "`vuelta` cuenta las vueltas de una línea, de un patrón o de una sección, y aquí no hay ninguno; para contar compases, usa `compás`".into(),
+            (LoopWithoutRound, En) => "`loop` counts the rounds of a line, a pattern or a section, and there is none here; to count bars, use `bar`".into(),
+            (BeatOutsideBar, Pt) => "`tempo` numa conta é o tempo do compasso onde a nota cai, então só vale dentro de um compasso; o andamento é `tempo: 120`".into(),
+            (BeatOutsideBar, Es) => "`tiempo` en una cuenta es el tiempo del compás donde cae la nota, así que solo vale dentro de un compás; el pulso es `tempo: 120`".into(),
+            (BeatOutsideBar, En) => "`beat` is the beat of the bar where the note falls, so it works only inside a bar; the tempo is `tempo: 120`".into(),
+            (LetWithTime, Pt) => "um valor não muda com o tempo; para mudar a música no compasso 9, escreva a mudança: `no compasso 9: baixo.volume = 0.5`".into(),
+            (LetWithTime, Es) => "un valor no cambia con el tiempo; para cambiar la música en el compás 9, escribe el cambio: `en el compás 9: bajo.volume = 0.5`".into(),
+            (LetWithTime, En) => "a value does not change with time; to change the music at bar 9, write the change: `at bar 9: bass.volume = 0.5`".into(),
+            (LetDotted { path }, Pt) => format!("nomes com ponto são parâmetros; escreva sem `seja`: `{path} = …`"),
+            (LetDotted { path }, Es) => format!("los nombres con punto son parámetros; escribe sin `sea`: `{path} = …`"),
+            (LetDotted { path }, En) => format!("dotted names are parameters; write it without `let`: `{path} = …`"),
+            (LineFromValue { line, value }, Pt) => format!("uma linha precisa de compassos: `{line} = | {value} _ _ _ |`"),
+            (LineFromValue { line, value }, Es) => format!("una línea necesita compases: `{line} = | {value} _ _ _ |`"),
+            (LineFromValue { line, value }, En) => format!("a line needs bars: `{line} = | {value} _ _ _ |`"),
+            (PlayValue { name }, Pt) => format!("`{name}` é um valor, não um padrão; `toque` precisa de um padrão"),
+            (PlayValue { name }, Es) => format!("`{name}` es un valor, no un patrón; `toca` necesita un patrón"),
+            (PlayValue { name }, En) => format!("`{name}` is a value, not a pattern; `play` needs a pattern"),
+            (ParamInExpression { path }, Pt) => format!("ainda não dá para ler um parâmetro numa conta (`{path}`), porque ele pode estar se movendo; guarde o número num valor: `seja forca = 1`"),
+            (ParamInExpression { path }, Es) => format!("todavía no se puede leer un parámetro en una cuenta (`{path}`), porque puede estar moviéndose; guarda el número en un valor: `sea fuerza = 1`"),
+            (ParamInExpression { path }, En) => format!("a parameter cannot be read in a sum yet (`{path}`), since it may be moving; keep the number in a value: `let level = 1`"),
+            (NoteOffKeyboard { bar }, Pt) => format!("no compasso {bar}, esta conta passa do teclado (de dó-1 a sol9), e essa nota não toca"),
+            (NoteOffKeyboard { bar }, Es) => format!("en el compás {bar}, esta cuenta se sale del teclado (de do-1 a sol9), y esa nota no suena"),
+            (NoteOffKeyboard { bar }, En) => format!("at bar {bar}, this sum goes off the keyboard (C-1 to G9), and that note does not play"),
+            (ParamNotValue { name }, Pt) => format!("`{name} = …` define um parâmetro de todas as partes; para um valor, escreva `seja {name} = …`"),
+            (ParamNotValue { name }, Es) => format!("`{name} = …` define un parámetro de todas las partes; para un valor, escribe `sea {name} = …`"),
+            (ParamNotValue { name }, En) => format!("`{name} = …` sets a parameter of every part; for a value, write `let {name} = …`"),
+            (TransposeUnit { steps }, Pt) => format!("`.transpose {}` move {} semitons; escreva `{} st` para deixar claro (sem `st`, `{}` são graus)", signed(*steps), steps.abs(), signed(*steps), signed(*steps)),
+            (TransposeUnit { steps }, Es) => format!("`.transpose {}` mueve {} semitonos; escribe `{} st` para que quede claro (sin `st`, `{}` son grados)", signed(*steps), steps.abs(), signed(*steps), signed(*steps)),
+            (TransposeUnit { steps }, En) => format!("`.transpose {}` moves {} semitones; write `{} st` to make it clear (without `st`, `{}` is degrees)", signed(*steps), steps.abs(), signed(*steps), signed(*steps)),
+            (SpacedRepeat { text }, Pt) => format!("o `x` da repetição vai colado: `{}`; separado, ele vira outro tempo", text.replace(' ', "")),
+            (SpacedRepeat { text }, Es) => format!("la `x` de la repetición va pegada: `{}`; separada, es otro tiempo", text.replace(' ', "")),
+            (SpacedRepeat { text }, En) => format!("the `x` of a repeat goes glued on: `{}`; apart, it is another beat", text.replace(' ', "")),
+            (WrongKind { want }, Pt) => format!("aqui vai {}", wanted(*want, Lang::Pt)),
+            (WrongKind { want }, Es) => format!("aquí va {}", wanted(*want, Lang::Es)),
+            (WrongKind { want }, En) => format!("this place takes {}", wanted(*want, Lang::En)),
         }
     }
 }

@@ -695,8 +695,9 @@ Short verbs change a part, a line or a pattern without rewriting it:
 | `lead.echo 1 eighth x3` | each sound again an eighth later, three times, softer each time |
 
 The names are the ones motifs and rows take: `.inv` or `.invert`,
-`.retro` or `.retrograde`, `.ri`. `transpose` counts semitones and may say
-so with `3st`, as motifs do. `fast` and `slow` take whole numbers and
+`.retro` or `.retrograde`, `.ri`. `transpose` counts semitones: write the
+unit, `+7 st`, since `+7` alone counts degrees everywhere else (without it,
+Aratu warns); `transpose +2 degrees` moves two degrees up the scale. `fast` and `slow` take whole numbers and
 multiply: `augment` is `slow 2`, `diminish` is `fast 2`, and `fast 2` with
 `slow 2` plays the line as written. `echo` takes a length as `over` does.
 `rotate` and `transpose` take whole numbers. `density` counts percent, with
@@ -705,7 +706,7 @@ or without `%` (`density 50`); a number below 1 needs the `%`
 
 ```aratu
 melody = | c4 d e g | a g e d |
-melody.transpose +7
+melody.transpose +7 st
 ```
 
 ## 15. Playing live
@@ -1178,6 +1179,10 @@ pad: duck by kick 60% over 3 sixteenths
 | `reverb.mix = 0.5` (no part) | for every part |
 | `all: chorus -> delay` | effects on every part |
 | `master.reverb.decay = 3 s` | the mix: reverb, glue, limiter |
+| `let root = a2`, `root+2`, `root+2 st` | a value; two degrees up; two semitones |
+| `+`, `-`, `*`, `/`, `mod`, `( )` | sums: add, subtract, multiply, divide, remainder |
+| `bar`, `loop`, `beat` in a sum | the bar, the line's round, the beat where the note falls |
+| `melody.transpose +2 degrees` | two degrees up the scale (`+2 st`: semitones) |
 
 ## 21. In English, Portuguese and Spanish
 
@@ -1217,6 +1222,9 @@ play exactly the same.
 | `arp = up and down`, `down`, `triplets`, `octaves` | `arpejo = sobe e desce`, `desce`, `tercinas`, `oitavas` | `arpegio = sube y baja`, `baja`, `tresillos`, `octavas` |
 | `duck by kick` | `abaixa com o bumbo` | `agacha con el bombo` |
 | `drums` | `bateria` | `batería` |
+| `let` | `seja` | `sea` |
+| `bar`, `loop`, `beat` (in a sum) | `compasso`, `volta`, `tempo` | `compás`, `vuelta`, `tiempo` |
+| `degrees` | `graus` | `grados` |
 
 The names of dynamics (`mf`, `cresc`), tempo changes (`rit`, `a tempo`) and
 signs (`D.S. al coda`) are Italian, as in a score, and work in all three

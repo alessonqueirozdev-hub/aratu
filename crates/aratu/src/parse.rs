@@ -8,6 +8,7 @@ use crate::diag::{Defined, Diagnostic, Message, Thing};
 use crate::lex::{Block, Cursor, Line, Node, layout};
 use crate::motifs::{self, Library, Source};
 use crate::music::parse_music_with;
+use crate::ratio::Ratio;
 use crate::span::Span;
 use crate::theory::{Dyn, Key, Meter};
 
@@ -69,12 +70,14 @@ pub fn parse(src: &str) -> (Ast, Vec<Diagnostic>) {
     // Motifs, rows, lists and the key first, so a line may use a motif
     // defined below it.
     let mut lib = Library::default();
-    collect(&nodes, &mut lib);
+    collect(&nodes, &mut lib, None);
     let mut p = Parser {
         stmts: Vec::new(),
         diags,
         lib,
         groups: Vec::new(),
+        defined: Vec::new(),
+        knobs: Vec::new(),
     };
     p.nodes(&nodes, &Scope::Top, None);
     let mut lists: Vec<(String, usize)> = p
@@ -96,17 +99,40 @@ pub fn parse(src: &str) -> (Ast, Vec<Diagnostic>) {
             stmts: p.stmts,
             lists,
             rows,
+            values: p.knobs,
         },
         p.diags,
     )
 }
 
-/// `motif` and `row` lines, `list` blocks and the first `key:`, wherever
-/// they are written.
-fn collect(nodes: &[Node], lib: &mut Library) {
+/// `motif` and `row` lines, `list` blocks, values, the first `key:`, and
+/// the names of parts, lines, patterns and sections, wherever they are
+/// written.
+fn collect(nodes: &[Node], lib: &mut Library, scope: Option<usize>) {
     for node in nodes {
         match node {
             Node::Line(l) => {
+                let mut c = Cursor::new(*l);
+                if let Some((name, value)) = let_parts(&mut c) {
+                    if let Ok(Some(e)) = value.map(|mut v| crate::expr::parse(&mut v).ok()) {
+                        lib.values.entry(name.to_string()).or_insert((e, scope));
+                    }
+                    continue;
+                }
+                let mut c = Cursor::new(*l);
+                if let (Some((n, _)), true) = (c.name(), c.eat("=")) {
+                    let rest = c.rest().text;
+                    let looks_numeric = rest.starts_with(|x: char| {
+                        x.is_ascii_digit() || x == '-' || x == '+' || x == '('
+                    });
+                    if !rest.is_empty() && !looks_numeric {
+                        lib.taken
+                            .entry(n.to_string())
+                            .or_insert(crate::diag::Used::Line);
+                    } else if looks_numeric {
+                        lib.params_written.push(n.to_string());
+                    }
+                }
                 let mut c = Cursor::new(*l);
                 if let Some((kw, name, music)) = definition(&mut c) {
                     let source = Source {
@@ -144,11 +170,85 @@ fn collect(nodes: &[Node], lib: &mut Library) {
                         lib.lists.entry(n.to_string()).or_insert(items);
                     }
                 } else {
-                    collect(&b.body, lib);
+                    let mut h = Cursor::new(b.header);
+                    let first = h.name();
+                    let second = h.name();
+                    match (first, second) {
+                        (Some((k, _)), Some((n, _))) => {
+                            let used = if crate::words::is(k, "section") {
+                                crate::diag::Used::Section
+                            } else {
+                                crate::diag::Used::Pattern
+                            };
+                            lib.taken.entry(n.to_string()).or_insert(used);
+                        }
+                        (Some((n, _)), None) => {
+                            lib.taken
+                                .entry(n.to_string())
+                                .or_insert(crate::diag::Used::Part);
+                        }
+                        _ => {}
+                    }
+                    collect(&b.body, lib, Some(b.span.start));
                 }
             }
         }
     }
+}
+
+/// `seja raiz = lá2`: the name and a cursor on what follows `=`, or the
+/// mistake in how it starts. A line merely called `seja` (`seja = | … |`)
+/// is not one.
+#[allow(clippy::type_complexity)]
+fn let_parts<'a>(c: &mut Cursor<'a>) -> Option<(&'a str, Result<Cursor<'a>, Fail>)> {
+    let save = c.clone();
+    let start = c.offset();
+    if !c.keyword("let") || c.looking_at("=") {
+        *c = save;
+        return None;
+    }
+    if c.at_end() {
+        return Some(("", Err((Span::new(start, c.offset()), Message::LetNoName))));
+    }
+    let Some((path, ps)) = c.path() else {
+        let r = c.rest();
+        return Some(("", Err((r.span, Message::LetNoName))));
+    };
+    if path.len() > 1 {
+        return Some((
+            "",
+            Err((
+                ps,
+                Message::LetDotted {
+                    path: path.join("."),
+                },
+            )),
+        ));
+    }
+    let name = path[0];
+    if !c.eat("=") {
+        return Some((
+            name,
+            Err((
+                Span::new(start, c.offset()),
+                Message::LetNoEquals {
+                    name: name.to_string(),
+                },
+            )),
+        ));
+    }
+    if c.at_end() {
+        return Some((
+            name,
+            Err((
+                Span::new(start, c.offset()),
+                Message::LetEmpty {
+                    name: name.to_string(),
+                },
+            )),
+        ));
+    }
+    Some((name, Ok(c.clone())))
 }
 
 /// `motif riff = …` or `row serie = …`: the keyword, the name and what
@@ -178,6 +278,10 @@ struct Parser {
     /// The patterns and sections met so far, so that a second block with
     /// the same name is told instead of merged in silence.
     groups: Vec<(bool, String)>,
+    /// The values met so far, so that a second one is told.
+    defined: Vec<String>,
+    /// The numbers written as values, for their knobs.
+    knobs: Vec<crate::ast::ValueKnob>,
 }
 
 /// Whether a name is spelt like a note (`e`, `sol`, `sib`, `dó4`, `bb`),
@@ -229,6 +333,13 @@ impl Parser {
     }
 
     fn block(&mut self, b: &Block, scope: &Scope, part: Option<&Name>) {
+        // The values written in the block are seen only inside it.
+        self.lib.active.push(b.span.start);
+        self.block_in(b, scope, part);
+        self.lib.active.pop();
+    }
+
+    fn block_in(&mut self, b: &Block, scope: &Scope, part: Option<&Name>) {
         let mut c = Cursor::new(b.header);
         let (first, fspan) = c.name().expect("block headers are names");
         let second = c.name();
@@ -305,6 +416,14 @@ impl Parser {
 
     fn line(&mut self, line: Line, scope: &Scope, part: Option<&Name>) {
         let mut c = Cursor::new(line);
+        if let Some((name, value)) = let_parts(&mut c) {
+            match value {
+                Ok(mut v) => self.let_value(name, &mut v, line.span, scope),
+                Err((span, m)) => self.diags.push(Diagnostic::error(span, m)),
+            }
+            return;
+        }
+        let mut c = Cursor::new(line);
         if let Some((kw, name, music)) = definition(&mut c) {
             if spelt_like_a_note(name) {
                 let at = line.span.start + line.text.find(name).unwrap_or(0);
@@ -348,6 +467,96 @@ impl Parser {
         }
     }
 
+    /// `seja raiz = lá2`: checks the name and the value where they are
+    /// written. The value itself was collected before reading.
+    fn let_value(&mut self, name: &str, c: &mut Cursor, line: Span, scope: &Scope) {
+        let name_span = {
+            let at = line.start + c.text_of(line).find(name).unwrap_or(0);
+            Span::new(at, at + name.len())
+        };
+        let taken = if spelt_like_a_note(name) {
+            Some(Message::ValueLikeANote {
+                name: name.to_string(),
+            })
+        } else if Dyn::parse(name).is_some() || crate::words::is_any_keyword(name) {
+            Some(Message::ValueLikeAKeyword {
+                name: name.to_string(),
+            })
+        } else if let Some(by) = self.lib.taken.get(name) {
+            Some(Message::ValueNameUsed {
+                name: name.to_string(),
+                by: *by,
+            })
+        } else if self.lib.motifs.contains_key(name) {
+            Some(Message::ValueNameUsed {
+                name: name.to_string(),
+                by: crate::diag::Used::Motif,
+            })
+        } else if self.lib.rows.contains_key(name) {
+            Some(Message::ValueNameUsed {
+                name: name.to_string(),
+                by: crate::diag::Used::Row,
+            })
+        } else if self.lib.lists.contains_key(name) {
+            Some(Message::ValueNameUsed {
+                name: name.to_string(),
+                by: crate::diag::Used::List,
+            })
+        } else if self.defined.iter().any(|d| d == name) {
+            Some(Message::ValueTwice {
+                name: name.to_string(),
+            })
+        } else {
+            None
+        };
+        if let Some(m) = taken {
+            self.diags.push(Diagnostic::error(name_span, m));
+            return;
+        }
+        self.defined.push(name.to_string());
+        let e = match crate::expr::parse(c) {
+            Ok(e) => e,
+            Err((s, m)) => {
+                self.diags.push(Diagnostic::error(s, m));
+                return;
+            }
+        };
+        if let Err(f) = self.end(c) {
+            self.diags.push(Diagnostic::error(f.0, f.1));
+            return;
+        }
+        let resolved = match self.lib.resolve(&e) {
+            Ok(r) => r,
+            Err((s, m)) => {
+                self.diags.push(Diagnostic::error(s, m));
+                return;
+            }
+        };
+        // Its kinds are checked now, as if at the first bar of a round.
+        let at_one = crate::expr::Ctx {
+            bar: Some(1),
+            round: Some(1),
+            beat: Some(1),
+            ..crate::expr::Ctx::fixed(self.lib.key_or_c())
+        };
+        if let Err(crate::expr::Why::Fail(s, m)) = crate::expr::eval(&resolved, &at_one) {
+            self.diags.push(Diagnostic::error(s, m));
+            return;
+        }
+        // A number written as it is gets a knob, at the top of the piece.
+        if let (Some((n, span)), Scope::Top, true) =
+            (e.literal(), scope, self.lib.active.is_empty())
+        {
+            if !matches!(e, crate::expr::Expr::Neg(..)) {
+                self.knobs.push(crate::ast::ValueKnob {
+                    name: name.to_string(),
+                    span,
+                    value: n.to_f64(),
+                });
+            }
+        }
+    }
+
     fn statement(
         &mut self,
         c: &mut Cursor,
@@ -366,9 +575,8 @@ impl Parser {
             if !c.keyword("bar") {
                 return Err(expected(c, Thing::BarNumber, "at"));
             }
-            let (n, ns) = c
-                .integer()
-                .ok_or_else(|| expected(c, Thing::BarNumber, "at bar"))?;
+            let (n, ns) =
+                bar_number(c, &self.lib)?.ok_or_else(|| expected(c, Thing::BarNumber, "at bar"))?;
             if n == 0 {
                 return Err((ns, Message::BarZero));
             }
@@ -411,8 +619,7 @@ impl Parser {
                 let _ = c.word("el");
                 c.keyword("bar") || c.keyword("bars")
             } {
-                let (a, as_) = c
-                    .integer()
+                let (a, as_) = bar_number(c, &self.lib)?
                     .ok_or_else(|| expected(c, Thing::BarNumber, "from bar"))?;
                 if a == 0 {
                     return Err((as_, Message::BarZero));
@@ -422,8 +629,7 @@ impl Parser {
                 }
                 let _ = c.word("el") || c.word("o");
                 c.keyword("bar");
-                let (z, zs) = c
-                    .integer()
+                let (z, zs) = bar_number(c, &self.lib)?
                     .ok_or_else(|| expected(c, Thing::RangeEnd, &format!("from bar {a}")))?;
                 if z < a {
                     return Err((zs, Message::BadRange { from: a, to: z }));
@@ -452,9 +658,8 @@ impl Parser {
             found
         };
         if every {
-            let (n, ns) = c
-                .integer()
-                .ok_or_else(|| expected(c, Thing::Number, "every"))?;
+            let (n, ns) =
+                bar_number(c, &self.lib)?.ok_or_else(|| expected(c, Thing::Number, "every"))?;
             if n == 0 {
                 return Err((ns, Message::BarZero));
             }
@@ -534,7 +739,7 @@ impl Parser {
         }
         let kind = match word.as_str() {
             "meter" => StmtKind::Meter(meter(c)?),
-            "tempo" => StmtKind::Tempo(tempo(c, "tempo:")?),
+            "tempo" => StmtKind::Tempo(tempo(c, "tempo:", &self.lib)?),
             "key" => StmtKind::Key(key(c)?),
             "tuning" => StmtKind::Tuning(tuning(c)?),
             "pickup" => {
@@ -596,6 +801,10 @@ impl Parser {
         scope: &Scope,
         part: Option<&Name>,
     ) -> Result<StmtKind, Fail> {
+        // `no compasso 9: seja x = 3`: a value does not change with time.
+        if let Some((_, Ok(_) | Err(_))) = let_parts(&mut c.clone()) {
+            return Err((c.clone().rest().span, Message::LetWithTime));
+        }
         let save = c.clone();
         let Some((words, pspan)) = c.path() else {
             let r = c.rest();
@@ -620,6 +829,14 @@ impl Parser {
                     let mut entries = Vec::new();
                     loop {
                         let (n, s) = c.name().ok_or_else(|| expected(c, Thing::Name, "play"))?;
+                        if self.lib.sees(n) {
+                            return Err((
+                                s,
+                                Message::PlayValue {
+                                    name: n.to_string(),
+                                },
+                            ));
+                        }
                         let times = times_suffix(c).unwrap_or(1);
                         entries.push(PlayEntry {
                             pattern: name(n, s),
@@ -647,10 +864,10 @@ impl Parser {
                         self.end(c)?;
                         return Ok(StmtKind::TempoChange(TempoChange::Primo));
                     }
-                    let from = tempo(c, "tempo")?;
+                    let from = tempo(c, "tempo", &self.lib)?;
                     if c.eat("->") {
-                        let to = tempo(c, "->")?;
-                        let length = over_length(c)?;
+                        let to = tempo(c, "->", &self.lib)?;
+                        let length = over_length(c, &self.lib)?;
                         self.end(c)?;
                         return Ok(StmtKind::TempoChange(TempoChange::Ramp {
                             from: Some(from),
@@ -665,8 +882,8 @@ impl Parser {
                     if !c.keyword("to") {
                         return Err(expected(c, Thing::Number, &first));
                     }
-                    let to = tempo(c, "to")?;
-                    let length = over_length(c)?;
+                    let to = tempo(c, "to", &self.lib)?;
+                    let length = over_length(c, &self.lib)?;
                     self.end(c)?;
                     return Ok(StmtKind::TempoChange(TempoChange::Ramp {
                         from: None,
@@ -721,7 +938,7 @@ impl Parser {
                             unit: TimeUnit::Bars,
                         }
                     } else {
-                        over_length(c)?
+                        over_length(c, &self.lib)?
                     };
                     self.end(c)?;
                     return Ok(StmtKind::Build(length));
@@ -827,9 +1044,30 @@ impl Parser {
             let mut t = c.clone();
             t.number().is_some() && t.peek() == Some('[')
         };
-        if words.len() > 1 || (is_number && !tuplet) {
-            let value = value(c).ok_or_else(|| expected(c, Thing::Value, &words.join(".")))?;
-            let sweep = sweep(c)?;
+        // `volume = forca`, `melodia = raiz`: a value after `=`.
+        let known = crate::params::lookup(words[0]).is_some();
+        let first_value = c.clone().name().is_some_and(|(w, _)| self.lib.sees(w));
+        let starts_value = first_value || {
+            let mut t = c.clone();
+            known
+                && (t.peek() == Some('(')
+                    || t.name()
+                        .is_some_and(|(w, _)| crate::words::builtin(w).is_some()))
+        };
+        if words.len() == 1 && first_value && !known {
+            let r = c.rest();
+            return Err((
+                r.span,
+                Message::LineFromValue {
+                    line: words[0].to_string(),
+                    value: r.text.to_string(),
+                },
+            ));
+        }
+        if words.len() > 1 || (is_number && !tuplet) || starts_value {
+            let value = param_number(c, &self.lib, false)?
+                .ok_or_else(|| expected(c, Thing::Value, &words.join(".")))?;
+            let sweep = sweep(c, &self.lib)?;
             self.end(c)?;
             let mut off = pspan.start;
             let path = words
@@ -1047,7 +1285,7 @@ impl Parser {
                             after: "to".into(),
                         },
                     ))?;
-                    let length = over_length(c)?;
+                    let length = over_length(c, &self.lib)?;
                     self.end(c)?;
                     return Ok(StmtKind::LevelRamp {
                         target,
@@ -1063,7 +1301,7 @@ impl Parser {
                     } else {
                         return Err(expected(c, Thing::Bars, "fade"));
                     };
-                    let length = over_length(c)?;
+                    let length = over_length(c, &self.lib)?;
                     self.end(c)?;
                     return Ok(StmtKind::LevelRamp { target, to, length });
                 }
@@ -1138,7 +1376,7 @@ impl Parser {
             }
         }
         let back = if c.keyword("over") {
-            length(c, "over")?
+            length(c, "over", &self.lib)?
         } else {
             Length {
                 count: 1.0,
@@ -1170,49 +1408,63 @@ impl Parser {
             ],
         )
         .unwrap_or(verb);
-        let num = |c: &mut Cursor, what: &str| -> Result<f64, Fail> {
-            c.number()
-                .map(|(v, _)| v)
-                .ok_or_else(|| expected(c, Thing::Number, what))
+        use crate::expr::Val;
+        let known = ["rotate", "density", "velocity", "transpose", "fast", "slow"];
+        // The number a verb takes: as written, or computed from values.
+        let (val, vs) = if known.contains(&verb) {
+            fixed_value(c, &self.lib)?.ok_or_else(|| expected(c, Thing::Number, verb))?
+        } else {
+            (Val::Num(Ratio::ZERO), Span::default())
         };
+        let wrong = |want| Err((vs, Message::WrongKind { want }));
         // `rotate 1.5`, `transpose -1.5`: whole numbers only, told rather
         // than cut.
-        let whole = |c: &mut Cursor, what: &str| -> Result<i64, Fail> {
-            let save = c.clone();
-            match c.number() {
-                Some((v, _)) if v.fract() == 0.0 => Ok(v as i64),
-                Some((v, vs)) => Err((
+        let whole = |n: Ratio| -> Result<i64, Fail> {
+            if n.is_integer() {
+                Ok(n.num())
+            } else {
+                Err((
                     vs,
                     Message::NotWhole {
-                        verb: what.to_string(),
-                        value: v,
+                        verb: verb.to_string(),
+                        value: n.to_f64(),
                     },
-                )),
-                None => {
-                    *c = save;
-                    Err(expected(c, Thing::Number, what))
-                }
+                ))
             }
         };
         Ok(Some(match verb {
-            "rotate" => Transform::Rotate(whole(c, verb)?),
-            "density" => {
-                let (v, vs) = c.number().ok_or_else(|| expected(c, Thing::Number, verb))?;
+            "rotate" => match val {
+                Val::Num(n) => Transform::Rotate(whole(n)?),
+                _ => return wrong(crate::diag::Wanted::WholeNumber),
+            },
+            "density" => match val {
                 // `density 0.5` would keep half a percent of the hits: a
                 // number without `%` counts percent, so a fraction of one
                 // is surely meant as a share.
-                if !c.eat("%") && v > 0.0 && v < 1.0 {
-                    return Err((vs, Message::DensityFraction { value: v }));
+                Val::Num(n) if n > Ratio::ZERO && n < Ratio::ONE => {
+                    return Err((vs, Message::DensityFraction { value: n.to_f64() }));
                 }
-                Transform::Density(v)
-            }
-            "velocity" => Transform::Velocity(num(c, verb)?),
-            "transpose" => {
-                let n = whole(c, verb)?;
-                // In semitones, as `riff+3st` says it.
-                c.keyword("st");
-                Transform::Transpose(n)
-            }
+                Val::Num(n) | Val::Percent(n) => Transform::Density(n.to_f64()),
+                _ => return wrong(crate::diag::Wanted::Number),
+            },
+            "velocity" => match val {
+                Val::Num(n) => Transform::Velocity(n.to_f64()),
+                Val::Percent(n) => Transform::Velocity(n.to_f64() / 100.0),
+                _ => return wrong(crate::diag::Wanted::Number),
+            },
+            // Semitones when no unit is written, as before, with a word:
+            // `+n` alone counts degrees everywhere else.
+            "transpose" => match val {
+                Val::Num(n) => {
+                    let n = whole(n)?;
+                    self.diags
+                        .push(Diagnostic::warning(vs, Message::TransposeUnit { steps: n }));
+                    Transform::Transpose(n)
+                }
+                Val::Semitones(n) => Transform::Transpose(whole(n)?),
+                Val::Degrees(n) => Transform::Degrees(whole(n)?),
+                _ => return wrong(crate::diag::Wanted::WholeNumber),
+            },
             // The same names as motifs and rows take.
             v if crate::motifs::mirror(v).is_some() => match crate::motifs::mirror(v) {
                 Some((true, true)) => Transform::RetroInvert,
@@ -1223,34 +1475,28 @@ impl Parser {
             "diminish" => Transform::Diminish,
             // `hh.fast 2`, `bass.slow 3`: whole numbers, so every bar lands
             // on a bar line.
-            "fast" | "slow" => {
-                let save = c.clone();
-                match c.number() {
-                    Some((n, _)) if n >= 1.0 && n.fract() == 0.0 && n <= 16.0 => {
-                        if verb == "fast" {
-                            Transform::Fast(n as u32)
-                        } else {
-                            Transform::Slow(n as u32)
-                        }
-                    }
-                    Some((n, ns)) => {
-                        return Err((
-                            ns,
-                            Message::BadSpeed {
-                                verb: verb.to_string(),
-                                times: n,
-                            },
-                        ));
-                    }
-                    None => {
-                        *c = save;
-                        return Err(expected(c, Thing::Number, verb));
+            "fast" | "slow" => match val {
+                Val::Num(n) if n.is_integer() && (1..=16).contains(&n.num()) => {
+                    if verb == "fast" {
+                        Transform::Fast(n.num() as u32)
+                    } else {
+                        Transform::Slow(n.num() as u32)
                     }
                 }
-            }
+                Val::Num(n) => {
+                    return Err((
+                        vs,
+                        Message::BadSpeed {
+                            verb: verb.to_string(),
+                            times: n.to_f64(),
+                        },
+                    ));
+                }
+                _ => return wrong(crate::diag::Wanted::WholeNumber),
+            },
             // `lead.echo 1 eighth`, `lead.echo 3 sixteenths x2`.
             "echo" => {
-                let length = length(c, "echo")?;
+                let length = length(c, "echo", &self.lib)?;
                 let times = times_suffix(c).unwrap_or(1).min(8);
                 Transform::Echo { length, times }
             }
@@ -1446,15 +1692,172 @@ fn meter(c: &mut Cursor) -> Result<Meter, Fail> {
     Ok(m)
 }
 
-fn tempo(c: &mut Cursor, after: &str) -> Result<f64, Fail> {
-    let (v, s) = c
-        .number()
-        .ok_or_else(|| expected(c, Thing::Number, after))?;
+fn tempo(c: &mut Cursor, after: &str, lib: &Library) -> Result<f64, Fail> {
+    let save = c.clone();
+    let Some((v, s)) = fixed_value(c, lib)? else {
+        *c = save;
+        return Err(expected(c, Thing::Number, after));
+    };
+    let v = match v {
+        crate::expr::Val::Num(n) => n.to_f64(),
+        _ => {
+            return Err((
+                s,
+                Message::WrongKind {
+                    want: crate::diag::Wanted::Number,
+                },
+            ));
+        }
+    };
     c.keyword("bpm");
     if !(10.0..=400.0).contains(&v) {
         return Err((s, Message::TempoOutOfRange { bpm: v }));
     }
     Ok(v)
+}
+
+/// An expression that must not change as the piece plays, computed now:
+/// `None` when there is no expression here at all.
+fn fixed_value(c: &mut Cursor, lib: &Library) -> Result<Option<(crate::expr::Val, Span)>, Fail> {
+    fixed_with(c, lib, crate::expr::parse)
+}
+
+/// The same, with no units: `every 4 bars`, `at bar 9`.
+fn fixed_plain(c: &mut Cursor, lib: &Library) -> Result<Option<(crate::expr::Val, Span)>, Fail> {
+    fixed_with(c, lib, crate::expr::parse_plain)
+}
+
+fn fixed_with(
+    c: &mut Cursor,
+    lib: &Library,
+    read: fn(&mut Cursor) -> Result<crate::expr::Expr, Fail>,
+) -> Result<Option<(crate::expr::Val, Span)>, Fail> {
+    let save = c.clone();
+    let e = match read(c) {
+        Ok(e) => e,
+        Err((s, m)) => {
+            // Nothing that reads as an expression: the caller tells what
+            // was expected.
+            if matches!(m, Message::Expected { .. }) {
+                *c = save;
+                return Ok(None);
+            }
+            return Err((s, m));
+        }
+    };
+    let e = lib.resolve(&e)?;
+    match crate::expr::eval(&e, &crate::expr::Ctx::fixed(lib.key_or_c())) {
+        Ok(v) => Ok(Some((v, e.span()))),
+        Err(crate::expr::Why::Fail(s, m)) => Err((s, m)),
+        Err(crate::expr::Why::Needs(_, s)) => Err((
+            s,
+            Message::FixedNeeded {
+                builtin: c.text_of(s).to_string(),
+            },
+        )),
+    }
+}
+
+/// A whole number written as an expression (`9`, `refrão_começa`,
+/// `4 * 8`), for a bar.
+fn bar_number(c: &mut Cursor, lib: &Library) -> Result<Option<(i64, Span)>, Fail> {
+    match fixed_plain(c, lib)? {
+        None => Ok(None),
+        Some((crate::expr::Val::Num(n), s)) if n.is_integer() && n.num() >= 0 => {
+            Ok(Some((n.num(), s)))
+        }
+        Some((_, s)) => Err((
+            s,
+            Message::WrongKind {
+                want: crate::diag::Wanted::WholeNumber,
+            },
+        )),
+    }
+}
+
+/// A parameter's number: as written (`0.42`, `800 Hz`), or computed from
+/// values (`forca - 0.1`), or computed at each bar line from `compasso`.
+fn param_number(c: &mut Cursor, lib: &Library, fixed: bool) -> Result<Option<Value>, Fail> {
+    use crate::expr::{Builtin, Ctx, Why};
+    let save = c.clone();
+    if let Some(v) = value(c) {
+        if c.at_end() || c.looking_at("->") || c.looking_at("<->") || c.peek_keyword("over") {
+            return Ok(Some(v));
+        }
+    }
+    *c = save.clone();
+    let e = match crate::expr::parse(c) {
+        Ok(e) => e,
+        Err((_, Message::Expected { .. })) => {
+            *c = save;
+            return Ok(None);
+        }
+        Err(f) => return Err(f),
+    };
+    let e = lib.resolve(&e)?;
+    let span = e.span();
+    let key = lib.key_or_c();
+    let (val, each) = match crate::expr::eval(&e, &Ctx::fixed(key)) {
+        Ok(v) => (v, None),
+        Err(Why::Fail(s, m)) => return Err((s, m)),
+        Err(Why::Needs(b, s)) => {
+            let message = match b {
+                _ if fixed => Message::FixedNeeded {
+                    builtin: c.text_of(s).to_string(),
+                },
+                Builtin::Loop => Message::LoopWithoutRound,
+                Builtin::Beat => Message::BeatOutsideBar,
+                _ => Message::SectionNotYet,
+            };
+            if b != Builtin::Bar || fixed {
+                return Err((s, message));
+            }
+            let at_one = Ctx {
+                bar: Some(1),
+                ..Ctx::fixed(key)
+            };
+            match crate::expr::eval(&e, &at_one) {
+                Ok(v) => (v, Some(Box::new(e.clone()))),
+                Err(Why::Fail(s, m)) => return Err((s, m)),
+                Err(Why::Needs(b, s)) => {
+                    let message = if b == Builtin::Loop {
+                        Message::LoopWithoutRound
+                    } else {
+                        Message::BeatOutsideBar
+                    };
+                    return Err((s, message));
+                }
+            }
+        }
+    };
+    let Some((number, unit)) = number_and_unit(val) else {
+        return Err((
+            span,
+            Message::WrongKind {
+                want: crate::diag::Wanted::Number,
+            },
+        ));
+    };
+    Ok(Some(Value {
+        number,
+        unit,
+        // A computed number has no knob of its own: the values it is
+        // computed from have theirs.
+        number_span: Span::new(span.start, span.start),
+        span,
+        each,
+    }))
+}
+
+/// A value as a parameter reads it: its number and its unit.
+pub fn number_and_unit(v: crate::expr::Val) -> Option<(f64, Option<String>)> {
+    use crate::expr::Val;
+    Some(match v {
+        Val::Num(n) => (n.to_f64(), None),
+        Val::Percent(n) => (n.to_f64(), Some("%".into())),
+        Val::Quantity(n, m) => (n.to_f64(), Some(m.unit().into())),
+        _ => return None,
+    })
 }
 
 fn key(c: &mut Cursor) -> Result<Key, Fail> {
@@ -1479,27 +1882,27 @@ fn tuning(c: &mut Cursor) -> Result<crate::tuning::Tuning, Fail> {
 
 /// `over 4 bars`, `over 6 beats`, `over 8 eighths`: the same lengths a
 /// moving parameter takes.
-fn over_length(c: &mut Cursor) -> Result<Length, Fail> {
+fn over_length(c: &mut Cursor, lib: &Library) -> Result<Length, Fail> {
     if !c.keyword("over") {
         return Err(expected(c, Thing::Length, "to"));
     }
-    length(c, "over")
+    length(c, "over", lib)
 }
 
 /// What may follow a parameter's value: `-> 4000 Hz over 4 bars`; `<->`
 /// in place of the arrow goes back over the same length and starts again;
 /// `back over 2 beats` goes back over another length, `loop` starts again.
-fn sweep(c: &mut Cursor) -> Result<Option<Sweep>, Fail> {
+fn sweep(c: &mut Cursor, lib: &Library) -> Result<Option<Sweep>, Fail> {
     let both = c.eat("<->");
     if !both && !c.eat("->") {
         return Ok(None);
     }
     let arrow = if both { "<->" } else { "->" };
-    let to = value(c).ok_or_else(|| expected(c, Thing::Value, arrow))?;
+    let to = param_number(c, lib, true)?.ok_or_else(|| expected(c, Thing::Value, arrow))?;
     if !c.keyword("over") {
         return Err(expected(c, Thing::Length, arrow));
     }
-    let rise = length(c, "over")?;
+    let rise = length(c, "over", lib)?;
     let mut fall = both.then_some(rise);
     let mut repeat = both;
     loop {
@@ -1509,7 +1912,7 @@ fn sweep(c: &mut Cursor) -> Result<Option<Sweep>, Fail> {
             if !c.keyword("over") {
                 return Err(expected(c, Thing::Length, "back"));
             }
-            fall = Some(length(c, "back over")?);
+            fall = Some(length(c, "back over", lib)?);
         } else if c.keyword("loop") {
             repeat = true;
         } else {
@@ -1525,41 +1928,21 @@ fn sweep(c: &mut Cursor) -> Result<Option<Sweep>, Fail> {
     }))
 }
 
-/// `4 bars`, `2 beats`, `8 eighths`, `16 sixteenths`, after `over`.
-fn length(c: &mut Cursor, after: &str) -> Result<Length, Fail> {
+/// `4 bars`, `2 beats`, `8 eighths`, `16 sixteenths` (or `16ths`), after
+/// `over`; a fraction, a value or a sum of the same unit (`passo * 3`).
+fn length(c: &mut Cursor, after: &str, lib: &Library) -> Result<Length, Fail> {
     let save = c.clone();
-    let count = match c.number() {
-        Some((n, _)) if n > 0.0 => n,
+    match fixed_value(c, lib) {
+        Ok(Some((crate::expr::Val::Duration(n, unit), _))) if n > Ratio::ZERO => Ok(Length {
+            count: n.to_f64(),
+            unit,
+        }),
+        Err(f) if !matches!(f.1, Message::KindMismatch | Message::MissingUnit) => Err(f),
         _ => {
             *c = save;
-            return Err(expected(c, Thing::Length, after));
+            Err(expected(c, Thing::Length, after))
         }
-    };
-    let unit = match c.name().map(|(w, _)| {
-        crate::words::which(
-            w,
-            &[
-                "bar",
-                "bars",
-                "beat",
-                "beats",
-                "eighth",
-                "eighths",
-                "sixteenth",
-                "sixteenths",
-            ],
-        )
-    }) {
-        Some(Some("bar" | "bars")) => TimeUnit::Bars,
-        Some(Some("beat" | "beats")) => TimeUnit::Beats,
-        Some(Some("eighth" | "eighths")) => TimeUnit::Eighths,
-        Some(Some("sixteenth" | "sixteenths")) => TimeUnit::Sixteenths,
-        _ => {
-            *c = save;
-            return Err(expected(c, Thing::Length, after));
-        }
-    };
-    Ok(Length { count, unit })
+    }
 }
 
 /// `once`, `uma vez`, `una vez`.
@@ -1581,6 +1964,13 @@ fn times_suffix(c: &mut Cursor) -> Option<u32> {
     if let Some((w, _)) = c.name() {
         if let Some(n) = w.strip_prefix('x').and_then(|n| n.parse::<u32>().ok()) {
             return Some(n.max(1));
+        }
+    }
+    *c = save.clone();
+    // `×3`, as a score writes it.
+    if c.eat("×") {
+        if let Some((n, _)) = c.integer() {
+            return Some((n as u32).max(1));
         }
     }
     *c = save.clone();
@@ -1662,6 +2052,7 @@ fn value(c: &mut Cursor) -> Option<Value> {
         }
     }
     Some(Value {
+        each: None,
         number,
         unit,
         number_span,
@@ -1898,7 +2289,7 @@ mod tests {
         assert_eq!(target.text, "hh");
         assert_eq!(transform, Transform::Rotate(1));
         assert!(matches!(
-            one("bass.transpose +12").kind,
+            one("bass.transpose +12 st").kind,
             StmtKind::Transform {
                 transform: Transform::Transpose(12),
                 ..

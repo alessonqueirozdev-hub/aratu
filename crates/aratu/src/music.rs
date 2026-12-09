@@ -712,6 +712,29 @@ fn read_bar(
         _ => {}
     }
 
+    // `[mi4 ré]x4` written `[mi4 ré] x4`: the count apart is another beat
+    // (and a crash on drums); told with the way to write it.
+    let mut k = 1;
+    while k < words.len() {
+        let (w, s) = words[k];
+        let (prev, ps) = words[k - 1];
+        let count = w
+            .strip_prefix(['x', '×'])
+            .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+        let repeatable =
+            prev.ends_with([']', '}', ')']) || motifs::motif_ref(prev, cx.lib).is_some();
+        if count && repeatable {
+            diags.push(Diagnostic::error(
+                ps.join(s),
+                Message::SpacedRepeat {
+                    text: format!("{prev} {w}"),
+                },
+            ));
+            words.remove(k);
+        } else {
+            k += 1;
+        }
+    }
     let mut beats = Vec::new();
     for &(w, s) in words.iter() {
         beats.extend(word_beats(w, s, kind, octave, graces, diags, cx));
@@ -757,6 +780,12 @@ fn word_beats(
     let once = match motifs::motif_ref(core, cx.lib) {
         Some((name, ops)) => {
             let mut beats = motif_beats(name, &ops, cs, kind, diags, cx);
+            lead_into(&mut beats, graces);
+            beats
+        }
+        // `raiz`, `raiz+2`, `raiz+volta`: a value standing for a note.
+        None if kind == LineKind::Pitched && value_name(core, cx.lib) => {
+            let mut beats = value_beat(core, cs, cx, diags);
             lead_into(&mut beats, graces);
             beats
         }
@@ -813,6 +842,136 @@ fn word_beats(
         beats.extend(once.iter().cloned());
     }
     beats
+}
+
+/// Whether a beat word starts with the name of a value seen here.
+fn value_name(word: &str, lib: &Library) -> bool {
+    let end = word
+        .char_indices()
+        .find(|(_, c)| !(c.is_alphanumeric() || *c == '_'))
+        .map_or(word.len(), |(i, _)| i);
+    lib.sees(&word[..end])
+}
+
+/// The beat a value plays: `raiz`, `raiz+2`, `raiz-1`, `raiz+3st`,
+/// `raiz+passo`, or a chord with a note written after `+` (`raiz+mi4`).
+/// One that reads `compasso`, `volta` or `tempo` is computed where it
+/// sounds; it is tried over the first 64 bars and rounds now, so a note off
+/// the keyboard is told before it plays.
+fn value_beat(word: &str, s: Span, cx: Cx, diags: &mut Vec<Diagnostic>) -> Vec<Beat> {
+    use crate::expr::{self, Ctx, Why};
+    let rest = Beat {
+        slots: vec![Slot::Rest(s)],
+        span: s,
+        len: 1,
+        fill: false,
+    };
+    let key = cx.lib.key_or_c();
+    // `raiz+mi4`: the value and a written note together.
+    let (word, chord) = match word.split_once('+') {
+        Some((v, n))
+            if crate::parse::spelt_like_a_note(n) && n.ends_with(|c: char| c.is_ascii_digit()) =>
+        {
+            let mut c = crate::lex::Cursor::from_str(n, s.start + v.len() + 1);
+            match expr::parse(&mut c) {
+                Ok(crate::expr::Expr::Note(m, _)) => (v, Some(m)),
+                _ => (word, None),
+            }
+        }
+        _ => (word, None),
+    };
+    let mut c = crate::lex::Cursor::from_str(word, s.start);
+    let parsed = expr::parse(&mut c).and_then(|e| {
+        if c.at_end() {
+            cx.lib.resolve(&e)
+        } else {
+            let r = c.rest();
+            Err((
+                r.span,
+                Message::Unexpected {
+                    text: r.text.to_string(),
+                },
+            ))
+        }
+    });
+    let e = match parsed {
+        Ok(e) => e,
+        Err((sp, m)) => {
+            diags.push(Diagnostic::error(sp, m));
+            return vec![rest];
+        }
+    };
+    let note_of = |v| expr::as_note(v, key);
+    let sound = match expr::eval(&e, &Ctx::fixed(key)) {
+        Ok(v) => match note_of(v) {
+            Some(m) => Sound::Notes(std::iter::once(m).chain(chord).collect()),
+            None => {
+                diags.push(Diagnostic::error(
+                    s,
+                    Message::WrongKind {
+                        want: crate::diag::Wanted::Note,
+                    },
+                ));
+                return vec![rest];
+            }
+        },
+        Err(Why::Fail(sp, m)) => {
+            diags.push(Diagnostic::error(sp, m));
+            return vec![rest];
+        }
+        Err(Why::Needs(..)) => {
+            // Tried where it will be computed: bar k, round k, beat 1.
+            for k in 1..=64 {
+                let at = Ctx {
+                    bar: Some(k),
+                    round: Some(k),
+                    beat: Some(1),
+                    ..Ctx::fixed(key)
+                };
+                match expr::eval(&e, &at) {
+                    Ok(v) => {
+                        if note_of(v).is_none_or(|m| !(0..128).contains(&m)) {
+                            let message = if matches!(v, expr::Val::Note(_) | expr::Val::Num(_)) {
+                                Message::NoteOffKeyboard { bar: k }
+                            } else {
+                                Message::WrongKind {
+                                    want: crate::diag::Wanted::Note,
+                                }
+                            };
+                            let fatal = !matches!(message, Message::NoteOffKeyboard { .. });
+                            if fatal {
+                                diags.push(Diagnostic::error(s, message));
+                                return vec![rest];
+                            }
+                            diags.push(Diagnostic::warning(s, message));
+                            break;
+                        }
+                    }
+                    Err(Why::Fail(sp, m)) => {
+                        diags.push(Diagnostic::error(sp, m));
+                        return vec![rest];
+                    }
+                    Err(Why::Needs(..)) => break,
+                }
+            }
+            if chord.is_some() {
+                diags.push(Diagnostic::error(
+                    s,
+                    Message::WrongKind {
+                        want: crate::diag::Wanted::Note,
+                    },
+                ));
+                return vec![rest];
+            }
+            Sound::Value(Box::new(crate::ast::BarValue { expr: e, key }))
+        }
+    };
+    vec![Beat {
+        slots: vec![Slot::Hit(Hit::new(sound, s))],
+        span: s,
+        len: 1,
+        fill: false,
+    }]
 }
 
 /// Tells `riff.foo` and `temas.foo` as a motif's or a list's mistake

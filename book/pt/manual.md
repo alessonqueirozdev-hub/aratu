@@ -707,12 +707,13 @@ Verbos curtos mudam uma parte, uma linha ou um padrão sem reescrevê-lo:
 
 ```aratu
 melodia = | dó4 ré mi sol | lá sol mi ré |
-melodia.transpose +7
+melodia.transpose +7 st
 ```
 
 Os nomes são os mesmos dos motivos e das séries: `.inv` ou `.invert`,
-`.retro` ou `.retrograde`, `.ri`. `transpose` conta semitons e aceita
-escrever `3st`, como nos motivos. `fast` e `slow` levam números inteiros e
+`.retro` ou `.retrograde`, `.ri`. `transpose` conta semitons: escreva a
+unidade, `+7 st`, porque `+7` sozinho conta graus em todo o resto (sem ela,
+o Aratu avisa); `transpose +2 graus` sobe dois graus da escala. `fast` e `slow` levam números inteiros e
 se multiplicam: `augment` é `slow 2`, `diminish` é `fast 2`, e `fast 2` com
 `slow 2` toca a linha como foi escrita. `echo` leva uma duração, como
 `over`. `rotate` e `transpose` levam números inteiros. `density` conta por
@@ -1185,6 +1186,10 @@ pad: duck by kick 60% over 3 sixteenths
 | `reverb.mix = 0.5` (sem parte) | vale para todas as partes |
 | `todos: chorus -> delay` | efeitos em todas as partes |
 | `master.reverb.decay = 3 s` | a mixagem: reverb, cola, limitador |
+| `seja raiz = lá2`, `raiz+2`, `raiz+2 st` | um valor; dois graus acima; dois semitons |
+| `+`, `-`, `*`, `/`, `mod`, `( )` | contas: soma, subtração, multiplicação, divisão, resto |
+| `compasso`, `volta`, `tempo` numa conta | o compasso, a volta da linha, o tempo onde a nota cai |
+| `melodia.transpose +2 graus` | dois graus da escala acima (`+2 st`: semitons) |
 
 ## 21. Em português, espanhol e inglês
 
@@ -1224,6 +1229,9 @@ da mesma peça tocam exatamente igual.
 | `arp = up and down`, `down`, `triplets`, `octaves` | `arpejo = sobe e desce`, `desce`, `tercinas`, `oitavas` | `arpegio = sube y baja`, `baja`, `tresillos`, `octavas` |
 | `duck by kick` | `abaixa com o bumbo` | `agacha con el bombo` |
 | `drums` | `bateria` | `batería` |
+| `let` | `seja` | `sea` |
+| `bar`, `loop`, `beat` (numa conta) | `compasso`, `volta`, `tempo` | `compás`, `vuelta`, `tiempo` |
+| `degrees` | `graus` | `grados` |
 
 Os nomes das dinâmicas (`mf`, `cresc`), do andamento (`rit`, `a tempo`) e
 dos sinais (`D.S. al coda`) são italianos, como na partitura, e valem nas

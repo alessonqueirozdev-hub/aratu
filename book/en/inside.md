@@ -20,9 +20,14 @@ Some consequences:
 - **The order of lines hardly matters.** A motif may be used before it is
   defined, a pattern played before it is written. Aratu reads the whole text
   before playing (in programming, this is called *hoisting*).
-- **There are no changing variables, loops or `if`s.** Repetition is already
-  in time: every line goes back to its start by itself. Choice is `{c|g}`.
-  Conditions are about time: `at bar 9:`, `every 4 bars:`.
+- **Values do not change, and there are no loops or `if`s yet.**
+  `let root = a2` is a **constant**: a name for a value, which changes only
+  when the text does. What changes with time are three words the music
+  reads as it plays, `bar`, `loop` and `beat`, computed at each bar.
+  Repetition is already in time: every line goes back to its start by
+  itself. Choice is `{c|g}`. Conditions are about time: `at bar 9:`,
+  `every 4 bars:`. Every sum ends: there is no endless loop and nothing
+  calls itself, so the music never hangs.
 - **The text is the single source of truth.** Each edit makes Aratu read the
   whole text again. What the player keeps from one version to the next is
   little: the bar where each line written live started sounding.

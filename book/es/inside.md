@@ -22,9 +22,15 @@ Algunas consecuencias:
 - **El orden de las líneas casi no importa.** Un motivo se puede usar antes
   de definirlo, un patrón se puede tocar antes de escribirlo. Aratu lee todo
   el texto antes de tocar (en programación, eso se llama *hoisting*).
-- **No hay variables que cambian, bucles ni `if`.** La repetición ya está en
-  el tiempo: toda línea vuelve al principio sola. La elección es
-  `{do|sol}`. Las condiciones son de tiempo: `at bar 9:`, `every 4 bars:`.
+- **Los valores no cambian, y todavía no hay bucles ni `if`.**
+  `sea raíz = la2` es una **constante**: un nombre para un valor, que solo
+  cambia cuando cambia el texto. Lo que cambia con el tiempo son tres
+  palabras que la música lee mientras suena, `compás`, `vuelta` y `tiempo`,
+  calculadas en cada compás. La repetición ya está en el tiempo: toda línea
+  vuelve al principio sola. La elección es `{do|sol}`. Las condiciones son
+  de tiempo: `at bar 9:`, `every 4 bars:`. Toda cuenta termina: no hay
+  bucle sin fin ni nada que se llame a sí mismo, así que la música nunca se
+  traba.
 - **El texto es la única fuente de verdad.** Cada edición hace que Aratu lea
   todo el texto de nuevo. Lo que el reproductor guarda entre una versión y
   otra es poco: en qué compás empezó a sonar cada línea escrita en vivo.

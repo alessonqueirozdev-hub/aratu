@@ -27,35 +27,24 @@ import {
 } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import type { Diagnostic } from "./aratu";
+import { WORDS } from "./words";
 
 // Folded (lower case, no accents), in English, Portuguese and Spanish, as
-// the language reads them. The short Portuguese and Spanish words that are
-// also notes or everyday words (`do`, `de`, `a`, `no`, `em`) are left
+// the language reads them: the list is written from the language's own
+// (crates/aratu/src/words.rs), with the words it reads elsewhere (the
+// Italian marks, units, `once`). The short Portuguese and Spanish words that
+// are also notes or everyday words (`do`, `de`, `a`, `no`, `em`) are left
 // plain, so a melody does not light up as keywords.
+// The names a line takes for what its symbols are (`chords`, `strum`,
+// `arp`) stay names, as before, so such a line is drawn as a definition.
+const PLAIN = new Set([
+  "dos", "del", "para", "por", "tom", "tono", "chords", "acordes", "cifra", "cifras", "strum", "batida",
+  "rasgueo", "rasgueado", "arp", "arpejo", "arpegio", "arpeggio",
+]);
 const KEYWORDS = new Set([
-  "meter", "tempo", "key", "pickup", "seed", "form", "pattern", "section", "at", "bar", "bars",
-  "every", "first", "last", "play", "add", "once", "now", "rit", "rall", "accel", "to", "over", "primo",
-  "out", "in", "cresc", "dim", "fade", "swing", "rubato", "humanize", "random", "beat",
-  "fine", "coda", "ms", "hz", "khz", "motif", "row", "list", "from", "octave", "back",
-  "loop", "beats", "eighth", "eighths", "sixteenth", "sixteenths", "all",
-  "compasso", "compassos", "compas", "compases", "andamento", "pulso", "tonalidade", "tonalidad",
-  "anacruse", "anacrusa", "semente", "semilla", "forma", "cada", "primeiro", "primeira", "primero",
-  "primera", "ultimo", "ultima", "agora", "ahora", "desde", "ate", "hasta", "durante", "volta",
-  "vuelta", "repete", "repite", "toque", "toca", "adicione", "acrescente", "anade", "agrega",
-  "padrao", "patron", "secao", "seccion", "motivo", "serie", "lista", "oitava", "octava", "todos",
-  "todas", "tudo", "acaso", "aleatorio", "aleatoria", "fora", "fuera", "dentro", "tempos",
-  "tiempo", "tiempos", "colcheia", "colcheias", "corchea", "corcheas", "semicolcheia",
-  "semicolcheias", "semicorchea", "semicorcheas", "vez", "uma", "una", "com", "con",
-  "breakdown", "quebra", "quiebre", "drop", "queda", "caida", "build", "subida", "solo", "off",
-  "desliga", "desligado", "apagado", "apaga", "groove", "levada", "ritmo",
-  // Drawings under a line.
-  "wave", "onda", "roll", "rolo", "rollo",
-  // The arpeggiator, ducking, and the quick transformations.
-  "up", "down", "updown", "triplets", "octaves", "sobe", "subindo", "sube", "subiendo", "desce",
-  "descendo", "baja", "bajando", "sobedesce", "subeybaja", "tercinas", "quialteras", "tresillos",
-  "oitavas", "octavas", "duck", "by", "sidechain", "abaixa", "abaixar", "agacha", "agachar",
-  "pelo", "pela", "fast", "slow", "echo", "rapido", "depressa", "deprisa", "lento", "devagar",
-  "despacio", "eco",
+  ...WORDS.filter((w) => w.length > 2 && !PLAIN.has(w)),
+  "once", "rit", "rall", "accel", "primo", "cresc", "dim", "fade", "swing", "rubato", "fine", "coda",
+  "ms", "hz", "khz", "vez", "uma", "una", "solo", "st",
 ]);
 const fold = (w: string): string =>
   w

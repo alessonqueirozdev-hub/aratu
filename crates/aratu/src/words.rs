@@ -118,7 +118,42 @@ pub const SYNONYMS: &[(&str, &[&str])] = &[
     ("fast", &["rapido", "depressa", "deprisa"]),
     ("slow", &["lento", "devagar", "despacio"]),
     ("echo", &["eco"]),
+    // Values and what moves notes by them.
+    ("let", &["seja", "sea"]),
+    ("degrees", &["graus", "grados"]),
+    ("degree", &["grau", "grado"]),
 ];
+
+/// The values a piece may read in an expression, which change as it plays:
+/// the bar, which time round, the beat of the bar, the section. Read only
+/// where an expression is, so `tempo` there is the beat, while `tempo:` at
+/// the start of a statement stays the tempo.
+pub const BUILTINS: &[(&str, &[&str])] = &[
+    ("bar", &["compasso", "compas"]),
+    ("loop", &["volta", "vuelta"]),
+    ("beat", &["tempo", "tiempo"]),
+    ("section", &["secao", "seccion"]),
+];
+
+/// The built-in a word names in an expression, if any.
+pub fn builtin(word: &str) -> Option<&'static str> {
+    let w = fold(word);
+    BUILTINS
+        .iter()
+        .find(|(k, said)| *k == w || said.iter().any(|s| *s == w))
+        .map(|(k, _)| *k)
+}
+
+/// Whether a word is a keyword or a built-in in any of the three
+/// languages, or the word `mod`: a name a value may not take.
+pub fn is_any_keyword(word: &str) -> bool {
+    let w = fold(word);
+    w == "mod"
+        || builtin(&w).is_some()
+        || SYNONYMS
+            .iter()
+            .any(|(k, said)| *k == w || said.iter().any(|s| *s == w))
+}
 
 /// Whether `word` is the keyword `kw` in any of the three languages.
 pub fn is(word: &str, kw: &str) -> bool {
@@ -148,8 +183,14 @@ mod tests {
         assert!(!is("tempo", "bar"));
         assert_eq!(which("toca", &["play", "add"]), Some("play"));
         assert_eq!(which("melodia", &["play", "add"]), None);
+        assert_eq!(builtin("Volta"), Some("loop"));
+        assert_eq!(builtin("compás"), Some("bar"));
+        assert_eq!(builtin("tempo"), Some("beat"));
+        assert_eq!(builtin("seção"), Some("section"));
+        assert!(is("seja", "let") && is("sea", "let"));
+        assert!(is_any_keyword("toque") && is_any_keyword("mod") && !is_any_keyword("raiz"));
         // Every synonym is folded already, or it could never match.
-        for (_, said) in SYNONYMS {
+        for (_, said) in SYNONYMS.iter().chain(BUILTINS) {
             for s in *said {
                 assert_eq!(fold(s), *s, "{s}");
             }

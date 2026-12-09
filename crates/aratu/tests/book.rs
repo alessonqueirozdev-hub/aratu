@@ -420,6 +420,13 @@ const TAUGHT: &[Taught] = &[
     ("keywords in other languages", |c| {
         c.contains("compasso:") || c.contains("compás:")
     }),
+    ("values", |c| {
+        c.lines()
+            .any(|l| l.starts_with("seja ") || l.starts_with("sea ") || l.starts_with("let "))
+    }),
+    ("values that read the round", |c| {
+        c.contains("volta") || c.contains("vuelta") || c.contains("(loop")
+    }),
 ];
 
 #[test]

@@ -251,7 +251,7 @@ fn numbers_are_not_cut_or_misread_in_silence() {
         "hh = cc cc cc cc\nhh.density 50%",
         "hh = cc cc cc cc\nhh.density 0.5%",
         "hh = cc cc cc cc\nhh.rotate -1",
-        "m = | c4 d e f |\nm.transpose -1",
+        "m = | c4 d e f |\nm.transpose -1 st",
         "m = | c4 d e f |\nm.transpose +3st",
     ] {
         assert!(messages(fine).is_empty(), "{fine}: {:?}", messages(fine));

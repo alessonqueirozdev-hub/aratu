@@ -31,6 +31,55 @@ pub struct Library {
     /// The piece's first key, for moving motifs by degrees (C major when
     /// none is written).
     pub key: Option<Key>,
+    /// Values (`seja raiz = lá2`), as written, with the block they are
+    /// written in (`None` at the top of the piece).
+    pub values: HashMap<String, (crate::expr::Expr, Option<usize>)>,
+    /// The blocks being read, for the values written in them.
+    pub active: Vec<usize>,
+    /// The names of parts, lines, patterns and sections, which a value may
+    /// not take.
+    pub taken: HashMap<String, crate::diag::Used>,
+    /// Names given a number for every part (`x = 3`), told apart from
+    /// values when a sum reads them.
+    pub params_written: Vec<String>,
+}
+
+impl Library {
+    /// The values that can be read where the parser is.
+    pub fn visible(&self) -> HashMap<String, crate::expr::Expr> {
+        self.values
+            .iter()
+            .filter(|(_, (_, scope))| scope.is_none_or(|s| self.active.contains(&s)))
+            .map(|(n, (e, _))| (n.clone(), e.clone()))
+            .collect()
+    }
+
+    /// Replaces the values' names in an expression by what they hold.
+    pub fn resolve(&self, e: &crate::expr::Expr) -> Result<crate::expr::Expr, crate::expr::Fail> {
+        crate::expr::resolve(e, &self.visible()).map_err(|(s, m)| match m {
+            crate::diag::Message::UnknownValue { name, .. }
+                if self.params_written.contains(&name) =>
+            {
+                (s, crate::diag::Message::ParamNotValue { name })
+            }
+            m => (s, m),
+        })
+    }
+
+    /// Whether `name` is a value that can be read here.
+    pub fn sees(&self, name: &str) -> bool {
+        self.values
+            .get(name)
+            .is_some_and(|(_, scope)| scope.is_none_or(|s| self.active.contains(&s)))
+    }
+
+    /// The key degrees count in: the first written, or C major.
+    pub fn key_or_c(&self) -> Key {
+        self.key.unwrap_or(Key {
+            tonic: 0,
+            minor: false,
+        })
+    }
 }
 
 /// A note written `o` in a rhythm, waiting for a pitch from a row.
@@ -58,6 +107,7 @@ pub fn motif_ref<'a>(word: &'a str, lib: &Library) -> Option<(&'a str, Vec<Op>)>
     if !lib.motifs.contains_key(name) {
         return None;
     }
+    let name_of_motif = name;
     let mut ops = Vec::new();
     let mut rest = &word[end..];
     while let Some(r) = rest.strip_prefix('.') {
@@ -74,7 +124,31 @@ pub fn motif_ref<'a>(word: &'a str, lib: &Library) -> Option<(&'a str, Vec<Op>)>
     if let Some(sign) = rest.chars().next().filter(|c| *c == '+' || *c == '-') {
         let digits = rest[1..].chars().take_while(char::is_ascii_digit).count();
         if digits == 0 {
-            return None;
+            // `riff+passo`: a value that holds a whole number of degrees,
+            // or of semitones (`seja salto = 3 st`).
+            let name = &rest[1..];
+            if !lib.sees(name) {
+                return None;
+            }
+            let key = lib.key_or_c();
+            let e = lib
+                .resolve(&crate::expr::Expr::Name(
+                    name.to_string(),
+                    Default::default(),
+                ))
+                .ok()?;
+            let v = crate::expr::eval(&e, &crate::expr::Ctx::fixed(key)).ok()?;
+            let down = sign == '-';
+            let whole = |n: crate::ratio::Ratio| {
+                let n = i32::try_from(n.num()).ok().filter(|_| n.is_integer())?;
+                Some(if down { -n } else { n })
+            };
+            ops.push(match v {
+                crate::expr::Val::Num(n) | crate::expr::Val::Degrees(n) => Op::Degrees(whole(n)?),
+                crate::expr::Val::Semitones(n) => Op::Semitones(whole(n)?),
+                _ => return None,
+            });
+            return Some((name_of_motif, ops));
         }
         let n: i32 = rest[1..1 + digits].parse().ok()?;
         let n = if sign == '-' { -n } else { n };

@@ -21,9 +21,14 @@ Algumas consequências:
 - **A ordem das linhas quase não importa.** Um motivo pode ser usado antes de
   ser definido, um padrão pode ser tocado antes de ser escrito. O Aratu lê o
   texto todo antes de tocar (em programação, isso se chama *hoisting*).
-- **Não há variáveis que mudam, laços nem `if`.** A repetição já está no
-  tempo: toda linha volta ao começo sozinha. A escolha é `{dó|sol}`. As
-  condições são de tempo: `at bar 9:`, `every 4 bars:`.
+- **Os valores não mudam, e ainda não há laços nem `if`.** `seja raiz = lá2`
+  é uma **constante**: um nome para um valor, que só muda quando o texto
+  muda. O que muda com o tempo são três palavras que a música lê enquanto
+  toca, `compasso`, `volta` e `tempo`, calculadas a cada compasso. A
+  repetição já está no tempo: toda linha volta ao começo sozinha. A escolha
+  é `{dó|sol}`. As condições são de tempo: `at bar 9:`, `every 4 bars:`.
+  Toda conta termina: não há laço sem fim nem nada que chame a si mesmo,
+  então a música nunca trava.
 - **O texto é a única fonte da verdade.** Cada edição faz o Aratu ler o texto
   inteiro de novo. O que o tocador guarda entre uma versão e outra é pouco:
   em que compasso cada linha escrita ao vivo começou a soar.

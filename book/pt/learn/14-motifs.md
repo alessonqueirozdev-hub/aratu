@@ -92,12 +92,12 @@ Escreva o nome da linha, um ponto e o verbo:
 ```aratu
 tempo: 100
 melodia = | dó4 ré mi sol | lá sol mi ré |
-melodia.transpose +7
+melodia.transpose +7 st
 ```
 
 | Escreva | O que faz |
 |---|---|
-| `melodia.transpose +7` | sobe sete semitons (`-12` desce uma oitava) |
+| `melodia.transpose +7 st` | sobe sete semitons (`-12 st` desce uma oitava) |
 | `melodia.inv`, `.retro`, `.ri` | inverte, de trás para frente, os dois |
 | `melodia.augment` | dobra as figuras: tudo fica duas vezes mais lento |
 | `melodia.diminish` | divide as figuras pela metade |
@@ -211,7 +211,7 @@ melodia = | dó4 ré mi sol |
 
 ```aratu answer
 melodia = | dó4 ré mi sol |
-melodia.transpose +7
+melodia.transpose +7 st
 ```
 
 Toque a série de trás para frente: a forma retrógrada.
