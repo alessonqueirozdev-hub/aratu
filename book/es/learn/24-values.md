@@ -84,6 +84,11 @@ Tres palabras leen la música mientras suena:
 | `vuelta` | la vuelta de la línea (o del patrón, o de la sección), desde 1 |
 | `tiempo` | el tiempo del compás donde cae la nota, desde 1 |
 
+> **Dos `vuelta`.** En una cuenta, `vuelta` cuenta las vueltas. Después de
+> un parámetro que se mueve, `, vuelta en 2 tiempos` quiere decir otra cosa:
+> el camino de vuelta del movimiento (capítulo *Números que se mueven* del
+> manual). Aratu sabe cuál es por el lugar donde está la palabra.
+
 `mod` da el resto de la división, y hace que un número ande en círculo:
 `compás mod 4` va 1, 2, 3, 0, 1, 2…
 

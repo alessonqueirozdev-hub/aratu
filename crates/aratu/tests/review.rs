@@ -265,3 +265,16 @@ fn numbers_are_not_cut_or_misread_in_silence() {
         "`rotate` anda em passos inteiros, e `1,5` não é inteiro: escreva `rotate 1` ou `rotate 2`"
     );
 }
+
+#[test]
+fn levada_is_only_the_ready_made_groove() {
+    // `levada samba` is the groove; a line called `levada` is told, with the
+    // word for a line of strums.
+    assert!(messages("levada samba").is_empty());
+    assert_eq!(
+        messages("violão { chords = | Am | F |; levada = d u d u }")[..],
+        [Message::LevadaLine]
+    );
+    assert!(Message::LevadaLine.text(Lang::Pt).contains("batida = d u"));
+    assert!(messages("violão { chords = | Am | F |; batida = d u d u }").is_empty());
+}

@@ -1040,6 +1040,12 @@ como um crescendo do som.
 | `A <-> B over 4 bars, back over 1 bar` | o mesmo, sem parar |
 | `A -> B over 1 bar, loop` | sobe e recomeça de A, em rampa |
 
+> **Duas `volta`.** Depois de um movimento, `, volta em 2 tempos` é o
+> caminho de volta, em português (`back over 2 beats`). Dentro de uma conta,
+> `volta` é o número da volta da linha (`seja alvo = dó4 + volta`; veja a
+> lição *Valores e contas*). O lugar diz qual é: a volta do movimento só vem
+> depois de `,` e é seguida de `em`; a da conta só vem dentro de uma conta.
+
 A duração vai em `bars`, `beats`, `eighths` ou `sixteenths`; num
 compasso composto como 6/8, o tempo é a semínima pontuada, três colcheias. O
 caminho segue a escala do parâmetro: frequências e tempos andam por razões

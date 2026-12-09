@@ -84,6 +84,11 @@ Three words read the music as it plays:
 | `loop` | the round of the line (or the pattern, or the section), from 1 |
 | `beat` | the beat of the bar where the note falls, from 1 |
 
+> **Two `loop`s.** In a sum, `loop` counts the rounds. After a moving
+> parameter, `, loop` means something else: start the motion again (the
+> manual's chapter *Numbers that move*; in Portuguese, `, volta em 2
+> tempos` is its way back). Aratu tells which by where the word is.
+
 `mod` gives the remainder of a division, and makes a number go round in a
 circle: `bar mod 4` goes 1, 2, 3, 0, 1, 2…
 

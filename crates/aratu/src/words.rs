@@ -77,7 +77,7 @@ pub const SYNONYMS: &[(&str, &[&str])] = &[
     ("humanize", &["humanizar", "humaniza"]),
     // Lines that read their own symbols.
     ("chords", &["acordes", "cifra", "cifras"]),
-    ("strum", &["batida", "levada", "rasgueo", "rasgueado"]),
+    ("strum", &["batida", "rasgueo", "rasgueado"]),
     ("arp", &["arpejo", "arpegio", "arpeggio"]),
     // The arpeggiator's way and steps.
     ("up", &["sobe", "subindo", "sube", "subiendo"]),
@@ -294,10 +294,9 @@ pub fn collisions() -> Vec<(&'static str, String, Vec<&'static str>)> {
     out
 }
 
-/// The collisions known and left as they are until the owner decides,
-/// each told apart by what follows it: `levada = d u` is a strum line,
-/// `levada house` a groove.
-pub const KNOWN_COLLISIONS: &[(&str, &str)] = &[("the start of a statement", "levada")];
+/// The collisions known and left as they are until the owner decides.
+/// None today: `levada` is only the ready-made groove since 9 December.
+pub const KNOWN_COLLISIONS: &[(&str, &str)] = &[];
 
 /// The values a piece may read in an expression, which change as it plays:
 /// the bar, which time round, the beat of the bar, the section. Read only

@@ -1413,6 +1413,11 @@ impl<'a> Parser<'a> {
             return Ok(StmtKind::Param { path, value, sweep });
         }
         let line_name = words[0];
+        // `levada = d u`: `levada` is the ready-made groove; a line of
+        // strums is `batida`.
+        if crate::words::fold(line_name) == "levada" {
+            return Err((pspan, Message::LevadaLine));
+        }
         let kind = line_kind(line_name, part.map(|p| p.text.as_str()));
         // `arp = up 16ths`: an arpeggiator; `arp = | c4 e g c5 |` is a
         // melody like any other.

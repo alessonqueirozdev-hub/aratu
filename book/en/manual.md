@@ -1034,6 +1034,12 @@ there, like a crescendo of the sound.
 | `A <-> B over 4 bars, back over 1 bar` | the same, again and again |
 | `A -> B over 1 bar, loop` | up, then from A again, as a ramp |
 
+> **Two `loop`s.** After a motion, `, loop` starts it again (in Portuguese
+> and Spanish, `volta` and `vuelta` also mean its way back: `, volta em 2
+> tempos`). Inside a sum, `loop` is the line's round (`let target = c4 +
+> loop`; see the lesson *Values and sums*). The place tells which: the
+> motion's word comes only after `,`, the sum's only inside a sum.
+
 The length is in `bars`, `beats`, `eighths` or `sixteenths`; in a
 compound meter such as 6/8, a beat is the dotted quarter, three eighths. The
 way follows the parameter's scale: frequencies and times move by equal

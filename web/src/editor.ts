@@ -130,7 +130,7 @@ const aratuLanguage = StreamLanguage.define<State>({
           state.struck =
             state.drums >= 0 ||
             DRUM_LINES.has(w) ||
-            ["strum", "batida", "levada", "rasgueo", "rasgueado"].includes(fold(w));
+            ["strum", "batida", "rasgueo", "rasgueado"].includes(fold(w));
         }
         return "definition";
       }

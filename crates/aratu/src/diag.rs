@@ -690,6 +690,8 @@ pub enum Message {
     LetInLoop,
     /// `para i de 1 a 4:` with nothing after it.
     LoopEmpty,
+    /// `levada = d u`: `levada` is the ready-made groove.
+    LevadaLine,
 }
 
 /// What a name already names.
@@ -1844,6 +1846,9 @@ impl Message {
             (LoopEmpty, Pt) => "falta o que o laço repete, depois de `:`: `para i de 1 a 4: no compasso i * 4: toque virada`".into(),
             (LoopEmpty, Es) => "falta lo que el bucle repite, después de `:`: `para i de 1 a 4: en el compás i * 4: toca redoble`".into(),
             (LoopEmpty, En) => "what the loop repeats is missing after `:`: `for i in 1 to 4: at bar i * 4: play fill`".into(),
+            (LevadaLine, Pt) => "`levada` é uma levada pronta (`levada samba`); para uma linha de batidas, escreva `batida = d u`".into(),
+            (LevadaLine, Es) => "`levada` es un ritmo listo (`levada samba`); para una línea de rasgueos, escribe `rasgueo = d u` (o `batida = d u`)".into(),
+            (LevadaLine, En) => "`levada` is a ready-made groove (`levada samba`); for a line of strums, write `strum = d u` (or `batida = d u`)".into(),
             (WrongKind { want }, Pt) => format!("aqui vai {}", wanted(*want, Lang::Pt)),
             (WrongKind { want }, Es) => format!("aquí va {}", wanted(*want, Lang::Es)),
             (WrongKind { want }, En) => format!("this place takes {}", wanted(*want, Lang::En)),

@@ -2384,3 +2384,17 @@ building them decided:
   with both pull requests; the new lesson, "Funções e laços"
   (`learn/25-functions.md`), is added to it after.
 
+
+### The two collisions, decided (9 December 2026)
+
+Alesson decided what the no-collision test found:
+
+- **`levada` is only the ready-made groove** (`levada samba`). It is no
+  longer a word for `strum`; a line written `levada = d u` is told, with
+  `batida = d u` (or `strum`, `rasgueo`) in its place. No example or book
+  block used it, so no recorded piece changes; the test's list of known
+  collisions is empty.
+- **`volta` keeps both meanings**: the way back of a motion
+  (`, volta em 2 tempos`) and the round in a sum (`dó4 + volta`). The
+  places never meet, and the manual (chapter 18) and the lesson
+  "Valores e contas" now say so, in the three languages.
