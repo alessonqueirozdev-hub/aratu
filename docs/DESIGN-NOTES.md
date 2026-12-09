@@ -1383,3 +1383,693 @@ The bare voice codes (`flute`, `clarinet`, `sax`, `trumpet`, `trombone`)
 were played by the triangle stand-in, because the editor took a code with
 no dot for "no voice written" except `harp` and `harmonica`. It now asks
 the table of voices.
+
+## Toward a programming language (9 December 2026)
+
+Aratu already does much of what a programming language does: sequence,
+repetition (`x4`, `|: :|`, `%`, `play groove x3, fill`), naming (`pattern`,
+`motif`, `row`, `list`, `section`, `form`), lists with an index, built-in
+transformations (`riff+2`, `.inv`, `.fast`, `.echo`, `b(3,8)`, the
+arpeggiator), seeded chance (`?`, `{a|b}`, `seed`), events in time (`at bar`,
+`every`, `now:`, `from bar … to …`), parts in parallel, parameters and
+motions. What it lacks is variables and expressions, user functions with
+parameters, conditions on the state of the music, counted loops, a formal
+grammar and types with musical error messages. The owner will base his
+professional master's (computing education) on teaching 7th-graders with
+it, so the aim is a real programming language **without losing what makes
+it Aratu**.
+
+Four phases were agreed:
+
+1. A formal grammar as the single reference, the remaining inconsistencies
+   of the 16 October review settled, and **values** (`let`, `seja`, `sea`)
+   with expressions over numbers, notes, degrees and durations, plus
+   read-only built-ins (`volta`, `compasso`, `tempo`, `seção`).
+2. Motifs and patterns with parameters, and bounded counted loops
+   (`para i de 1 a 4`).
+3. Conditions (`se`, `senão`, `e`, `ou`, `não`) on the round, the bar, the
+   section and chance, with `every N bars:` kept as sugar.
+4. Types made visible, and teaching levels.
+
+This section designs phase 1 in detail and sketches the others. The
+grammar of the language as it is today is [GRAMMAR.md](GRAMMAR.md); it was
+derived from the parser and checked by compiling an example of every
+production. Nothing below is implemented yet. Examples of the proposed
+syntax are in `text` blocks, not `aratu` ones, because they do not compile
+today.
+
+### What stays
+
+The principles agreed in October hold, and the new features are measured
+against them:
+
+1. **The music stays the notation.** Bars, beats and symbols are not
+   replaced by code. Programming lives *around* the music (values, loops,
+   conditions as statements); inside a bar, only a name and a `+n` may
+   appear, as a motif already does (`riff+2`).
+2. **Changes land on musical time.** A value changed while playing takes
+   effect at the next bar line, like any edit; `now:` keeps its meaning.
+3. **A local change is a local edit.** Changing `seja raiz = lá2` to
+   `ré2` moves every line that uses `raiz`, which is the point of a value;
+   nothing else restarts, and lines keep their place.
+4. **Predictable.** The same text, seed and live anchors give the same
+   events, bit for bit. Numbers are exact fractions (the `Ratio` the
+   scheduler already uses), so `1/3` of a beat is a third and not
+   0.333…
+5. **Declarative.** The order of lines does not change their meaning:
+   values are collected before anything is read, as motifs are today.
+6. **Three languages.** Every new word gets its Portuguese and Spanish
+   words in `words.rs`, the single list, and the same piece in the three
+   languages gives the same events.
+7. **A musician's words.** Every new mistake has a message that says what
+   happened in the music and how to write it, in the three languages.
+8. **An error never stops the music.** While the text has an error, the
+   last version that worked keeps playing.
+9. **No ceremony.** No `fn`, `main` or `const`. Phase 1 adds one statement
+   word (`seja`) and one operator word (`mod`).
+
+### A new rule: totality
+
+**Every piece finishes being computed.** Every loop has a bound known when
+the piece is read, and nothing may call itself, so the computation of a bar
+always ends, in a time proportional to the size of the text. The *music*
+loops forever; the *computation* of each bar never does.
+
+Why it matters on stage: the editor compiles the text on every keystroke
+in WebAssembly, and the scheduler renders each bar a little before it
+sounds. A computation that does not end freezes the editor and leaves the
+hall in silence, and there is no "stop" button inside a hung tab. A
+language for live performance must not be able to hang, in the same way
+that a piano cannot jam because of the piece played on it.
+
+Why it matters in class: a 12-year-old should not have to debug a program
+that never answers. With totality, every mistake is a message, not a
+frozen screen; and the idea of a loop that never ends can still be taught,
+with music, on purpose: the line that repeats forever is already the
+first thing students meet.
+
+How it holds, phase by phase:
+
+- Phase 1: values may depend on values, but not in a circle (an error
+  names the circle). Expressions have no calls. Motifs using motifs keep
+  their depth limit (`MAX_DEPTH` in `motifs.rs`), and a motif that uses
+  itself becomes an error that names the circle instead of a depth.
+- Phase 2: a `para` loop's bounds are constant expressions (no built-ins),
+  with at most 256 rounds, nested loops counted together; motifs with
+  parameters may not use themselves, directly or through others.
+- Phase 3: a condition is an expression; it has no loop of its own.
+- There will be no `while` and no recursion. A piece that would unroll to
+  too much (more than a fixed number of events per bar) is told as a
+  message, as the beat count of a bar is today.
+
+### Phase 1 in detail
+
+#### Values: `let`, `seja`, `sea`
+
+```ebnf
+let_stmt   = KW(let) name "=" expr ;
+```
+
+```text
+seja raiz = lá2              // pt
+sea raíz = la2               // es
+let root = a2                // en
+```
+
+A `let` is a statement of its own: it may be written at the top of the
+piece or inside a `pattern`, `section` or part block, never after a time
+(`no compasso 9: seja x = 3` is an error; see "Names and scope"). It names
+a **value**: a number, a note, a duration or a quantity with a unit. It
+does not name music: bars, beats and melodies keep their own names
+(`motif`, `list`, `row`, lines and patterns).
+
+#### Kinds of value
+
+| Kind | Written | Notes |
+|---|---|---|
+| number | `3`, `0.5`, `2/3`, `-1` | exact fractions; `2/3` is two thirds |
+| percentage | `50%` | the number 0.5 in an expression |
+| note | `lá2`, `c4`, `fá#3`, `sib4` | the octave is required in a value |
+| duration | `2 tempos`, `1 compasso`, `3 colcheias`, `16 semicolcheias` | a count and a unit of time; `16ths`, `8ths` too |
+| semitones | `3 st` | for moving notes by semitones |
+| quantity | `300 Hz`, `4 kHz`, `20 ms`, `2 s`, `-6 dB` | the units parameters take today |
+| section name | only from `seção` | phase 3 compares it |
+
+There is **no kind for degrees**: inside a bar, a number is a degree of the
+key, as today (`| 1 3 5 8 |`), so `seja grau = 5` and `| 1 3 grau 8 |`
+play the degree 5. Outside a bar a number is a number.
+
+#### Operators and precedence
+
+From the tightest to the loosest; operators of one level group from the
+left.
+
+| Level | Operators | Example |
+|---|---|---|
+| 1 | literal, name, built-in, `( … )` | `raiz`, `volta`, `(compasso mod 4)` |
+| 2 | a unit after a value | `2 tempos`, `n st`, `(n + 1) colcheias`, `50%` |
+| 3 | `-` before a value | `-1`, `-passo` |
+| 4 | `*`, `/`, `mod` | `passo * 3`, `compasso mod 4` |
+| 5 | `+`, `-` | `raiz + 2`, `forca - 0.1` |
+
+```ebnf
+expr       = term { ( "+" | "-" ) term } ;
+term       = unary { ( "*" | "/" | KW(mod) ) unary } ;
+unary      = [ "-" ] unit_value ;
+unit_value = primary [ unit ] ;
+primary    = number | note | name | builtin | "(" expr ")" ;
+unit       = unit_of_time | "st" | "%" | "Hz" | "kHz" | "ms" | "s" | "dB" ;
+```
+
+Modulo is the word `mod`, not `%`, because `%` already means a percentage
+(`50%`) and a repeated bar (`| % |`). `a mod n` is always between 0 and
+`n - 1`, also for a negative `a`, and `n` must be a whole number above 0.
+
+What each combination means:
+
+| Expression | Gives | Meaning |
+|---|---|---|
+| number `+ - * /` number | number | exact arithmetic; `/ 0` is an error |
+| number `mod` number | number | the remainder, from 0 |
+| note `+` number, note `-` number | note | that many **degrees** of the key in force in the bar where it plays, as `riff+2` today; a note outside the scale keeps its distance from the scale note below |
+| note `+` semitones | note | that many semitones: `dó4 + 3 st` is `mib4` |
+| note `+` note, note `*` anything | error | to play notes together, write `dó4+mi4` in the music |
+| duration `+ -` duration | duration | kept unit by unit and turned into beats with the meter of the bar where it is used (`1 compasso` is 4 beats in 4/4, 2 in 6/8) |
+| duration `*` number, number `*` duration, duration `/` number | duration | `passo * 3` is three steps |
+| quantity `+ -` quantity of the same unit | quantity | `300 Hz + 50 Hz`; `4 kHz` is `4000 Hz` |
+| quantity `*` number, quantity `/` number | quantity | `300 Hz * 8` |
+| anything with a different kind | error | told in musical words (see the messages) |
+
+The degree is the step of the key, so `+1` is the next note of the scale,
+for notes, motifs and degrees alike: `dó4 + 1` is `ré4` in C major, and
+`riff+1` moves every note of the motif one step. Semitones are always
+written: `st`.
+
+**Inside a bar** only these forms are new, mirroring motifs, and no space
+may be written (a space is the next beat):
+
+```ebnf
+value_use  = name [ ( "+" | "-" ) ( integer | name ) [ "st" ] ] ;
+```
+
+`raiz`, `raiz+2`, `raiz-1`, `raiz+passo`, `raiz+3st`. After a **note
+written out**, `+` still joins a chord (`dó4+mi4`, `c4+4` is C with the
+degree 4); after a **name**, `+` followed by a number moves it, and `+`
+followed by a note joins a chord (`raiz+mi4`). A longer calculation goes in
+a `seja` first: calculate in a value, use the name in the music.
+
+#### Where an expression may be written in phase 1
+
+- after `seja name =`;
+- as a parameter's value and as the target of a motion
+  (`baixo.volume = forca - 0.1`, `-> 300 Hz * 8 over 4 bars`);
+- as the number of a transformation (`hh.rotate passo`,
+  `melodia.transpose salto`, `melodia.eco passo * 3 x2`);
+- as a length (`over meio`, `em passo * 16`);
+- as a tempo (`tempo 100 + 20`, `rit to fim over 2 bars`);
+- inside a bar, in the forms above;
+- as a bar number or a beat (`no compasso refrão_começa:`), and in the frame
+  of the piece (`andamento: base`), but only **constant** expressions there:
+  no built-in may be used in a time or a header, since those place the
+  music before it plays.
+
+#### The built-ins
+
+| English | Português | Español | Value | Counts from |
+|---|---|---|---|---|
+| `bar` | `compasso` | `compás` | the number of the bar being played, in the whole piece | 1 (0 is the pickup) |
+| `loop` | `volta` | `vuelta` | which time round the enclosing line, pattern or section is in | 1 |
+| `beat` | `tempo` | `tiempo` | the beat of the bar where the symbol starts (only inside a bar) | 1 |
+| `section` | `seção` | `sección` | the name of the form's section playing now (empty without a form) | — |
+
+What "enclosing" means for `volta`:
+
+- in a **line** (a value used in its bars): the rounds of that line since
+  it began to sound. A line of two bars is in round 1 in bars 1–2, round 2
+  in bars 3–4. `at bar 9: melodia = …` starts its own round 1 at bar 9.
+- in a **pattern** block: the rounds of the pattern since the `play` that
+  plays it; `play groove x3, fill` counts the phrase, so `groove` is in
+  round 1 for its three times, and the next phrase is round 2.
+- in a **section** block: how many times the form has reached that
+  section, counting each time of `verso x2`.
+- at the **top** of the piece there is no round: `volta` is an error there
+  that suggests `compasso`.
+
+`seção` is read in phase 1 but only compared in phase 3; until then, using
+it is an error that says so.
+
+**When a built-in is evaluated.** Aratu does not unroll a piece into one
+timeline: a piece loops forever, and the scheduler lays out bars on
+request (`schedule::render`, a pure function of the text, the seed, the
+anchors and the bar). So:
+
+- An expression with no built-in is **constant**: it is computed once, when
+  the text is read, and every mistake in it (a kind that does not fit, a
+  division by zero, a note off the keyboard) is an error in the editor
+  before anything plays.
+- An expression with a built-in, directly or through a value, is
+  **time-varying**. Its kinds are checked when the text is read, but its
+  number is computed **when the scheduler lays out a bar**: once per bar for
+  `compasso`, once per bar of the line for `volta` (the value stays the same
+  through a round), once per symbol for `tempo`. It is never computed "per
+  loop iteration at compile time", because there are infinitely many
+  iterations; and computing it costs a few arithmetic steps, so it cannot
+  slow the scheduler.
+- A value that can go wrong only at some bar (`raiz + volta` running off
+  the top of the keyboard in round 60) cannot always be seen when the text
+  is read. The compiler tries the first 64 bars and warns; past them, the
+  scheduler never fails: the note is left out and the editor shows a
+  warning naming the bar (this needs a list of warnings in
+  `schedule::Rendered`).
+
+**With a live edit.** `compasso` belongs to the piece and an edit never
+changes it. `volta` counts from the line's anchor, the bar from which the
+line has been sounding, which the editor keeps across versions
+(`Options::anchors`). So fixing a note of a line in round 7 leaves it in
+round 7; a line typed while playing starts in round 1 at the next bar line;
+replacing `play groove` with `play other` starts the pattern's rounds again.
+The new text takes effect at the next bar line, and since a built-in is
+computed per bar, the new expression simply takes the value of that bar:
+nothing jumps back.
+
+**With `seed`.** Built-ins draw no chance and use none of the random
+stream: a piece gives the same choices with or without values. Chance stays
+keyed by the seed, the line, the bar and the symbol. One thing must be
+fixed **before** phase 1: today the symbol is keyed by its byte offset in the
+whole text (`schedule.rs`, `lay_out`, `0x5eed ^ h.span.start`), so adding a
+`seja` line above a melody would change how the melody improvises,
+breaking "same seed, same improvisation" each time a student adds a value.
+The key should be the symbol's place **in its line** (its ordinal among the
+line's symbols), which also makes chapter 16's promise true: changing one
+line no longer changes the others (GRAMMAR.md, section 6). This fix changes
+the realised improvisation of existing pieces with chance once, so it goes
+in its own pull request, announced, before the golden events below are
+recorded.
+
+#### Names and scope
+
+Aratu has these kinds of names today: parts (`baixo`, `drums`), lines
+(`bd`, `melodia`), patterns, sections, definitions (motifs, rows, lists),
+parameters (dotted paths) and the catalogue of voices and effects
+(`synth.saw`, `lowpass`). The rules for values keep them apart:
+
+1. **The left side decides, as today.** `seja x = 3` is a value. `x = 3`
+   stays a parameter for every part (today it is one, with an "unknown
+   parameter" warning); `bd = b - b -` stays a line; `baixo.volume = 1`
+   stays a parameter, and a dotted name is never a value (`seja baixo.volume
+   = 1` is an error that says to drop `seja`).
+2. **Values share one set of names with motifs, rows and lists.** A name
+   defined twice there is an error naming both places.
+3. **A value may not be named** like a note (`mi`, `e`, `sol4`, `fá#`), a
+   dynamic (`p`, `mf`), a keyword in any language (`tempo`, `toque`), a
+   built-in, or a part, line, pattern or section of the piece. Each has its
+   own message. (Today a motif *may* be called `e` and silently replaces the
+   note E in every beat; that becomes a warning, see below.)
+4. **Top-level values are seen everywhere**, above and below, as motifs
+   are. A value in a block is seen only in that block and the blocks inside
+   it, and may not reuse a name from outside: there is no shadowing.
+5. **One value per name for the whole piece.** A value does not change with
+   time: to change it, edit the text (which is how a live coder changes
+   it); to make something depend on time, use a built-in. `seja` after a
+   time is an error.
+6. **No circles.** `seja a = b + 1` and `seja b = a` is an error naming both.
+7. **In a bar**, a word is looked up as today first (a motif, then a list,
+   then a note, degree or drum symbol) and then as a value. Since values
+   cannot be named like notes, nothing written today changes.
+8. **In an expression**, a name is a value or a built-in, and nothing else:
+   `baixo.volume * 2` (reading a parameter) is an error in phase 1, since a
+   parameter can move while it plays.
+
+A knob: the editor already draws a knob next to a parameter's number. The
+literal in a `seja` gets one too, and turning it changes every use, at the
+next bar line.
+
+#### Settling the 16 October inconsistencies
+
+GRAMMAR.md, section 6, lists what is still written differently in
+different places, found by compiling. The proposal, with one spelling to
+teach for each idea, and the guarantee that no piece that works today
+changes its events (new spellings are added, never removed; what was
+silently accepted gets a warning, and a warning plays nothing different):
+
+1. **Repeat counts: `x3` everywhere.** `x3` is the spelling taught; `3x`
+   and `×3` are accepted in every place that takes a count (`play`, `form`,
+   `echo`, `:|`, beats). In a beat the count stays glued to what it repeats
+   (`[mi4 ré]x4`, `riffx4`), because a spaced `x` is the crash in a drum
+   line; a spaced `[…] x4` gets its own message instead of "not a note".
+   `| - x8 |` stays spaced: it counts bars, not beats.
+2. **Moving notes: `+n` is degrees, `st` is semitones, everywhere.** After a
+   motif, a value or a degree, `+2` is two steps of the key and `+2st` two
+   semitones. The verb `.transpose` keeps counting semitones when no unit is
+   written (its meaning in every DAW, and today's), and accepts the unit
+   either way: `.transpose +2 st`, `.transpose +2 graus` (`degrees`,
+   `grados`). The manual shows both units side by side.
+3. **Transformations of a motif in any order, applied left to right.**
+   `riff+2.inv` becomes valid and means "two steps up, then inverted";
+   `riff.inv+2` keeps meaning "inverted, then two steps up" (they differ).
+   The names taught are the short ones, `.inv`, `.retro`, `.ri`, the same
+   for motifs, rows and lines; the long ones stay as synonyms.
+4. **Durations: one `length` everywhere.** A count (a fraction allowed, or
+   a duration value) and a unit, `bars`, `beats`, `eighths` or
+   `sixteenths`, with `8ths`, `16ths` and `32nds` accepted everywhere, so
+   `over 4 16ths`, `echo 2 16ths` and the arpeggiator's `4 sixteenths` all
+   work. `every` keeps counting bars only, since it lands on bar lines, and
+   `every 2 beats` keeps its message.
+5. **`%` always divides by 100.** A bare number keeps the unit each verb
+   has today (`density 50` is 50%, `velocity 0.8` a factor);
+   `velocity 80%` becomes accepted; `density 0.5` keeps meaning half a
+   percent but warns: *"`densidade 0.5` deixa só meio por cento das batidas;
+   você quis dizer `50%`?"*
+6. **Whole numbers stay whole, with a word.** Where a whole number is
+   needed (`rotate`, `transpose` in semitones, `fast`, `slow`, counts), a
+   fraction keeps being cut as today, with a warning saying to what.
+7. **Nothing accepted in silence.** `every …: play a x2, b` and
+   `every …: play a once` warn that only `a` plays once each time; a motif,
+   row or list named like a note warns that it hides the note; two patterns
+   with the same name warn, as two lines do.
+8. **`| temas.random |` in a bar** is accepted, as `temas.random` for a
+   whole line is, and the self-contradicting message goes.
+9. **Headers keep their colon.** `tempo: 120` is the frame, `tempo 120` a
+   change; `tempo = 120` gets *"o andamento da peça se escreve `tempo: 120`"*.
+   `tuning` joins the headers that get "did you mean".
+
+#### Messages for the new mistakes (Portuguese)
+
+Each will have its Spanish and English text in `diag.rs`, as every message
+has.
+
+| Mistake | Message |
+|---|---|
+| `seja = 3` | Falta o nome do valor depois de `seja`: `seja raiz = lá2`. |
+| `seja raiz lá2` | Falta `=` depois de `seja raiz`: `seja raiz = lá2`. |
+| `seja raiz =` | Falta o valor depois de `seja raiz =`: um número, uma nota (`lá2`) ou uma duração (`2 tempos`). |
+| `seja mi = 3` | `mi` já é uma nota; escolha outro nome para o valor, como `alvo` ou `nota_alta`. |
+| `seja tempo = 3` | `tempo` é uma palavra do Aratu; escolha outro nome para o valor. |
+| `seja baixo = 3`, with a part `baixo` | `baixo` já é o nome de uma parte; escolha outro nome para o valor. |
+| `seja raiz` twice | `raiz` tem dois valores, nas linhas 3 e 9; um nome guarda um valor só. |
+| `seja a = b + 1`, `seja b = a` | `a` depende de `b`, e `b` depende de `a`: um valor não pode depender de si mesmo. |
+| `raix + 2` | Não conheço `raix`; você quis dizer `raiz`? |
+| `seja raiz = lá` | Num valor, a nota precisa da oitava: `lá2`, não `lá`. |
+| `dó4 * 2` | Não dá para multiplicar uma nota. Para subir, some graus (`dó4 + 2`) ou semitons (`dó4 + 2 st`). |
+| `dó4 + mi4` | Somar duas notas não dá uma nota. Para tocá-las juntas, escreva na música: `dó4+mi4`. |
+| `dó4 + 1.5` | Uma nota sobe um número inteiro de graus: `+1` ou `+2`, não `+1.5`. |
+| `1 tempo + 2` | `2` não tem unidade: some durações com unidade, como `1 tempo + 2 tempos`. |
+| `300 Hz + 20 ms` | Não dá para somar `Hz` com `ms`: são medidas diferentes. |
+| `passo / 0` | Divisão por zero em `passo / 0`. |
+| `compasso mod 0` | `mod 0` não tem resto; use um número inteiro maior que zero, como `mod 4`. |
+| `hh.rotate 3/2` | `rotate` gira um número inteiro de partes, e `3/2` dá 1,5. |
+| `no compasso volta:` | O compasso de uma mudança precisa ser fixo; `volta` muda a cada volta. |
+| `andamento: 100 + compasso` | O andamento da peça precisa ser fixo; para mudar com o tempo, use `no compasso 9: tempo 120` ou um `rit`. |
+| `volta` at the top of the piece | `volta` conta as voltas de uma linha, de um padrão ou de uma seção, e aqui não há nenhum. Para contar compassos, use `compasso`. |
+| `tempo` outside a bar | `tempo` só tem valor dentro de um compasso: é o tempo onde a nota cai. |
+| `seção` in phase 1 | `seção` só serve para comparar (`se seção == refrão`), o que ainda não existe. |
+| `no compasso 9: seja x = 3` | Um valor não muda com o tempo. Para mudar a música no compasso 9, escreva a mudança: `no compasso 9: baixo.volume = 0.5`. |
+| `seja baixo.volume = 1` | Nomes com ponto são parâmetros; escreva sem `seja`: `baixo.volume = 1`. |
+| `melodia = raiz` | Uma linha precisa de compassos: `melodia = \| raiz _ _ _ \|`. |
+| `toque raiz` | `raiz` é um valor, não um padrão; `toque` precisa de um padrão. |
+| `baixo.volume * 2` in an expression | Ainda não dá para ler um parâmetro numa conta, porque ele pode estar se movendo. Guarde o número num valor: `seja forca = 1`. |
+| `raiz + volta` off the keyboard | `raiz + volta` passou da nota mais aguda (sol9) no compasso 40, e essa nota não tocou. |
+| `x` used in an expression, and `x = 3` written | `x = 3` define um parâmetro de todas as partes; para um valor, escreva `seja x = 3`. |
+
+#### Keywords
+
+| English | Português | Español | Where it is read |
+|---|---|---|---|
+| `let` | `seja` | `sea` | at the start of a statement, before a name and `=` |
+| `mod` | `mod` | `mod` | between two values |
+| `bar` | `compasso` | `compás` | in an expression |
+| `loop` | `volta` | `vuelta` | in an expression |
+| `beat` | `tempo` | `tiempo` | in an expression inside a bar |
+| `section` | `seção` | `sección` | in an expression |
+| `degrees` | `graus` | `grados` | after `.transpose n` |
+| `st` | `st` | `st` | after a number |
+
+Words that already mean something, and how the places tell them apart:
+
+| Word | Already means | New meaning | Told apart by |
+|---|---|---|---|
+| `volta`, `vuelta` | `back` in a motion (`, volta em 2 tempos`) | the round | `back` follows `,` after a motion and is followed by `over`; the built-in appears only in an expression |
+| `loop` | `loop` in a motion (`, loop`) | the round, in English | the same |
+| `compasso`, `compás` | `meter:` before `:`, `bar` after `no`/`at` | the bar number | the built-in appears only in an expression |
+| `tempo` | `tempo:`/`tempo 120` at the start of a statement; the beat after a bar number | the beat | only in an expression inside a bar; an English speaker's `tempo` there is the beat, not the bpm (open question 4) |
+| `seção`, `sección` | `section name {` | the current section | a block header is a name followed by a name and `{` |
+| `seja`, `sea` | nothing; `seja = \| … \|` is a line called `seja` today | `let` | a value needs a name between `seja` and `=`, so that line keeps its meaning |
+
+### Phases 2 to 4, sketched (not final)
+
+**Phase 2: motifs and patterns with parameters, and counted loops.**
+
+```text
+tom: dó maior
+motivo subida(n) = [n n+1 n+2 n+1]
+melodia = | subida(dó4) subida(ré4) subida(mi4) subida(dó4) |
+
+padrão virada(forca) { caixa = ss ss SS SS; caixa.velocity forca }
+toque virada(0.8)
+
+para i de 1 a 4 {
+  no compasso i * 8: toque virada(i / 4)
+}
+```
+
+`for i in 1 to 4 { … }` in English, `para i de 1 a 4 { … }` in Spanish
+too. A loop is unrolled when the text is read, as `x4` is: the example is
+four `no compasso` statements, at bars 8, 16, 24 and 32. The bounds are
+constant expressions, at most 256 rounds in all. `para`, `de` and `a` are
+already `to`, `from` and `to` (and `a` is a note), but at the start of a
+statement and in these positions nothing else can be meant. A motif with
+parameters is called with parentheses; since a motif may not be named like
+a note, `b(3,8)` stays a Euclidean rhythm. Whether a loop may also write
+beats inside a bar (`| para i de 0 a 3: dó4+i |`) is open.
+
+**Phase 3: conditions.**
+
+```text
+se volta == 4: toque virada uma vez
+se compasso mod 8 == 1 e acaso 50%: adicione prato uma vez
+se seção == refrão {
+  baixo.volume = 1
+} senão {
+  baixo.volume = 0.6
+}
+```
+
+A condition is computed at each bar line, like a time-varying value; when
+it holds, the statement holds for that bar, as `from bar g to g:` does.
+`acaso 50%` (`chance 50%`, `azar 50%`) draws from the seed, keyed by the
+statement and the bar, so it improvises the same way each time from the
+start. Comparisons are `==`, `!=`, `<`, `<=`, `>`, `>=`; the words are
+`if`/`se`/`si`, `else`/`senão`/`sino`, `and`/`e`/`y`, `or`/`ou`/`o`,
+`not`/`não`/`no`. Clashes: `si` is the note B and `e` the note E (both read
+as words only after `se`/`if` and before `:`), `no` is already `at` (as
+`at`, it is followed by `compasso`).
+
+`every` stays, as sugar with an exact meaning: `every N bars: X`, where `X`
+lasts `L` bars (1 for most things, the pattern's length for `play`), is
+`if (bar + L - 1) mod N == 0: X`, so for a one-bar `X` it is
+`if bar mod N == 0`; `every N bars, first: X` is `if bar mod N == 1`. A
+test renders both spellings and compares every event.
+
+**Phase 4: types and teaching levels.** The kinds of phase 1 (number,
+note, duration, quantity, section name) and music (a melody, a drum line, a
+motif) become visible: the editor shows `raiz: nota (lá2)` on hover, and
+every kind mistake is told with those words. A drum motif used in a
+melody line, read today as notes or drums by trying, becomes a kind
+mistake. Teaching levels switch features on step by step: level 1, music
+only; level 2, values and expressions; level 3, parameters, motifs with
+parameters and loops; level 4, conditions. A word from a later level gets
+*"`para` ainda não apareceu: ele chega no nível 3"* instead of "I do not
+understand this line". Whether the level is written in the piece or set in
+the editor is open.
+
+### Migration: no piece changes meaning
+
+The claim: every piece that compiles today gives bit for bit the same
+events after phase 1, and the same errors (new warnings allowed, from the
+list above). Why it holds:
+
+- Every new statement word starts a line that is an error today
+  (`let x = 3`, `seja x = 3`, `if …`, `for …` were compiled: "I don't
+  understand this line", "did you mean `form`?").
+- Expressions appear only where a single number is written today; a single
+  number is an expression with the same value.
+- New words are read only in new places (after `seja`, in expressions); no
+  existing word changes meaning where it is read today (the table of
+  clashes above).
+- Values cannot be named like anything that exists, and in a bar the
+  lookup of today comes first.
+- The fixes of the inconsistencies only add spellings and warnings.
+- The one change of events, the key of chance, goes before phase 1 in its
+  own pull request, and is the only one allowed to regenerate the goldens.
+
+How it will be tested:
+
+1. **Golden events.** After the chance-key fix and before any phase-1
+   code, a test records, for each `examples/*.aratu` and each `aratu` block
+   of the book in the three languages (manual, lessons, "inside"), the events
+   of bars 0 to 64 with the default options and with seeds 1, 7 and 42,
+   written canonically (bar; beat as an exact fraction; time and length to
+   the nanosecond; part, line, kind, velocity, accent, span, grace). The
+   examples keep their full event lists in `crates/aratu/tests/golden/`;
+   the book's blocks keep a 64-bit FNV-1a digest each (the hash `model.rs`
+   already has; no new dependency). Every phase-1 pull request runs it, and
+   it must pass unchanged.
+2. **Golden messages.** The same files' diagnostics, in the three
+   languages: errors identical; new warnings only from an allow-list.
+3. **The grammar's examples.** The probes used to write GRAMMAR.md become
+   `crates/aratu/tests/grammar.rs`: one compiled example per production,
+   so the grammar and the parser cannot drift apart.
+4. **Three languages.** The test that plays one piece written in the three
+   languages and compares every event gets the phase-1 examples.
+5. **Sugar.** `every` against its `if` spelling, event for event (phase 3).
+
+The order of the work: the chance key and the goldens; the grammar test;
+the settled inconsistencies; `seja` with constant expressions; the
+built-ins in the scheduler.
+
+### Example pieces in the proposed syntax
+
+None of these compiles today. Each says what it plays.
+
+**1. A value for the bass's root.**
+
+```text
+tom: lá menor
+andamento: 96
+seja raiz = lá2
+
+baixo = | raiz _ raiz+4 _ | raiz+5 _ raiz+4 _ |
+```
+
+Plays `lá2 _ mi3 _ | fá3 _ mi3 _`: four and five steps above A in A
+minor are E and F. Changing `raiz` to `ré2` while it plays gives
+`ré2 _ lá2 _ | si2 _ lá2 _` from the next bar line, and the bass keeps its
+place. The same piece in Spanish and English:
+
+```text
+tono: la menor
+pulso: 96
+sea raíz = la2
+bajo = | raíz _ raíz+4 _ | raíz+5 _ raíz+4 _ |
+```
+
+```text
+key: A minor
+tempo: 96
+let root = a2
+bass = | root _ root+4 _ | root+5 _ root+4 _ |
+```
+
+**2. Numbers: one value sets the mix.**
+
+```text
+andamento: 110
+seja forca = 0.8
+
+bateria { chimbal = cc cc cc cc; bumbo = b - b -; caixa = - s - s }
+baixo   = | dó2 _ sol1 _ |
+piano   = | dó4+mi4+sol4 _ _ _ |
+
+bateria.volume = forca
+baixo.volume   = forca - 0.1
+piano.volume   = forca / 2
+```
+
+The drums at 0.8, the bass at 0.7, the piano at 0.4. The knob is on the
+`0.8`: turning it moves the three together.
+
+**3. Durations.**
+
+```text
+andamento: 90
+seja passo = 1 colcheia
+
+melodia = | mi4 sol lá _ | sol mi ré _ |
+melodia.eco passo * 3 x2
+pad = | lá3+dó4+mi4 _ _ _ |
+pad.lowpass.cutoff = 300 Hz -> 300 Hz * 8 em passo * 16
+```
+
+Each note of the melody comes back three eighths later, twice, softer
+each time; the pad's filter opens from 300 to 2400 Hz over sixteen eighths,
+two bars of 4/4, and stays open.
+
+**4. `volta`: a phrase that climbs each time round.**
+
+```text
+tom: dó maior
+motivo riff = [mi4 ré dó ré]
+seja degrau = volta mod 4
+
+melodia = | riff+degrau riff riff riff | dó4 _ _ _ |
+```
+
+The line has two bars, so a round is two bars. Round 1 starts with
+`riff+1` (`fá4 mi ré mi`), round 2 with `riff+2` (`sol4 fá mi fá`), round 3
+with `riff+3` (`lá4 sol fá sol`), round 4 with `riff` itself (4 mod 4 is
+0), and round 5 starts over. The other beats do not move.
+
+**5. `compasso`: a filter in steps.**
+
+```text
+andamento: 124
+baixo = | dó2 dó2 dó3 dó2 |
+baixo.lowpass.cutoff = 200 Hz * (compasso mod 4 + 1)
+```
+
+The cutoff is 400 Hz in bar 1, 600 in bar 2, 800 in bar 3, 200 in bar 4,
+then 400 again: a step at each bar line, never a glide.
+
+**6. `a cada` is a condition on the bar.**
+
+```text
+andamento: 100
+padrão levada { chimbal = cc cc co cc; bumbo = b - b -; caixa = - s - s }
+padrão virada { caixa = ss ss SS SS }
+toque levada
+a cada 4 compassos: toque virada
+```
+
+The groove in bars 1 to 3, the fill in bar 4, the groove in 5 to 7, the
+fill in 8, and so on. In phase 3 the last line may also be written
+`se compasso mod 4 == 0: toque virada`, with the same events.
+
+**7. Constant values in times.**
+
+```text
+andamento: 120
+seja refrão_começa = 9
+seja meio = 2 tempos
+
+padrão verso  { chimbal = cc cc cc cc; bumbo = b - b - }
+padrão refrão { chimbal = co co co co; bumbo = b b b b; caixa = - s - s }
+piano = | dó4+mi4+sol4 _ _ _ | lá3+dó4+mi4 _ _ _ |
+
+toque verso
+no compasso refrão_começa: toque refrão
+no compasso refrão_começa: piano: cresc até ff em meio
+```
+
+The verse in bars 1 to 8, the chorus from bar 9 on, and the piano
+growing to *ff* over the first two beats of bar 9. Moving the chorus is
+changing one number.
+
+### Open questions for Alesson
+
+1. In class, are the Portuguese words taught first (`seja`, `volta`,
+   `compasso`), with English as synonyms, or English first?
+2. Does `volta` count from 1 (proposed, like `compasso`)? And in
+   `verso x2`, are the two times two rounds of the section (proposed)?
+3. Keep `+2` as degrees after a name and `.transpose 2` as semitones, with
+   the unit written when wanted (proposed)? Or one unit for both?
+4. Is it all right that, in an expression, `tempo` is the beat (the
+   Portuguese word) and the bpm has no built-in yet?
+5. Modulo as the word `mod` rather than `%` (proposed)?
+6. Should the number in a `seja` get a knob that moves every use at once?
+7. Reading a parameter in an expression (`baixo.volume * 2`): leave it out
+   of phase 1 (proposed)?
+8. The fix to the key of chance changes, once, how existing pieces with
+   `?` and `{a|b}` improvise for the same seed. Do it before phase 1?
+9. Teaching levels: written in the piece (`nível: 2`) or chosen in the
+   editor?
+10. Phase 2: may a loop write beats inside a bar, or only statements?
