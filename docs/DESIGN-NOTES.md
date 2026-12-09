@@ -1887,6 +1887,22 @@ parameters and loops; level 4, conditions. A word from a later level gets
 understand this line". The level is chosen in the editor, never written in
 the piece, so the same piece plays the same at every level.
 
+Added to phase 4 on 9 December, approved by Alesson, not built yet:
+
+1. **One language per piece.** The editor warns when a piece mixes the
+   keyword languages (`toque` and `play` in one text) and offers to write
+   the whole piece in one of them.
+2. **The same piece in another language.** A view, "ver esta peça em
+   inglês / espanhol / português", shows the same program with the other
+   language's keywords (names, notes and numbers untouched), as a bridge
+   from the student's language to English keywords like Python's. The
+   model is Hedy (Hermans, 2020), a gradual programming language whose
+   levels and keywords are localized, so that children start in their own
+   language and move step by step towards Python.
+3. **No keyword means two things where both fit**, in any of the three
+   languages: enforced by the test over `words.rs` added with phase 2
+   (`words::CONTEXTS`, `no_word_means_two_things_in_one_place`).
+
 ### Migration: no piece changes meaning
 
 The claim: every piece that compiles today gives bit for bit the same
@@ -2228,3 +2244,118 @@ again with the new lesson in it.
 **Left for later:** motif transformations in any order (`riff+2.inv`),
 built-ins in a motif's `+` and in motions, conditions on `seção` (phase 3),
 `every N beats`.
+
+## Phase 2: functions and counted loops (9 December 2026)
+
+The design of phase 2, from the sketch above and decision 10, before it is
+built in two pull requests: functions first (with the three things left
+over from phase 1), then loops.
+
+### Functions
+
+A motif or a pattern may take **parameters**, values of the phase-1 kinds
+(numbers, notes, degrees, semitones, durations, percentages, quantities):
+
+```text
+tom: dó maior
+motivo subida(n) = [n n+1 n+2 n+1]
+melodia = | subida(dó4) subida(ré4) subida(mi4) subida(dó4) |
+
+padrão virada(alvo) { m = | alvo alvo+1 alvo+2 alvo+3 | }
+toque virada(dó4), virada(sol4)
+```
+
+- **Calls.** `nome(a, b)`, glued to the name, wherever a motif or a pattern
+  name goes today: a beat of a bar (and inside a list's melody), `play`,
+  `add`, `every … play`. Arguments are expressions: `subida(raiz+2)`,
+  `par(sol4, 2st)`.
+- **Inside**, a parameter is a value seen only in the motif or pattern
+  (no shadowing: it may not be named like a note, a keyword, a value, or
+  another parameter).
+- **A motif's arguments may read the music** (`subida(dó4 + volta)`),
+  since a motif is laid out in the bar it plays. **A pattern's arguments
+  are fixed**: each set of arguments makes one pattern, once, named by them
+  (`virada(c4)` in the rhythm map), so `toque virada(volta)` is told.
+- **Arity and kind** are told in musical words: `subida` takes one value
+  and was given none; a duration where a note goes. A motif's mistakes that
+  depend on its arguments are told at the call.
+- **No recursion**, direct or through other motifs: the circle is told at
+  the definition (`a → b → a`), so a piece always finishes being read. A
+  pattern cannot call patterns.
+- **No defaults** in phase 2: a call gives every argument.
+
+### The three items left from phase 1
+
+- **Moves in any order, left to right**, like a chain of methods:
+  `riff+2.inv` moves two degrees and then inverts around the new first
+  note; `riff.inv+2` inverts and then moves. They differ (`[mi4 ré dó]`
+  gives sol lá lá# and sol lá# si#), which is worth teaching; several moves
+  chain (`riff+1+1` is `riff+2`).
+- **A move that reads the music**: `riff+volta`, `riff+compasso`,
+  `riff-tempo`, done where the motif sounds; it goes last (`riff.inv+volta`),
+  since what is computed as it plays cannot be inverted before.
+- **`every N beats:`** starts a moving parameter again every N beats:
+  `a cada 2 tempos: pad.lowpass.cutoff = 300 Hz -> 3000 Hz em 1 tempo` rises
+  in a beat, stays up for the rest of the two, and starts again. The motion
+  must fit in the N beats (counted in beats, eighths or sixteenths).
+  Patterns and changes keep counting bars, and are told so.
+
+### Counted loops
+
+```text
+para i de 1 a 4 {
+  no compasso i * 8: toque virada(dó4 + i)
+}
+melodia = | para i de 0 a 3: dó4+i |
+para cada nota em [dó4 mi4 sol4] {
+  …
+}
+```
+
+- **Words.** `para i de A a B` (pt and es), `for i in A to B` (en), and
+  `para cada x em [ … ]`, `para cada x en [ … ]`, `for each x in [ … ]` for
+  the items of a written list. `para` is already `to`, `de` already `from`,
+  `a` already `to`, `cada` already `every`, `em` and `en` already `at` and
+  `over`; the test over `words.rs` shows that none of them is expected in
+  the same place as its loop meaning, so they pass. `para cada x em lista`
+  needs no change.
+- **Bounds are fixed**: numbers, sums and `seja` values, not built-ins,
+  since a loop is unrolled when the text is read, as `x4` is. A–B counts
+  up or down by one; each name is a value seen in the loop's body.
+- **In a bar**, a loop writes beats and takes the rest of the bar:
+  `| dó4 para i de 1 a 3: dó4+i |` is four beats. The body may be more
+  than one beat; each round writes all of them.
+- **At statement level**, a loop writes statements, on its line after `:`
+  or in a block with `{ }`; a `seja` inside a loop is told (a value has one
+  value).
+- **Totality**: a loop has at most 64 rounds in a bar and 256 as
+  statements, and a piece at most 1024 rounds in all; more is told with
+  the count, before anything plays.
+
+### Keywords
+
+| English | Português | Español |
+|---|---|---|
+| `motif name(a, b) = …` | `motivo nome(a, b) = …` | `motivo nombre(a, b) = …` |
+| `pattern name(a) { … }` | `padrão nome(a) { … }` | `patrón nombre(a) { … }` |
+| `for i in 1 to 4` | `para i de 1 a 4` | `para i de 1 a 4` |
+| `for each x in [ … ]` | `para cada x em [ … ]` | `para cada x en [ … ]` |
+| `every 2 beats` | `a cada 2 tempos` | `cada 2 tiempos` |
+
+### No word means two things in one place
+
+`words::CONTEXTS` lists, from the parser, which keywords each place
+expects (the start of a statement, after `at`, a length, the tail of a
+motion, an expression, a loop's header…), and a test fails when a word of
+`words.rs` stands for two keywords that one place expects. Today it finds
+one: `levada`, which is `strum` (a line named `levada = d u`) and
+`groove` (`levada samba`), both at the start of a statement, told apart
+only by what follows; it is listed as known until Alesson decides. Words
+with two meanings in different places pass and are listed for teaching:
+`volta` (`back` in a motion, the round in an expression), `tempo` (the
+tempo, a beat after a bar number, the beat in an expression), `compasso`
+(the meter before `:`, a bar after `no`, the bar in an expression), `para`
+(`to` in a range, a loop at the start), `cada` (`every`, a loop's `each`),
+`em`/`en` (`at`, `over`, a loop's `in`), `de`/`do`/`a` (keywords and
+notes).
+

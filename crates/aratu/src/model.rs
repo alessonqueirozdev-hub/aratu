@@ -106,6 +106,9 @@ pub struct Motion {
     pub rise: Length,
     pub fall: Option<Length>,
     pub repeat: bool,
+    /// How long it stays where it went before starting again (`every 2
+    /// beats:`); nothing for no wait.
+    pub hold: Option<Length>,
     /// Moves by equal ratios (frequencies, times), as the knob turns.
     pub log: bool,
 }
@@ -783,6 +786,9 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
                 None,
             ),
             When::Range { from, to, .. } => (At::Bar(from), Ratio::ZERO, Some(to + 1)),
+            // `every 2 beats:` starts a motion again that often, from where
+            // it is written: the motion itself counts the beats.
+            When::Every { beats: true, .. } => (At::Live, Ratio::ZERO, None),
             When::Every { bars, first, .. } => (At::Every { bars, first }, Ratio::ZERO, None),
             When::Now => (At::Now, Ratio::ZERO, None),
         };
@@ -802,6 +808,13 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
             continue;
         }
         // `every 4 bars: play fill once`: once is what `every` does already.
+        // `every N beats` is for a parameter that moves.
+        if matches!(s.when, When::Every { beats: true, .. })
+            && !matches!(&s.kind, StmtKind::Param { sweep: Some(_), .. })
+        {
+            diags.push(Diagnostic::error(s.span, Message::EveryBeatsMotion));
+            continue;
+        }
         if matches!(s.when, When::Every { .. })
             && matches!(
                 s.kind,
@@ -986,13 +999,50 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
                         let Some((to, to_factor)) = param_value(&id, &sw.to, diags) else {
                             continue;
                         };
+                        // `every 2 beats: … -> … over 1 beat`: up, held
+                        // until the two beats are over, and again.
+                        let mut hold = None;
+                        let mut repeat = sw.repeat;
+                        if let When::Every {
+                            bars: n,
+                            beats: true,
+                            ..
+                        } = s.when
+                        {
+                            let in_beats = |l: &Length| match l.unit {
+                                TimeUnit::Beats => Some(l.count),
+                                TimeUnit::Eighths => Some(l.count / 2.0),
+                                TimeUnit::Sixteenths => Some(l.count / 4.0),
+                                TimeUnit::Bars => None,
+                            };
+                            let used = in_beats(&sw.rise)
+                                .zip(sw.fall.as_ref().map_or(Some(0.0), in_beats))
+                                .map(|(r, f)| r + f);
+                            match used {
+                                Some(u) if u <= n as f64 + 1e-9 => {
+                                    hold = Some(Length {
+                                        count: n as f64 - u,
+                                        unit: TimeUnit::Beats,
+                                    });
+                                    repeat = true;
+                                }
+                                _ => {
+                                    diags.push(Diagnostic::error(
+                                        s.span,
+                                        Message::EveryBeatsTooShort { beats: n },
+                                    ));
+                                    continue;
+                                }
+                            }
+                        }
                         Some(Motion {
                             to,
                             to_span: sw.to.number_span,
                             to_factor,
                             rise: sw.rise,
                             fall: sw.fall,
-                            repeat: sw.repeat,
+                            repeat,
+                            hold,
                             log: params::lookup(&id).is_some_and(|i| i.scale == params::Scale::Log),
                         })
                     }

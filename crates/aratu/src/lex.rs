@@ -40,17 +40,37 @@ fn is_name_char(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
-/// Whether `text` is one or two names, the second optional: `drums`,
-/// `pattern groove`.
+fn is_name(w: &str) -> bool {
+    let mut cs = w.chars();
+    cs.next().is_some_and(is_name_start) && cs.all(is_name_char)
+}
+
+/// Whether `text` is one or two names, the second optional (`drums`,
+/// `pattern groove`), the second maybe with parameters
+/// (`pattern virada(forca, vezes)`).
 fn is_block_header(text: &str) -> bool {
-    let words: Vec<&str> = text.split_whitespace().collect();
-    if words.is_empty() || words.len() > 2 {
+    let text = text.trim();
+    let Some((first, rest)) = text.split_once(char::is_whitespace).or(Some((text, ""))) else {
+        return false;
+    };
+    if !is_name(first) {
         return false;
     }
-    words.iter().all(|w| {
-        let mut cs = w.chars();
-        cs.next().is_some_and(is_name_start) && cs.all(is_name_char)
-    })
+    let rest = rest.trim();
+    if rest.is_empty() || is_name(rest) {
+        return true;
+    }
+    // `virada(forca, vezes)`: a name and its parameters.
+    match rest.split_once('(') {
+        Some((name, params)) => {
+            is_name(name.trim_end())
+                && params.strip_suffix(')').is_some_and(|ps| {
+                    ps.split(',')
+                        .all(|p| p.trim().is_empty() || is_name(p.trim()))
+                })
+        }
+        None => false,
+    }
 }
 
 /// Trims `text` (found at `start`) and returns it with its span.

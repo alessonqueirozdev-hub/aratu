@@ -1190,6 +1190,10 @@ pad: duck by kick 60% over 3 sixteenths
 | `+`, `-`, `*`, `/`, `mod`, `( )` | contas: soma, subtração, multiplicação, divisão, resto |
 | `compasso`, `volta`, `tempo` numa conta | o compasso, a volta da linha, o tempo onde a nota cai |
 | `melodia.transpose +2 graus` | dois graus da escala acima (`+2 st`: semitons) |
+| `motivo subida(n) = [n n+1]`, `subida(dó4)` | um motivo com parâmetro, chamado com um valor |
+| `padrão virada(alvo) { … }`, `toque virada(sol4)` | um padrão com parâmetro: cada chamada é um padrão |
+| `riff+2.inv`, `riff+volta` | movimentos da esquerda para a direita; um que sobe a cada volta |
+| `a cada 2 tempos: pad.lowpass.cutoff = 300 Hz -> 3000 Hz em 1 tempo` | um parâmetro que recomeça a cada dois tempos |
 
 ## 21. Em português, espanhol e inglês
 

@@ -133,7 +133,13 @@ fn tokenize<'a>(text: &'a str, base: usize, diags: &mut Vec<Diagnostic>) -> Vec<
             '[' | '{' => opens.push((c, i)),
             // `b(3, 8)`: a Euclidean rhythm keeps its spaces; a ghost
             // note's `(s)` has none.
-            '(' if text[i + 1..].starts_with(|d: char| d.is_ascii_digit()) => opens.push((c, i)),
+            // `subida(raiz+2, 3)`: a motif's arguments keep their spaces
+            // too.
+            '(' if text[i + 1..].starts_with(|d: char| d.is_ascii_digit())
+                || text[..i].ends_with(|p: char| p.is_alphanumeric() || p == '_') =>
+            {
+                opens.push((c, i))
+            }
             ')' if opens.last().is_some_and(|&(o, _)| o == '(') => {
                 opens.pop();
             }
@@ -777,11 +783,20 @@ fn word_beats(
     }
     let (core, times) = motifs::split_times(w, cx.lib);
     let cs = Span::new(s.start, s.start + core.len());
-    let once = match motifs::motif_ref(core, cx.lib) {
-        Some((name, ops)) => {
-            let mut beats = motif_beats(name, &ops, cs, kind, diags, cx);
+    let once = match motifs::motif_use(core, cx.lib) {
+        Some(Ok(u)) => {
+            let mut beats = motif_beats(&u, cs, kind, diags, cx);
             lead_into(&mut beats, graces);
             beats
+        }
+        Some(Err(m)) => {
+            diags.push(Diagnostic::error(cs, m));
+            vec![Beat {
+                slots: vec![Slot::Rest(cs)],
+                span: cs,
+                len: 1,
+                fill: false,
+            }]
         }
         // `raiz`, `raiz+2`, `raiz+volta`: a value standing for a note.
         None if kind == LineKind::Pitched && value_name(core, cx.lib) => {
@@ -818,6 +833,7 @@ fn word_beats(
                 in_grace: false,
                 euclid: None,
                 key: cx.lib.key,
+                lib: cx.lib,
             };
             let slots = p.seq(None, false);
             *graces = p.graces;
@@ -859,14 +875,23 @@ fn value_name(word: &str, lib: &Library) -> bool {
 /// sounds; it is tried over the first 64 bars and rounds now, so a note off
 /// the keyboard is told before it plays.
 fn value_beat(word: &str, s: Span, cx: Cx, diags: &mut Vec<Diagnostic>) -> Vec<Beat> {
-    use crate::expr::{self, Ctx, Why};
-    let rest = Beat {
-        slots: vec![Slot::Rest(s)],
+    let slot = match value_sound(word, s, cx.lib, diags) {
+        Some(sound) => Slot::Hit(Hit::new(sound, s)),
+        None => Slot::Rest(s),
+    };
+    vec![Beat {
+        slots: vec![slot],
         span: s,
         len: 1,
         fill: false,
-    };
-    let key = cx.lib.key_or_c();
+    }]
+}
+
+/// The sound a value written in a bar plays, or `None` when it is told as
+/// a mistake.
+fn value_sound(word: &str, s: Span, lib: &Library, diags: &mut Vec<Diagnostic>) -> Option<Sound> {
+    use crate::expr::{self, Ctx, Why};
+    let key = lib.key_or_c();
     // `raiz+mi4`: the value and a written note together.
     let (word, chord) = match word.split_once('+') {
         Some((v, n))
@@ -883,7 +908,7 @@ fn value_beat(word: &str, s: Span, cx: Cx, diags: &mut Vec<Diagnostic>) -> Vec<B
     let mut c = crate::lex::Cursor::from_str(word, s.start);
     let parsed = expr::parse(&mut c).and_then(|e| {
         if c.at_end() {
-            cx.lib.resolve(&e)
+            lib.resolve(&e)
         } else {
             let r = c.rest();
             Err((
@@ -898,7 +923,7 @@ fn value_beat(word: &str, s: Span, cx: Cx, diags: &mut Vec<Diagnostic>) -> Vec<B
         Ok(e) => e,
         Err((sp, m)) => {
             diags.push(Diagnostic::error(sp, m));
-            return vec![rest];
+            return None;
         }
     };
     let note_of = |v| expr::as_note(v, key);
@@ -912,12 +937,12 @@ fn value_beat(word: &str, s: Span, cx: Cx, diags: &mut Vec<Diagnostic>) -> Vec<B
                         want: crate::diag::Wanted::Note,
                     },
                 ));
-                return vec![rest];
+                return None;
             }
         },
         Err(Why::Fail(sp, m)) => {
             diags.push(Diagnostic::error(sp, m));
-            return vec![rest];
+            return None;
         }
         Err(Why::Needs(..)) => {
             // Tried where it will be computed: bar k, round k, beat 1.
@@ -941,7 +966,7 @@ fn value_beat(word: &str, s: Span, cx: Cx, diags: &mut Vec<Diagnostic>) -> Vec<B
                             let fatal = !matches!(message, Message::NoteOffKeyboard { .. });
                             if fatal {
                                 diags.push(Diagnostic::error(s, message));
-                                return vec![rest];
+                                return None;
                             }
                             diags.push(Diagnostic::warning(s, message));
                             break;
@@ -949,7 +974,7 @@ fn value_beat(word: &str, s: Span, cx: Cx, diags: &mut Vec<Diagnostic>) -> Vec<B
                     }
                     Err(Why::Fail(sp, m)) => {
                         diags.push(Diagnostic::error(sp, m));
-                        return vec![rest];
+                        return None;
                     }
                     Err(Why::Needs(..)) => break,
                 }
@@ -961,17 +986,16 @@ fn value_beat(word: &str, s: Span, cx: Cx, diags: &mut Vec<Diagnostic>) -> Vec<B
                         want: crate::diag::Wanted::Note,
                     },
                 ));
-                return vec![rest];
+                return None;
             }
-            Sound::Value(Box::new(crate::ast::BarValue { expr: e, key }))
+            Sound::Value(Box::new(crate::ast::BarValue {
+                expr: e,
+                key,
+                base: Vec::new(),
+            }))
         }
     };
-    vec![Beat {
-        slots: vec![Slot::Hit(Hit::new(sound, s))],
-        span: s,
-        len: 1,
-        fill: false,
-    }]
+    Some(sound)
 }
 
 /// Tells `riff.foo` and `temas.foo` as a motif's or a list's mistake
@@ -1011,13 +1035,72 @@ fn unknown_pick(word: &str, s: Span, cx: Cx, diags: &mut Vec<Diagnostic>) -> boo
 /// definition, so the editor lights the motif where it is written; its
 /// own mistakes are told once, where it is defined.
 fn motif_beats(
-    name: &str,
-    ops: &[motifs::Op],
+    u: &motifs::MotifUse,
     s: Span,
     kind: LineKind,
     diags: &mut Vec<Diagnostic>,
     cx: Cx,
 ) -> Vec<Beat> {
+    let name = u.name;
+    let rest = || {
+        vec![Beat {
+            slots: vec![Slot::Rest(s)],
+            span: s,
+            len: 1,
+            fill: false,
+        }]
+    };
+    // `subida(dó4)`: as many arguments as the motif has parameters, each
+    // computed where the motif is used and seen inside it by its name.
+    let params = cx.lib.motif_params.get(name).cloned().unwrap_or_default();
+    if params.len() != u.args.len() {
+        diags.push(Diagnostic::error(
+            s,
+            Message::ArityMismatch {
+                name: name.to_string(),
+                want: params.len(),
+                got: u.args.len(),
+            },
+        ));
+        return rest();
+    }
+    let mut bound = None;
+    if !params.is_empty() {
+        let mut lib = cx.lib.clone();
+        // A scope of its own for each depth, so a motif called inside
+        // another sees its own parameters.
+        let scope = usize::MAX - usize::from(cx.depth);
+        for (p, (text, at)) in params.iter().zip(&u.args) {
+            let mut c = crate::lex::Cursor::from_str(text, s.start + at);
+            let e = match crate::expr::parse(&mut c).and_then(|e| {
+                if c.at_end() {
+                    cx.lib.resolve(&e)
+                } else {
+                    let r = c.rest();
+                    Err((
+                        r.span,
+                        Message::Unexpected {
+                            text: r.text.to_string(),
+                        },
+                    ))
+                }
+            }) {
+                Ok(e) => e,
+                Err((sp, m)) => {
+                    diags.push(Diagnostic::error(sp, m));
+                    return rest();
+                }
+            };
+            lib.values.insert(p.clone(), (e, Some(scope)));
+        }
+        lib.active.push(scope);
+        bound = Some(lib);
+    }
+    let cx = match &bound {
+        Some(lib) => Cx { lib, ..cx },
+        None => cx,
+    };
+    let ops = &u.ops;
     if cx.depth >= MAX_DEPTH {
         diags.push(Diagnostic::error(
             s,
@@ -1040,11 +1123,11 @@ fn motif_beats(
         ..cx
     };
     let bars = parse_in(&src.text, src.base, kind, &mut quiet, inner);
-    // A loop found deeper is reported here, where the loop is used.
-    if let Some(d) = quiet
-        .into_iter()
-        .find(|d| matches!(d.message, Message::MotifLoop { .. }))
-    {
+    // A loop found deeper is reported here, where the loop is used; and a
+    // motif with parameters tells here what its arguments made wrong.
+    if let Some(d) = quiet.into_iter().find(|d| {
+        matches!(d.message, Message::MotifLoop { .. }) || (!params.is_empty() && d.is_error())
+    }) {
         diags.push(Diagnostic::error(s, d.message));
     }
     let mut beats: Vec<Beat> = bars
@@ -1059,6 +1142,18 @@ fn motif_beats(
         minor: false,
     });
     motifs::apply(&mut beats, ops, key);
+    // `riff+volta`: each note moved where it sounds.
+    if let Some(e) = &u.late {
+        motifs::each_hit_mut(&mut beats, &mut |h| {
+            if let Sound::Notes(v) = &h.sound {
+                h.sound = Sound::Value(Box::new(crate::ast::BarValue {
+                    expr: e.clone(),
+                    key,
+                    base: v.clone(),
+                }));
+            }
+        });
+    }
     beats
 }
 
@@ -1239,6 +1334,9 @@ struct SlotParser<'p, 'd> {
     euclid: Option<Span>,
     /// The piece's first key, for notes written as degrees (`1 3 5`).
     key: Option<crate::theory::Key>,
+    /// The values seen here, which may stand for notes inside a group too:
+    /// `[n n+1 n+2]`.
+    lib: &'p Library,
 }
 
 /// `hits` spread as evenly as can be over `steps` (Bjorklund's way, as
@@ -1266,6 +1364,38 @@ pub fn euclid(hits: usize, steps: usize) -> Vec<bool> {
 }
 
 impl SlotParser<'_, '_> {
+    /// How long the value written here is (`n`, `n+1`, `raiz-2st`), when a
+    /// value's name starts here.
+    fn value_len(&self) -> Option<usize> {
+        let rest = &self.s[self.pos..];
+        let name = |r: &str| {
+            r.char_indices()
+                .find(|(_, c)| !(c.is_alphanumeric() || *c == '_'))
+                .map_or(r.len(), |(i, _)| i)
+        };
+        let n = name(rest);
+        if n == 0 || !self.lib.sees(&rest[..n]) {
+            return None;
+        }
+        let mut len = n;
+        while let Some(sign) = rest[len..]
+            .chars()
+            .next()
+            .filter(|c| *c == '+' || *c == '-')
+        {
+            let after = &rest[len + sign.len_utf8()..];
+            let m = after
+                .char_indices()
+                .find(|(_, c)| !(c.is_alphanumeric() || matches!(c, '_' | '#' | '♯' | '♭')))
+                .map_or(after.len(), |(i, _)| i);
+            if m == 0 {
+                break;
+            }
+            len += sign.len_utf8() + m;
+        }
+        Some(len)
+    }
+
     fn peek(&self) -> Option<char> {
         self.s[self.pos..].chars().next()
     }
@@ -1622,6 +1752,17 @@ impl SlotParser<'_, '_> {
                         }
                     };
                     (Sound::Strum(stroke), accent)
+                }
+            }
+            // `[n n+1 n+2]`: a value standing for a note inside a group.
+            LineKind::Pitched if self.value_len().is_some() => {
+                let len = self.value_len().unwrap_or(0);
+                let word = &self.s[self.pos..self.pos + len];
+                let span = Span::new(self.base + self.pos, self.base + self.pos + len);
+                self.pos += len;
+                match value_sound(word, span, self.lib, self.diags) {
+                    Some(sound) => (sound, false),
+                    None => return Some(Slot::Rest(self.at(start))),
                 }
             }
             LineKind::Pitched if self.placeholders && matches!(c, 'o' | 'O') => {

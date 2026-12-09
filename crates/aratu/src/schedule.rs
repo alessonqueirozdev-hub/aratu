@@ -268,8 +268,8 @@ fn beats_of(l: Length, meter: Meter) -> f64 {
 }
 
 /// The value of a moving parameter `p` beats after it starts from `from`.
-fn motion_value(from: f64, m: &Motion, rise: f64, fall: f64, p: f64) -> f64 {
-    let cycle = rise + fall;
+fn motion_value(from: f64, m: &Motion, rise: f64, fall: f64, hold: f64, p: f64) -> f64 {
+    let cycle = rise + fall + hold;
     let q = if m.repeat {
         p.rem_euclid(cycle)
     } else {
@@ -277,8 +277,12 @@ fn motion_value(from: f64, m: &Motion, rise: f64, fall: f64, p: f64) -> f64 {
     };
     if q <= rise {
         between(from, m.to, q / rise, m.log)
-    } else {
+    } else if q <= rise + fall && fall > 0.0 {
         between(m.to, from, (q - rise) / fall, m.log)
+    } else if fall > 0.0 {
+        from
+    } else {
+        m.to
     }
 }
 
@@ -1183,7 +1187,8 @@ impl<'p> Scheduler<'p> {
             let meter = self.meter_at(a.max(1));
             let rise = beats_of(m.rise, meter);
             let fall = m.fall.map_or(0.0, |l| beats_of(l, meter));
-            let cycle = rise + fall;
+            let hold = m.hold.map_or(0.0, |l| beats_of(l, meter));
+            let cycle = rise + fall + hold;
             if cycle <= 0.0 {
                 continue;
             }
@@ -1216,6 +1221,9 @@ impl<'p> Scheduler<'p> {
             let mut turns = vec![0.0];
             for k in (p0 / cycle).floor().max(0.0) as i64..=rounds {
                 turns.push(k as f64 * cycle + rise);
+                if hold > 0.0 {
+                    turns.push(k as f64 * cycle + rise + fall);
+                }
                 turns.push((k + 1) as f64 * cycle);
             }
             for t in turns {
@@ -1264,7 +1272,7 @@ impl<'p> Scheduler<'p> {
                     points.push((m.to, glide));
                     points.push((*value, 0.0));
                 } else {
-                    points.push((motion_value(*value, m, rise, fall, p), glide));
+                    points.push((motion_value(*value, m, rise, fall, hold, p), glide));
                 }
                 for (v, glide) in points {
                     self.params.push((
@@ -2099,11 +2107,18 @@ impl<'p> Scheduler<'p> {
                         round: Some(inst.round),
                         beat: Some(p.start.floor() + 1),
                     };
-                    if let Some(n) = crate::expr::eval(&v.expr, &cx)
-                        .ok()
-                        .and_then(|x| crate::expr::as_note(x, v.key))
-                    {
-                        kinds.extend(pitch(n).map(|k| (k, 0.0)));
+                    let value = crate::expr::eval(&v.expr, &cx).ok();
+                    if v.base.is_empty() {
+                        if let Some(n) = value.and_then(|x| crate::expr::as_note(x, v.key)) {
+                            kinds.extend(pitch(n).map(|k| (k, 0.0)));
+                        }
+                    } else if let Some(op) = value.and_then(crate::motifs::shift_of) {
+                        let moved = v.base.iter().map(|n| match op {
+                            crate::motifs::Op::Degrees(k) => by_degrees(*n, v.key, k),
+                            crate::motifs::Op::Semitones(k) => n + k,
+                            _ => *n,
+                        });
+                        kinds.extend(moved.filter_map(pitch).map(|k| (k, 0.0)));
                     }
                 }
                 Sound::Chord(c) => kinds.extend(

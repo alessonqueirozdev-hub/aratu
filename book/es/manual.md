@@ -1217,6 +1217,10 @@ pad: duck by kick 60% over 3 sixteenths
 | `+`, `-`, `*`, `/`, `mod`, `( )` | cuentas: suma, resta, multiplicación, división, resto |
 | `compás`, `vuelta`, `tiempo` en una cuenta | el compás, la vuelta de la línea, el tiempo donde cae la nota |
 | `melodia.transpose +2 grados` | dos grados de la escala arriba (`+2 st`: semitonos) |
+| `motivo subida(n) = [n n+1]`, `subida(do4)` | un motivo con parámetro, llamado con un valor |
+| `patrón redoble(meta) { … }`, `toca redoble(sol4)` | un patrón con parámetro: cada llamada es un patrón |
+| `riff+2.inv`, `riff+vuelta` | movimientos de izquierda a derecha; uno que sube en cada vuelta |
+| `cada 2 tiempos: pad.lowpass.cutoff = 300 Hz -> 3000 Hz en 1 tiempo` | un parámetro que vuelve a empezar cada dos tiempos |
 
 ## 21. En español, portugués e inglés
 

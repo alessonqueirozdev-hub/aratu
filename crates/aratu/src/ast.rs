@@ -48,7 +48,14 @@ pub enum When {
     /// `from bar 9 to 16:`: for those bars, then back to what was before.
     Range { from: i64, to: i64, span: Span },
     /// `every 4 bars:` (the last bar of each group) or `every 8 bars, first:`.
-    Every { bars: i64, first: bool, span: Span },
+    Every {
+        bars: i64,
+        first: bool,
+        span: Span,
+        /// `every 2 beats:`: the count is in beats (a moving parameter
+        /// started again that often).
+        beats: bool,
+    },
     /// `now:` at the next beat when playing live.
     Now,
 }
@@ -521,6 +528,9 @@ pub struct BarValue {
     pub expr: crate::expr::Expr,
     /// The key its degrees count in: the piece's first, as motifs use.
     pub key: crate::theory::Key,
+    /// Empty when the expression is the note; otherwise the notes it moves
+    /// (`riff+volta`): the expression is then the move, in degrees or `st`.
+    pub base: Vec<i32>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

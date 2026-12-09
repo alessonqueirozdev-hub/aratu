@@ -122,7 +122,182 @@ pub const SYNONYMS: &[(&str, &[&str])] = &[
     ("let", &["seja", "sea"]),
     ("degrees", &["graus", "grados"]),
     ("degree", &["grau", "grado"]),
+    // Counted loops (phase 2): `para i de 1 a 4`, `for i in 1 to 4`,
+    // `para cada x em [..]`, `for each x in [..]`.
+    ("for", &["para"]),
+    ("each", &["cada"]),
 ];
+
+/// The words for "in" in `for each x in [..]`: a list's member, not the
+/// `in` that brings a part back (`piano: in`).
+pub const MEMBER: &[&str] = &["in", "em", "en"];
+
+/// Where the parser expects keywords, and which ones. A word may stand for
+/// two keywords only where no place expects both, so no statement can mean
+/// two things; `tests` below checks every place. A `builtin:` entry is a
+/// word of [`BUILTINS`], `member` one of [`MEMBER`].
+pub const CONTEXTS: &[(&str, &[&str])] = &[
+    (
+        "the start of a statement",
+        &[
+            "let",
+            "play",
+            "add",
+            "tempo",
+            "meter",
+            "key",
+            "tuning",
+            "pickup",
+            "seed",
+            "form",
+            "pattern",
+            "section",
+            "motif",
+            "row",
+            "list",
+            "at",
+            "from",
+            "every",
+            "now",
+            "breakdown",
+            "drop",
+            "build",
+            "groove",
+            "humanize",
+            "for",
+            "chords",
+            "strum",
+            "arp",
+        ],
+    ),
+    ("after `at`", &["bar"]),
+    ("after a bar number", &["beat", "beats"]),
+    ("a range of bars", &["bar", "bars", "to"]),
+    ("after `every N`", &["bar", "bars", "beat", "beats"]),
+    ("after `every N bars,`", &["first", "last"]),
+    (
+        "a length",
+        &[
+            "bar",
+            "bars",
+            "beat",
+            "beats",
+            "eighth",
+            "eighths",
+            "sixteenth",
+            "sixteenths",
+        ],
+    ),
+    ("the tail of a motion", &["over", "back", "loop"]),
+    (
+        "a command to a part",
+        &["out", "in", "duck", "humanize", "all"],
+    ),
+    ("after `duck`", &["by"]),
+    ("after `solo`", &["off", "all"]),
+    (
+        "an arpeggiator",
+        &[
+            "up",
+            "down",
+            "updown",
+            "random",
+            "and",
+            "triplets",
+            "octaves",
+            "octave",
+            "eighth",
+            "eighths",
+            "sixteenth",
+            "sixteenths",
+            "beat",
+            "beats",
+        ],
+    ),
+    ("a list's pick", &["all", "random"]),
+    (
+        "after a dot",
+        &[
+            "rotate",
+            "density",
+            "velocity",
+            "transpose",
+            "augment",
+            "diminish",
+            "fast",
+            "slow",
+            "echo",
+            "wave",
+            "roll",
+        ],
+    ),
+    ("after a row", &["octave"]),
+    (
+        "an expression",
+        &[
+            "builtin:bar",
+            "builtin:loop",
+            "builtin:beat",
+            "builtin:section",
+        ],
+    ),
+    (
+        "after a value in an expression",
+        &[
+            "bar",
+            "bars",
+            "beat",
+            "beats",
+            "eighth",
+            "eighths",
+            "sixteenth",
+            "sixteenths",
+            "degrees",
+            "degree",
+        ],
+    ),
+    ("after `for`", &["each"]),
+    ("after a loop's name", &["from", "member"]),
+    ("after a loop's first bound", &["to"]),
+];
+
+/// Whether `word` stands for the keyword `kw` of [`CONTEXTS`].
+pub fn means(word: &str, kw: &str) -> bool {
+    if let Some(b) = kw.strip_prefix("builtin:") {
+        return builtin(word) == Some(b);
+    }
+    if kw == "member" {
+        return MEMBER.contains(&fold(word).as_str());
+    }
+    is(word, kw)
+}
+
+/// Every word that stands for two keywords expected in one place: (place,
+/// word, the keywords).
+pub fn collisions() -> Vec<(&'static str, String, Vec<&'static str>)> {
+    let mut words: Vec<&str> = MEMBER.to_vec();
+    for (k, said) in SYNONYMS.iter().chain(BUILTINS) {
+        words.push(k);
+        words.extend(said.iter().copied());
+    }
+    words.sort_unstable();
+    words.dedup();
+    let mut out = Vec::new();
+    for (place, kws) in CONTEXTS {
+        for w in &words {
+            let meant: Vec<&str> = kws.iter().copied().filter(|k| means(w, k)).collect();
+            if meant.len() > 1 {
+                out.push((*place, w.to_string(), meant));
+            }
+        }
+    }
+    out
+}
+
+/// The collisions known and left as they are until the owner decides,
+/// each told apart by what follows it: `levada = d u` is a strum line,
+/// `levada house` a groove.
+pub const KNOWN_COLLISIONS: &[(&str, &str)] = &[("the start of a statement", "levada")];
 
 /// The values a piece may read in an expression, which change as it plays:
 /// the bar, which time round, the beat of the bar, the section. Read only
@@ -173,6 +348,32 @@ pub fn which<'a>(word: &str, kws: &[&'a str]) -> Option<&'a str> {
 mod tests {
     use super::*;
 
+    /// No word may mean two keywords where both are possible, in any of
+    /// the three languages, beyond the known ones waiting for a decision.
+    #[test]
+    fn no_word_means_two_things_in_one_place() {
+        let found = collisions();
+        let new: Vec<_> = found
+            .iter()
+            .filter(|(place, w, _)| !KNOWN_COLLISIONS.contains(&(place, w.as_str())))
+            .collect();
+        assert!(
+            new.is_empty(),
+            "a word means two keywords in one place: {new:?}"
+        );
+        // The known ones are still there: when one is resolved, take it
+        // off the list.
+        for (place, w) in KNOWN_COLLISIONS {
+            assert!(
+                found.iter().any(|(p, f, _)| p == place && f == w),
+                "{w} no longer collides at {place}"
+            );
+        }
+        // Words with two meanings in different places pass: `volta` is
+        // `back` in a motion and the round in an expression.
+        assert!(is("volta", "back") && builtin("volta") == Some("loop"));
+    }
+
     #[test]
     fn three_languages_one_keyword() {
         assert!(is("Padrão", "pattern"));
@@ -190,6 +391,9 @@ mod tests {
         assert!(is("seja", "let") && is("sea", "let"));
         assert!(is_any_keyword("toque") && is_any_keyword("mod") && !is_any_keyword("raiz"));
         // Every synonym is folded already, or it could never match.
+        for s in MEMBER {
+            assert_eq!(fold(s), *s, "{s}");
+        }
         for (_, said) in SYNONYMS.iter().chain(BUILTINS) {
             for s in *said {
                 assert_eq!(fold(s), *s, "{s}");

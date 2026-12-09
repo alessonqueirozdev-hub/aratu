@@ -11,6 +11,7 @@ use crate::music::parse_music_with;
 use crate::ratio::Ratio;
 use crate::span::Span;
 use crate::theory::{Dyn, Key, Meter};
+use std::collections::HashMap;
 
 /// Line names read as drum lines wherever they are written.
 pub const DRUM_LINES: &[&str] = &[
@@ -71,6 +72,7 @@ pub fn parse(src: &str) -> (Ast, Vec<Diagnostic>) {
     // defined below it.
     let mut lib = Library::default();
     collect(&nodes, &mut lib, None);
+    lib.motif_cycles = motif_cycles(&lib);
     let mut p = Parser {
         stmts: Vec::new(),
         diags,
@@ -78,6 +80,8 @@ pub fn parse(src: &str) -> (Ast, Vec<Diagnostic>) {
         groups: Vec::new(),
         defined: Vec::new(),
         knobs: Vec::new(),
+        templates: templates(&nodes),
+        instances: Vec::new(),
     };
     p.nodes(&nodes, &Scope::Top, None);
     let mut lists: Vec<(String, usize)> = p
@@ -134,7 +138,12 @@ fn collect(nodes: &[Node], lib: &mut Library, scope: Option<usize>) {
                     }
                 }
                 let mut c = Cursor::new(*l);
-                if let Some((kw, name, music)) = definition(&mut c) {
+                if let Some((kw, name, params, music)) = definition(&mut c) {
+                    if !params.is_empty() {
+                        lib.motif_params
+                            .entry(name.to_string())
+                            .or_insert(params.iter().map(|(p, _)| p.to_string()).collect());
+                    }
                     let source = Source {
                         text: music.text.to_string(),
                         base: music.span.start,
@@ -251,9 +260,12 @@ fn let_parts<'a>(c: &mut Cursor<'a>) -> Option<(&'a str, Result<Cursor<'a>, Fail
     Some((name, Ok(c.clone())))
 }
 
-/// `motif riff = …` or `row serie = …`: the keyword, the name and what
-/// follows `=`. A line merely called `row` is not one.
-fn definition<'a>(c: &mut Cursor<'a>) -> Option<(&'static str, &'a str, Line<'a>)> {
+/// `motif riff = …`, `motif subida(n) = …` or `row serie = …`: the
+/// keyword, the name, its parameters and what follows `=`. A line merely
+/// called `row` is not one.
+type Definition<'a> = (&'static str, &'a str, Vec<(&'a str, Span)>, Line<'a>);
+
+fn definition<'a>(c: &mut Cursor<'a>) -> Option<Definition<'a>> {
     let save = c.clone();
     let kw = if c.keyword("motif") {
         "motif"
@@ -262,16 +274,97 @@ fn definition<'a>(c: &mut Cursor<'a>) -> Option<(&'static str, &'a str, Line<'a>
     } else {
         return None;
     };
-    match c.name() {
-        Some((n, _)) if c.eat("=") => Some((kw, n, c.rest())),
-        _ => {
-            *c = save;
-            None
+    let Some((n, _)) = c.name() else {
+        *c = save;
+        return None;
+    };
+    let mut params = Vec::new();
+    if kw == "motif" && c.peek_here() == Some('(') {
+        c.eat("(");
+        while let Some((p, ps)) = c.name() {
+            params.push((p, ps));
+            if !c.eat(",") {
+                break;
+            }
         }
+        if !c.eat(")") {
+            *c = save;
+            return None;
+        }
+    }
+    if c.eat("=") {
+        Some((kw, n, params, c.rest()))
+    } else {
+        *c = save;
+        None
     }
 }
 
-struct Parser {
+/// The patterns with parameters, wherever they are written, by name.
+fn templates<'a>(nodes: &[Node<'a>]) -> HashMap<String, (Vec<String>, Block<'a>)> {
+    let mut out = HashMap::new();
+    for node in nodes {
+        let Node::Block(b) = node else {
+            continue;
+        };
+        let mut c = Cursor::new(b.header);
+        if let (true, Some((n, _)), Some('(')) = (c.keyword("pattern"), c.name(), c.peek_here()) {
+            let open = b.header.text.find('(').unwrap_or(0);
+            let params = b.header.text[open + 1..]
+                .trim_end_matches(')')
+                .split(',')
+                .map(str::trim)
+                .filter(|p| !p.is_empty())
+                .map(String::from)
+                .collect();
+            out.entry(n.to_string()).or_insert((params, b.clone()));
+        } else {
+            for (k, v) in templates(&b.body) {
+                out.entry(k).or_insert(v);
+            }
+        }
+    }
+    out
+}
+
+/// The motifs that reach themselves, each with its circle written out.
+fn motif_cycles(lib: &Library) -> HashMap<String, String> {
+    let uses = |text: &str| -> Vec<String> {
+        text.split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .filter(|w| lib.motifs.contains_key(*w))
+            .map(String::from)
+            .collect()
+    };
+    let mut out = HashMap::new();
+    let mut names: Vec<&String> = lib.motifs.keys().collect();
+    names.sort();
+    for start in names {
+        // Depth first, as far as the motifs go; the first way back to the
+        // start is the circle told.
+        let mut stack = vec![(start.clone(), vec![start.clone()])];
+        let mut seen = Vec::new();
+        while let Some((at, path)) = stack.pop() {
+            for next in uses(&lib.motifs[&at].text) {
+                if &next == start {
+                    let mut circle = path.clone();
+                    circle.push(next);
+                    out.insert(start.clone(), circle.join(" → "));
+                    stack.clear();
+                    break;
+                }
+                if !seen.contains(&next) && path.len() < 64 {
+                    seen.push(next.clone());
+                    let mut p = path.clone();
+                    p.push(next.clone());
+                    stack.push((next, p));
+                }
+            }
+        }
+    }
+    out
+}
+
+struct Parser<'a> {
     stmts: Vec<Stmt>,
     diags: Vec<Diagnostic>,
     lib: Library,
@@ -282,6 +375,11 @@ struct Parser {
     defined: Vec<String>,
     /// The numbers written as values, for their knobs.
     knobs: Vec<crate::ast::ValueKnob>,
+    /// Patterns with parameters (`pattern virada(forca) { … }`), read only
+    /// when called, once for each set of arguments.
+    templates: HashMap<String, (Vec<String>, Block<'a>)>,
+    /// The patterns made from them so far: `virada(0.8)`.
+    instances: Vec<String>,
 }
 
 /// Whether a name is spelt like a note (`e`, `sol`, `sib`, `dó4`, `bb`),
@@ -322,8 +420,8 @@ fn name(text: &str, span: Span) -> Name {
     }
 }
 
-impl Parser {
-    fn nodes(&mut self, nodes: &[Node], scope: &Scope, part: Option<&Name>) {
+impl<'a> Parser<'a> {
+    fn nodes(&mut self, nodes: &[Node<'a>], scope: &Scope, part: Option<&Name>) {
         for node in nodes {
             match node {
                 Node::Line(l) => self.line(*l, scope, part),
@@ -332,18 +430,61 @@ impl Parser {
         }
     }
 
-    fn block(&mut self, b: &Block, scope: &Scope, part: Option<&Name>) {
+    fn block(&mut self, b: &Block<'a>, scope: &Scope, part: Option<&Name>) {
         // The values written in the block are seen only inside it.
         self.lib.active.push(b.span.start);
         self.block_in(b, scope, part);
         self.lib.active.pop();
     }
 
-    fn block_in(&mut self, b: &Block, scope: &Scope, part: Option<&Name>) {
+    fn block_in(&mut self, b: &Block<'a>, scope: &Scope, part: Option<&Name>) {
         let mut c = Cursor::new(b.header);
         let (first, fspan) = c.name().expect("block headers are names");
         let second = c.name();
         let kind = crate::words::which(first, &["pattern", "section", "list"]).unwrap_or("");
+        // `pattern virada(forca) { … }`: read when it is called.
+        if c.peek_here() == Some('(') {
+            if kind != "pattern" {
+                self.diags
+                    .push(Diagnostic::error(b.header.span, Message::UnknownLine));
+                return;
+            }
+            if let Some((n, ns)) = second {
+                let params: Vec<&str> = b.header.text[b.header.text.find('(').unwrap_or(0) + 1..]
+                    .trim_end_matches(')')
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|p| !p.is_empty())
+                    .collect();
+                for (i, p) in params.iter().enumerate() {
+                    let bad = spelt_like_a_note(p)
+                        || Dyn::parse(p).is_some()
+                        || crate::words::is_any_keyword(p)
+                        || self.lib.values.contains_key(*p)
+                        || params[..i].contains(p);
+                    if bad {
+                        self.diags.push(Diagnostic::error(
+                            b.header.span,
+                            Message::BadParam {
+                                name: p.to_string(),
+                            },
+                        ));
+                    }
+                }
+                let key = (false, n.to_string());
+                if self.groups.contains(&key) {
+                    self.diags.push(Diagnostic::error(
+                        ns,
+                        Message::DuplicateGroup {
+                            name: n.to_string(),
+                            section: false,
+                        },
+                    ));
+                }
+                self.groups.push(key);
+            }
+            return;
+        }
         // `pattern groove { … }` twice: two blocks would be merged into one
         // pattern without a word.
         if let ("pattern" | "section", Some((n, ns))) = (kind, second) {
@@ -424,7 +565,34 @@ impl Parser {
             return;
         }
         let mut c = Cursor::new(line);
-        if let Some((kw, name, music)) = definition(&mut c) {
+        if let Some((kw, name, params, music)) = definition(&mut c) {
+            if let Some(circle) = self.lib.motif_cycles.get(name) {
+                let at = line.span.start + line.text.find(name).unwrap_or(0);
+                self.diags.push(Diagnostic::error(
+                    Span::new(at, at + name.len()),
+                    Message::MotifCycle {
+                        names: circle.clone(),
+                    },
+                ));
+                return;
+            }
+            // A parameter's name follows the rules of a value's.
+            for (i, (p, ps)) in params.iter().enumerate() {
+                let bad = spelt_like_a_note(p)
+                    || Dyn::parse(p).is_some()
+                    || crate::words::is_any_keyword(p)
+                    || self.lib.values.contains_key(*p)
+                    || params[..i].iter().any(|(q, _)| q == p);
+                if bad {
+                    self.diags.push(Diagnostic::error(
+                        *ps,
+                        Message::BadParam {
+                            name: p.to_string(),
+                        },
+                    ));
+                    return;
+                }
+            }
             if spelt_like_a_note(name) {
                 let at = line.span.start + line.text.find(name).unwrap_or(0);
                 self.diags.push(Diagnostic::error(
@@ -449,7 +617,7 @@ impl Parser {
                     },
                 ));
             } else if kw == "motif" {
-                self.motif(music);
+                self.motif(music, &params);
             } else {
                 self.row(music);
             }
@@ -465,6 +633,73 @@ impl Parser {
             }),
             Err((span, msg)) => self.diags.push(Diagnostic::error(span, msg)),
         }
+    }
+
+    /// A pattern named in `play` or `add`, with its arguments when it takes
+    /// them: `virada(0.8)` is the pattern `virada` read with `forca` = 0.8,
+    /// made once for each set of arguments.
+    fn called(&mut self, c: &mut Cursor, n: &str, s: Span) -> Result<Name, Fail> {
+        let mut args = Vec::new();
+        let mut end = s.end;
+        if c.peek_here() == Some('(') {
+            c.eat("(");
+            if !c.eat(")") {
+                loop {
+                    let (v, vs) =
+                        fixed_value(c, &self.lib)?.ok_or_else(|| expected(c, Thing::Value, "("))?;
+                    args.push((v, vs));
+                    if c.eat(",") {
+                        continue;
+                    }
+                    if !c.eat(")") {
+                        return Err(expected(c, Thing::Value, ","));
+                    }
+                    break;
+                }
+            }
+            end = c.offset();
+        }
+        let span = Span::new(s.start, end);
+        let want = self.templates.get(n).map_or(0, |(ps, _)| ps.len());
+        if want != args.len() {
+            return Err((
+                span,
+                Message::ArityMismatch {
+                    name: n.to_string(),
+                    want,
+                    got: args.len(),
+                },
+            ));
+        }
+        if want == 0 {
+            return Ok(name(n, s));
+        }
+        let shown: Vec<String> = args.iter().map(|(v, _)| crate::expr::show(*v)).collect();
+        let instance = format!("{n}({})", shown.join(", "));
+        if !self.instances.contains(&instance) {
+            self.instances.push(instance.clone());
+            let (params, block) = self.templates[n].clone();
+            let scope = usize::MAX - 128 - self.instances.len();
+            for (p, (v, vs)) in params.iter().zip(&args) {
+                self.lib
+                    .values
+                    .insert(p.clone(), (crate::expr::as_expr(*v, *vs), Some(scope)));
+            }
+            self.lib.active.push(scope);
+            self.nodes(&block.body, &Scope::Pattern(instance.clone()), None);
+            self.lib.active.pop();
+            for p in &params {
+                if self
+                    .lib
+                    .values
+                    .get(p)
+                    .is_some_and(|(_, sc)| *sc == Some(scope))
+                {
+                    self.lib.values.remove(p);
+                }
+            }
+        }
+        Ok(name(&instance, span))
     }
 
     /// `seja raiz = lá2`: checks the name and the value where they are
@@ -663,11 +898,12 @@ impl Parser {
             if n == 0 {
                 return Err((ns, Message::BarZero));
             }
-            if !(c.keyword("bars") || c.keyword("bar")) {
+            let beats = c.keyword("beats") || c.keyword("beat");
+            if !beats && !(c.keyword("bars") || c.keyword("bar")) {
                 return Err(expected(c, Thing::BarsWord, &format!("every {n}")));
             }
             let mut first = false;
-            if c.eat(",") {
+            if !beats && c.eat(",") {
                 if c.keyword("first") {
                     first = true;
                 } else if !c.keyword("last") {
@@ -690,6 +926,7 @@ impl Parser {
                     bars: n,
                     first,
                     span,
+                    beats,
                 },
                 kind,
             ));
@@ -837,11 +1074,9 @@ impl Parser {
                                 },
                             ));
                         }
+                        let pattern = self.called(c, n, s)?;
                         let times = times_suffix(c).unwrap_or(1);
-                        entries.push(PlayEntry {
-                            pattern: name(n, s),
-                            times,
-                        });
+                        entries.push(PlayEntry { pattern, times });
                         if !c.eat(",") {
                             break;
                         }
@@ -852,12 +1087,10 @@ impl Parser {
                 }
                 "add" => {
                     let (n, s) = c.name().ok_or_else(|| expected(c, Thing::Name, "add"))?;
+                    let pattern = self.called(c, n, s)?;
                     let once = once(c);
                     self.end(c)?;
-                    return Ok(StmtKind::Add {
-                        pattern: name(n, s),
-                        once,
-                    });
+                    return Ok(StmtKind::Add { pattern, once });
                 }
                 "tempo" => {
                     if c.keyword("primo") {
@@ -1123,7 +1356,24 @@ impl Parser {
 
     /// Checks a motif where it is written: beats with no bar lines, read as
     /// notes or, failing that, as drums.
-    fn motif(&mut self, music: Line) {
+    fn motif(&mut self, music: Line, params: &[(&str, Span)]) {
+        // A motif with parameters is checked with each standing for the
+        // first degree; what its arguments make wrong is told where it is
+        // called.
+        let saved = self.lib.clone();
+        let scope = usize::MAX - 64;
+        for (p, ps) in params {
+            self.lib.values.insert(
+                p.to_string(),
+                (crate::expr::Expr::Num(Ratio::ONE, *ps), Some(scope)),
+            );
+        }
+        self.lib.active.push(scope);
+        self.motif_body(music);
+        self.lib = saved;
+    }
+
+    fn motif_body(&mut self, music: Line) {
         if let Some(i) = music.text.find('|') {
             let at = music.span.start + i;
             self.diags.push(Diagnostic::error(

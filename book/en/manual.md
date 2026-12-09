@@ -1183,6 +1183,10 @@ pad: duck by kick 60% over 3 sixteenths
 | `+`, `-`, `*`, `/`, `mod`, `( )` | sums: add, subtract, multiply, divide, remainder |
 | `bar`, `loop`, `beat` in a sum | the bar, the line's round, the beat where the note falls |
 | `melody.transpose +2 degrees` | two degrees up the scale (`+2 st`: semitones) |
+| `motif rise(n) = [n n+1]`, `rise(c4)` | a motif with a parameter, called with a value |
+| `pattern fill(target) { … }`, `play fill(g4)` | a pattern with a parameter: each call is a pattern |
+| `riff+2.inv`, `riff+loop` | moves from left to right; one that climbs each time round |
+| `every 2 beats: pad.lowpass.cutoff = 300 Hz -> 3000 Hz over 1 beat` | a parameter that starts again every two beats |
 
 ## 21. In English, Portuguese and Spanish
 

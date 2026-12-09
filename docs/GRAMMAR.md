@@ -95,8 +95,9 @@ at           = KW(at) [ WORD(el) ] KW(bar) integer
                [ [ "," ] KW(beat) number ] ":" ;
 range        = KW(from) [ WORD(el) ] ( KW(bar) | KW(bars) ) integer
                KW(to) [ WORD(el) | WORD(o) ] [ KW(bar) ] integer ":" ;
-every        = ( KW(every) | WORD(a) KW(every) ) integer
-               ( KW(bars) | KW(bar) ) [ "," ( KW(first) | KW(last) ) ] ":" ;
+every        = ( KW(every) | WORD(a) KW(every) ) bar_number
+               ( ( KW(bars) | KW(bar) ) [ "," ( KW(first) | KW(last) ) ]
+               | KW(beats) | KW(beat) ) ":" ;    (* beats: a moving parameter only *)
 now          = KW(now) ":" ;
 ```
 
@@ -146,13 +147,14 @@ place they are written.
 
 ```ebnf
 definition   = motif_def | row_def | let_stmt ;   (* let_stmt: section 2.7 *)
-motif_def    = KW(motif) name "=" beat_word { beat_word } ;   (* no bar lines *)
+motif_def    = KW(motif) name [ params ] "=" beat_word { beat_word } ;   (* no bar lines *)
+params       = "(" name { "," name } ")" ;        (* glued to the name; phase 2 *)
 row_def      = KW(row) name "=" row_item { row_item } ;
 row_item     = integer                                (* 0 to 11 *)
              | note_letter_or_syllable [ accidentals ] [ integer ] ;
 
 list_block   = KW(list) name "{" { bars } "}" ;       (* one melody per line *)
-pattern_block = KW(pattern) name "{" { item } "}" ;
+pattern_block = KW(pattern) name [ params ] "{" { item } "}" ;   (* read when called *)
 section_block = KW(section) name "{" { item } "}" ;
 part_block   = name "{" { item } "}" ;                (* a block inside a part block adds to it *)
 ```
@@ -173,8 +175,9 @@ action       = line_def | param | play | add | tempo_change | meter_change
 line_def     = name "=" ( music | arp_style ) ;     (* arp_style only for KW(arp) *)
 param        = path "=" number_expr [ sweep ] ;
 
-play         = KW(play) name [ times ] { "," name [ times ] } [ once ] ;
-add          = KW(add) name [ once ] ;
+play         = KW(play) called [ times ] { "," called [ times ] } [ once ] ;
+add          = KW(add) called [ once ] ;
+called       = name [ "(" [ fixed { "," fixed } ] ")" ] ;   (* `virada(0.8)` *)
 
 tempo_change = KW(tempo) fixed [ WORD(bpm) ] [ "->" fixed [ WORD(bpm) ] over ]
              | KW(tempo) WORD(primo)
@@ -354,7 +357,10 @@ beat_word    = motif_use [ glued_repeat ]
 value_use    = name [ ( "+" | "-" ) ( integer | name ) [ "st" ] ]
              | name "+" note_value ;            (* `raiz+mi4`: a chord *)
 glued_repeat = ( "x" | "×" ) integer | integer "x" ;
-motif_use    = name { "." mirror } [ ( "+" | "-" ) ( integer [ "st" ] | name ) ] ;
+motif_use    = name [ args ] { "." mirror | ( "+" | "-" ) ( integer [ "st" ] | name ) } ;
+               (* done left to right: `riff+2.inv` is not `riff.inv+2`; a move
+                  by a built-in (`riff+volta`) comes last *)
+args         = "(" expr { "," expr } ")" ;
                (* degrees of the key; st: semitones *)
 
 slots        = { slot } ;
@@ -621,8 +627,10 @@ the proposal to unify them is in DESIGN-NOTES.md):
 
 ## 7. Size
 
-Sections 1 to 3 hold 124 productions, each name defined once:
-the 110 of the language as it was on `69a6fdd`, and 14 for phase 1
-(values, expressions, the numbers that take them, and the value in a bar).
-Nine rules sit outside EBNF (section 4). `words.rs` holds 74 keywords with
-195 Portuguese and Spanish words for them, and four built-ins with eight.
+Sections 1 to 3 hold 127 productions, each name defined once: the 110 of
+the language as it was on `69a6fdd`, 14 for phase 1 (values, expressions,
+the numbers that take them, the value in a bar) and 3 for phase 2's
+functions (parameters, arguments, calls). Nine rules sit outside EBNF
+(section 4). `words.rs` holds 76 keywords with 197 Portuguese and Spanish
+words for them, four built-ins with eight, and three words for a loop's
+`in`; `words::CONTEXTS` says which keywords each place expects.

@@ -42,6 +42,11 @@ pub struct Library {
     /// Names given a number for every part (`x = 3`), told apart from
     /// values when a sum reads them.
     pub params_written: Vec<String>,
+    /// The parameters of motifs that take them: `motif subida(n) = …`.
+    pub motif_params: HashMap<String, Vec<String>>,
+    /// Motifs that reach themselves through others, with the circle
+    /// written out: `a → b → a`.
+    pub motif_cycles: HashMap<String, String>,
 }
 
 impl Library {
@@ -99,68 +104,170 @@ pub enum Op {
     Retrograde,
 }
 
+/// A use of a motif as written: its name, what it is called with, and what
+/// is done to it, in order.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MotifUse<'a> {
+    pub name: &'a str,
+    /// The arguments' text and where each starts in the word:
+    /// `subida(dó4, 2)`.
+    pub args: Vec<(&'a str, usize)>,
+    pub ops: Vec<Op>,
+    /// A move that reads the bar, the round or the beat (`riff+volta`),
+    /// done where the motif sounds; always the last thing done.
+    pub late: Option<crate::expr::Expr>,
+}
+
 /// A use of a motif: `riff`, `riff+2`, `riff-1`, `riff+3st`, `riff.inv`,
-/// `riff.retro`, `riff.ri+2`. `None` when `word` is not one.
-pub fn motif_ref<'a>(word: &'a str, lib: &Library) -> Option<(&'a str, Vec<Op>)> {
-    let end = word.find(['.', '+', '-']).unwrap_or(word.len());
+/// `riff.retro`, `riff.ri+2`, `riff+2.inv` (moved, then inverted: done from
+/// left to right), `riff+passo`, `riff+volta`, `subida(dó4)`. `None` when
+/// `word` is not one; an error when it is one written wrong.
+pub fn motif_use<'a>(
+    word: &'a str,
+    lib: &Library,
+) -> Option<Result<MotifUse<'a>, crate::diag::Message>> {
+    use crate::diag::Message;
+    let end = word.find(['.', '+', '-', '(']).unwrap_or(word.len());
     let name = &word[..end];
     if !lib.motifs.contains_key(name) {
         return None;
     }
-    let name_of_motif = name;
-    let mut ops = Vec::new();
     let mut rest = &word[end..];
-    while let Some(r) = rest.strip_prefix('.') {
-        let len = r.find(['.', '+', '-']).unwrap_or(r.len());
-        let (moves, flips) = mirror(&r[..len])?;
-        if moves {
-            ops.push(Op::Invert);
-        }
-        if flips {
-            ops.push(Op::Retrograde);
-        }
-        rest = &r[len..];
-    }
-    if let Some(sign) = rest.chars().next().filter(|c| *c == '+' || *c == '-') {
-        let digits = rest[1..].chars().take_while(char::is_ascii_digit).count();
-        if digits == 0 {
-            // `riff+passo`: a value that holds a whole number of degrees,
-            // or of semitones (`seja salto = 3 st`).
-            let name = &rest[1..];
-            if !lib.sees(name) {
-                return None;
+    // `(dó4, raiz+2)`: arguments, split at the commas outside brackets.
+    let mut args = Vec::new();
+    if rest.starts_with('(') {
+        let mut depth = 0usize;
+        let mut close = None;
+        for (i, ch) in rest.char_indices() {
+            match ch {
+                '(' | '[' => depth += 1,
+                ')' | ']' => {
+                    depth = depth.saturating_sub(1);
+                    if depth == 0 {
+                        close = Some(i);
+                        break;
+                    }
+                }
+                _ => {}
             }
-            let key = lib.key_or_c();
-            let e = lib
-                .resolve(&crate::expr::Expr::Name(
-                    name.to_string(),
-                    Default::default(),
-                ))
-                .ok()?;
-            let v = crate::expr::eval(&e, &crate::expr::Ctx::fixed(key)).ok()?;
-            let down = sign == '-';
-            let whole = |n: crate::ratio::Ratio| {
-                let n = i32::try_from(n.num()).ok().filter(|_| n.is_integer())?;
-                Some(if down { -n } else { n })
-            };
-            ops.push(match v {
-                crate::expr::Val::Num(n) | crate::expr::Val::Degrees(n) => Op::Degrees(whole(n)?),
-                crate::expr::Val::Semitones(n) => Op::Semitones(whole(n)?),
-                _ => return None,
-            });
-            return Some((name_of_motif, ops));
         }
-        let n: i32 = rest[1..1 + digits].parse().ok()?;
-        let n = if sign == '-' { -n } else { n };
-        rest = &rest[1 + digits..];
-        if let Some(r) = rest.strip_prefix("st") {
-            ops.push(Op::Semitones(n));
-            rest = r;
+        let close = close?;
+        let inner = &rest[1..close];
+        let base = end + 1;
+        let mut from = 0;
+        let mut depth = 0usize;
+        for (i, ch) in inner.char_indices() {
+            match ch {
+                '(' | '[' => depth += 1,
+                ')' | ']' => depth = depth.saturating_sub(1),
+                ',' if depth == 0 => {
+                    args.push((&inner[from..i], base + from));
+                    from = i + 1;
+                }
+                _ => {}
+            }
+        }
+        if !inner.trim().is_empty() {
+            args.push((&inner[from..], base + from));
+        }
+        rest = &rest[close + 1..];
+    }
+    let mut ops = Vec::new();
+    let mut late = None;
+    while !rest.is_empty() {
+        if late.is_some() {
+            return Some(Err(Message::LateShiftLast));
+        }
+        if let Some(r) = rest.strip_prefix('.') {
+            let len = r.find(['.', '+', '-']).unwrap_or(r.len());
+            let (moves, flips) = mirror(&r[..len])?;
+            if moves {
+                ops.push(Op::Invert);
+            }
+            if flips {
+                ops.push(Op::Retrograde);
+            }
+            rest = &r[len..];
+            continue;
+        }
+        let sign = rest.chars().next().filter(|c| *c == '+' || *c == '-')?;
+        let down = sign == '-';
+        let r = &rest[1..];
+        let digits = r.chars().take_while(char::is_ascii_digit).count();
+        if digits > 0 {
+            let n: i32 = r[..digits].parse().ok()?;
+            let n = if down { -n } else { n };
+            rest = &r[digits..];
+            if let Some(after) = rest.strip_prefix("st") {
+                ops.push(Op::Semitones(n));
+                rest = after;
+            } else {
+                ops.push(Op::Degrees(n));
+            }
+            continue;
+        }
+        // `riff+passo`: a value holding a whole number of degrees or of
+        // semitones; `riff+volta`: one that reads the music as it plays.
+        let len = r
+            .char_indices()
+            .find(|(_, c)| !(c.is_alphanumeric() || *c == '_'))
+            .map_or(r.len(), |(i, _)| i);
+        let shift = &r[..len];
+        if len == 0 || !(lib.sees(shift) || crate::words::builtin(shift).is_some()) {
+            return None;
+        }
+        let mut c = crate::lex::Cursor::from_str(shift, 0);
+        let e = match crate::expr::parse(&mut c).and_then(|e| lib.resolve(&e)) {
+            Ok(e) => e,
+            Err((_, m)) => return Some(Err(m)),
+        };
+        let e = if down {
+            crate::expr::Expr::Neg(Box::new(e), Default::default())
         } else {
-            ops.push(Op::Degrees(n));
+            e
+        };
+        rest = &r[len..];
+        match crate::expr::eval(&e, &crate::expr::Ctx::fixed(lib.key_or_c())) {
+            Ok(v) => match shift_of(v) {
+                Some(op) => ops.push(op),
+                None => {
+                    return Some(Err(Message::WrongKind {
+                        want: crate::diag::Wanted::WholeNumber,
+                    }));
+                }
+            },
+            Err(crate::expr::Why::Needs(..)) => late = Some(e),
+            Err(crate::expr::Why::Fail(_, m)) => return Some(Err(m)),
         }
     }
-    rest.is_empty().then_some((name, ops))
+    Some(Ok(MotifUse {
+        name,
+        args,
+        ops,
+        late,
+    }))
+}
+
+/// The move a value makes: whole degrees (a number, or `n graus`) or whole
+/// semitones (`n st`).
+pub fn shift_of(v: crate::expr::Val) -> Option<Op> {
+    use crate::expr::Val;
+    let whole = |n: crate::ratio::Ratio| {
+        i32::try_from(n.num())
+            .ok()
+            .filter(|k| n.is_integer() && k.abs() <= 1000)
+    };
+    match v {
+        Val::Num(n) | Val::Degrees(n) => Some(Op::Degrees(whole(n)?)),
+        Val::Semitones(n) => Some(Op::Semitones(whole(n)?)),
+        _ => None,
+    }
+}
+
+/// A use of a motif, as `motif_use` reads it, without its arguments.
+pub fn motif_ref<'a>(word: &'a str, lib: &Library) -> Option<(&'a str, Vec<Op>)> {
+    let u = motif_use(word, lib)?.ok()?;
+    Some((u.name, u.ops))
 }
 
 /// The names of inversion, retrograde and their mix, the same for motifs,
@@ -289,6 +396,11 @@ fn each_grace(beats: &mut [Beat], f: &mut dyn FnMut(&mut Vec<i32>)) {
             }
         }
     });
+}
+
+/// Calls `f` on each hit, in the order they are written.
+pub fn each_hit_mut(beats: &mut [Beat], f: &mut dyn FnMut(&mut Hit)) {
+    each_hit(beats, f)
 }
 
 /// Calls `f` on each hit, in the order they are written.

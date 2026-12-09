@@ -818,6 +818,61 @@ fn binary(op: Op, x: Val, y: Val, span: Span, key: Key) -> Result<Val, Why> {
     }
 }
 
+/// A value as it is shown in a name: `virada(0.8)`, `subida(c4)`.
+pub fn show(v: Val) -> String {
+    let n = |r: Ratio| {
+        if r.is_integer() {
+            r.num().to_string()
+        } else {
+            let f = r.to_f64();
+            format!("{}", (f * 1e6).round() / 1e6)
+        }
+    };
+    match v {
+        Val::Num(r) => n(r),
+        Val::Note(m) => {
+            const NAMES: [&str; 12] = [
+                "c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b",
+            ];
+            format!(
+                "{}{}",
+                NAMES[m.rem_euclid(12) as usize],
+                m.div_euclid(12) - 1
+            )
+        }
+        Val::Semitones(r) => format!("{} st", n(r)),
+        Val::Degrees(r) => format!("{} degrees", n(r)),
+        Val::Duration(r, u) => format!(
+            "{} {}",
+            n(r),
+            match u {
+                TimeUnit::Bars => "bars",
+                TimeUnit::Beats => "beats",
+                TimeUnit::Eighths => "eighths",
+                TimeUnit::Sixteenths => "sixteenths",
+            }
+        ),
+        Val::Quantity(r, m) => format!("{} {}", n(r), m.unit()),
+        Val::Percent(r) => format!("{}%", n(r)),
+    }
+}
+
+/// A value written back as an expression, to bind it to a name.
+pub fn as_expr(v: Val, span: Span) -> Expr {
+    let unit = |r: Ratio, u: Unit| Expr::Unit(Box::new(Expr::Num(r, span)), u, span);
+    match v {
+        Val::Num(r) => Expr::Num(r, span),
+        Val::Note(m) => Expr::Note(m, span),
+        Val::Semitones(r) => unit(r, Unit::St),
+        Val::Degrees(r) => unit(r, Unit::Degrees),
+        Val::Duration(r, t) => unit(r, Unit::Time(t)),
+        Val::Quantity(r, Measure::Hz) => unit(r, Unit::Hz),
+        Val::Quantity(r, Measure::Ms) => unit(r, Unit::Ms),
+        Val::Quantity(r, Measure::Db) => unit(r, Unit::Db),
+        Val::Percent(r) => unit(r, Unit::Percent),
+    }
+}
+
 /// The note a value plays in a bar: a note, or a number read as a degree
 /// of the key, as `| 1 3 5 |` reads it.
 pub fn as_note(v: Val, key: Key) -> Option<i32> {

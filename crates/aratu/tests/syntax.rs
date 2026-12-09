@@ -139,12 +139,11 @@ fn misspelt_keywords_parameters_motifs_and_lists_get_a_suggestion() {
             pick: "foo".into()
         }
     );
-    // `every` counts bars, and says so.
+    // `every` counts bars; beats are for a parameter that moves.
     let src = "pattern g { hh = c c c c }\nplay g\nevery 2 beats: play g";
-    assert!(
-        compile(src).diagnostics[0]
-            .text(Lang::En)
-            .contains("every counts whole bars")
+    assert_eq!(
+        compile(src).diagnostics[0].message,
+        aratu::diag::Message::EveryBeatsMotion
     );
 }
 

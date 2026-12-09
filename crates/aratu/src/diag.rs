@@ -653,6 +653,29 @@ pub enum Message {
     WrongKind {
         want: Wanted,
     },
+    // ---- Functions and loops (phase 2) ----
+    /// `subida()` for `motif subida(n)`, or `subida(1, 2)`.
+    ArityMismatch {
+        name: String,
+        want: usize,
+        got: usize,
+    },
+    /// `riff+volta.inv`: a move that reads the music goes last.
+    LateShiftLast,
+    /// `motif a = b`, `motif b = a`.
+    MotifCycle {
+        names: String,
+    },
+    /// `motif subida(n, n)`, `motif subida(mi)`: a parameter's name.
+    BadParam {
+        name: String,
+    },
+    /// `every 2 beats: play fill`: beats are for a moving parameter.
+    EveryBeatsMotion,
+    /// `every 2 beats: x = a -> b over 3 beats`: the motion does not fit.
+    EveryBeatsTooShort {
+        beats: i64,
+    },
 }
 
 /// What a name already names.
@@ -768,6 +791,39 @@ fn defined_es(d: Defined) -> &'static str {
         Defined::Motif => "un motivo",
         Defined::Row => "una serie",
         Defined::List => "una lista",
+    }
+}
+
+fn count_pt(n: usize, one: &str, many: &str) -> String {
+    match n {
+        0 => format!("nenhum {one}"),
+        1 => format!("1 {one}"),
+        n => format!("{n} {many}"),
+    }
+}
+
+fn count_es(n: usize) -> String {
+    match n {
+        0 => "ningún valor".into(),
+        1 => "1 valor".into(),
+        n => format!("{n} valores"),
+    }
+}
+
+fn count_en(n: usize) -> String {
+    match n {
+        0 => "no value".into(),
+        1 => "1 value".into(),
+        n => format!("{n} values"),
+    }
+}
+
+/// How a call with `n` arguments is written: `subida(…)`, `virada(…, …)`.
+fn call_shape(name: &str, n: usize) -> String {
+    if n == 0 {
+        format!("`{name}`")
+    } else {
+        format!("`{name}({})`", vec!["…"; n].join(", "))
     }
 }
 
@@ -1741,6 +1797,24 @@ impl Message {
             (SpacedRepeat { text }, Pt) => format!("o `x` da repetição vai colado: `{}`; separado, ele vira outro tempo", text.replace(' ', "")),
             (SpacedRepeat { text }, Es) => format!("la `x` de la repetición va pegada: `{}`; separada, es otro tiempo", text.replace(' ', "")),
             (SpacedRepeat { text }, En) => format!("the `x` of a repeat goes glued on: `{}`; apart, it is another beat", text.replace(' ', "")),
+            (ArityMismatch { name, want, got }, Pt) => format!("`{name}` leva {} e recebeu {}: escreva {}", count_pt(*want, "valor", "valores"), count_pt(*got, "valor", "valores"), call_shape(name, *want)),
+            (ArityMismatch { name, want, got }, Es) => format!("`{name}` lleva {} y recibió {}: escribe {}", count_es(*want), count_es(*got), call_shape(name, *want)),
+            (ArityMismatch { name, want, got }, En) => format!("`{name}` takes {} and was given {}: write {}", count_en(*want), count_en(*got), call_shape(name, *want)),
+            (LateShiftLast, Pt) => "um movimento que lê a música (`+volta`, `+compasso`, `+tempo`) vem por último: `riff.inv+volta`".into(),
+            (LateShiftLast, Es) => "un movimiento que lee la música (`+vuelta`, `+compás`, `+tiempo`) va al final: `riff.inv+vuelta`".into(),
+            (LateShiftLast, En) => "a move that reads the music (`+loop`, `+bar`, `+beat`) goes last: `riff.inv+loop`".into(),
+            (MotifCycle { names }, Pt) => format!("um motivo não pode usar a si mesmo, nem por outros: {names}"),
+            (MotifCycle { names }, Es) => format!("un motivo no puede usarse a sí mismo, ni a través de otros: {names}"),
+            (MotifCycle { names }, En) => format!("a motif cannot use itself, not even through others: {names}"),
+            (BadParam { name }, Pt) => format!("`{name}` não serve de parâmetro: o nome não pode ser uma nota, uma palavra do Aratu, um valor nem repetir outro parâmetro"),
+            (BadParam { name }, Es) => format!("`{name}` no sirve de parámetro: el nombre no puede ser una nota, una palabra de Aratu, un valor ni repetir otro parámetro"),
+            (BadParam { name }, En) => format!("`{name}` cannot be a parameter: the name may not be a note, one of Aratu's words, a value or another parameter's"),
+            (EveryBeatsMotion, Pt) => "`a cada N tempos` serve para um parâmetro que se move (`a cada 2 tempos: pad.lowpass.cutoff = 300 Hz -> 3000 Hz em 1 tempo`); padrões e mudanças contam compassos: `a cada 4 compassos`".into(),
+            (EveryBeatsMotion, Es) => "`cada N tiempos` sirve para un parámetro que se mueve (`cada 2 tiempos: pad.lowpass.cutoff = 300 Hz -> 3000 Hz en 1 tiempo`); los patrones y los cambios cuentan compases: `cada 4 compases`".into(),
+            (EveryBeatsMotion, En) => "`every N beats` is for a parameter that moves (`every 2 beats: pad.lowpass.cutoff = 300 Hz -> 3000 Hz over 1 beat`); patterns and changes count bars: `every 4 bars`".into(),
+            (EveryBeatsTooShort { beats }, Pt) => format!("o movimento precisa caber nos {beats} tempos, em tempos, colcheias ou semicolcheias, para começar de novo a cada {beats}"),
+            (EveryBeatsTooShort { beats }, Es) => format!("el movimiento tiene que caber en los {beats} tiempos, en tiempos, corcheas o semicorcheas, para empezar de nuevo cada {beats}"),
+            (EveryBeatsTooShort { beats }, En) => format!("the motion must fit in the {beats} beats, in beats, eighths or sixteenths, to start again every {beats}"),
             (WrongKind { want }, Pt) => format!("aqui vai {}", wanted(*want, Lang::Pt)),
             (WrongKind { want }, Es) => format!("aquí va {}", wanted(*want, Lang::Es)),
             (WrongKind { want }, En) => format!("this place takes {}", wanted(*want, Lang::En)),
