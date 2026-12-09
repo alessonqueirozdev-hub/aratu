@@ -90,8 +90,8 @@ const words = {
   acctGuardianEmail: { pt: "E-mail do responsável", es: "Correo del responsable", en: "Their e-mail" },
   acctTerms: {
     pt: "Li e aceito os {terms} e a {privacy} do MusiMind, que valem também para o Aratu.",
-    es: "Leí y acepto los {terms} y la {privacy} de MusiMind, que valen también para Aratu.",
-    en: "I have read and accept MusiMind's {terms} and {privacy}, which also cover Aratu.",
+    es: "Leí y acepto los {terms} y la {privacy} de MusiMind (escritos en portugués), que valen también para Aratu.",
+    en: "I have read and accept MusiMind's {terms} and {privacy} (written in Portuguese), which also cover Aratu.",
   },
   acctTermsLink: { pt: "Termos de uso", es: "Términos de uso", en: "Terms of use" },
   acctPrivacyLink: { pt: "Política de privacidade", es: "Política de privacidad", en: "Privacy policy" },

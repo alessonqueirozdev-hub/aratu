@@ -785,11 +785,9 @@ en el orden en que suena, con la sección arriba, y una fila para cada
 parte; una línea naranja lo recorre y él se desplaza con ella. Una pieza
 que vuelve a empezar (una forma, un loop) aparece una vuelta sola.
 
-**La cuenta.** El botón **Entrar**, arriba, abre una cuenta de MusiMind,
-la misma que usa el Aratu de dentro de MusiMind, o crea una (nombre,
-correo, contraseña de 8 caracteres o más, fecha de nacimiento, nombre y
-correo de un responsable para menores de 18, y la aceptación de los
-términos de MusiMind). Con la cuenta abierta, **Guardar en mi cuenta**
+**La cuenta.** El botón **Entrar**, arriba, abre tu cuenta de MusiMind o
+crea una; qué es esa cuenta, qué pide y qué guarda está en el capítulo 22,
+*Cuenta y ecosistema MusiMind*. Con la cuenta abierta, **Guardar en mi cuenta**
 guarda allí la pieza del editor; desde entonces cada cambio se guarda
 cerca de un segundo después de que se deja de escribir, como borrador, y
 **Guardar versión** guarda una versión numerada que **Versiones** trae de
@@ -800,11 +798,9 @@ MusiMind. Abrir un ejemplo, un enlace compartido o una pieza del libro
 deja la pieza de la cuenta como estaba. La sesión es un token de acceso de
 pocos minutos (guardado en este navegador) y un token de renovación que la
 API guarda en una cookie que la página no puede leer, que se cambia por un
-token de acceso nuevo cuando se acaba; **Salir** la termina. **Continuar con
-Google** abre la misma cuenta por Google; la primera entrada por Google
-todavía pide la fecha de nacimiento, un responsable para menores de 18 y la
-aceptación de los términos antes de crear la cuenta. El
-botón solo aparece donde la API de MusiMind responde junto al editor (en
+token de acceso nuevo cuando se acaba; **Salir** la termina. **Entrar en Aratu con
+Google** abre la misma cuenta por Google (capítulo 22). El botón **Entrar**
+solo aparece donde la API de MusiMind responde junto al editor (en
 `/api`).
 
 **Tocar en una DAW.** El botón **DAW**, en Tocar, se conecta con el
@@ -1255,7 +1251,8 @@ plataforma de educación musical. Las dos casas usan **la misma cuenta**: la
 cuenta que abres en aratu.live es una cuenta MusiMind, con el mismo correo y
 la misma contraseña, y vale en los dos sitios. Por eso los **términos de uso**
 y la **política de privacidad** que aceptas al crear la cuenta son los de
-MusiMind, y cubren también a Aratu.
+MusiMind, y cubren también a Aratu. Están escritos solo en portugués
+(musimind.com.br/termos y musimind.com.br/privacidade).
 
 **Entrar con Google.** Al tocar **Entrar en Aratu con Google**, el navegador
 pasa por el servicio de acceso de MusiMind (api.musimind.com.br) y la

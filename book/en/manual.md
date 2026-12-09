@@ -759,11 +759,9 @@ in the order it plays, with its section on top, and a row for each part;
 an orange line runs across it and it scrolls along. A piece that starts
 again (a form, a loop) shows one round.
 
-**The account.** The **Sign in** button, at the top, opens a MusiMind
-account, the same one MusiMind's own Aratu uses, or makes one (a name, an
-e-mail, a password of 8 characters or more, the date of birth, a parent's
-or guardian's name and e-mail under 18, and MusiMind's terms accepted).
-Signed in, **Keep it in my account** saves the piece in the editor there;
+**The account.** The **Sign in** button, at the top, opens your MusiMind
+account or makes one; what that account is, what it asks for and what it
+keeps is in chapter 22, *Account and the MusiMind ecosystem*. Signed in, **Keep it in my account** saves the piece in the editor there;
 from then on every change is saved about a second after the typing stops,
 as a draft, and **Save a version** keeps a numbered version that
 **Versions** can bring back (what the editor had is kept as a version
@@ -773,9 +771,8 @@ Opening an example, a shared link or a piece from the book leaves the
 account's piece as it was. The session is an access token of a few minutes
 (kept in this browser) and a refresh token the API keeps in a cookie the
 page cannot read, traded for a new access token when it runs out; **Sign
-out** ends it. **Continue with Google** opens the same account through
-Google; a first Google sign-in still asks for the date of birth, a
-guardian under 18 and the terms before the account is made. The button is there only where MusiMind's
+out** ends it. **Sign in to Aratu with Google** opens the same account
+through Google (chapter 22). The **Sign in** button is there only where MusiMind's
 API answers beside the editor (under `/api`).
 
 **Playing in a DAW.** The **DAW** button, in Play, connects to
@@ -1220,6 +1217,8 @@ education platform. Both share **one account**: the account you make at
 aratu.live is a MusiMind account, with the same e-mail and password, and it
 works on both sites. That is why the **terms of use** and **privacy policy**
 you accept when you make the account are MusiMind's, and they cover Aratu too.
+They are written in Portuguese only (musimind.com.br/termos and
+musimind.com.br/privacidade).
 
 **Signing in with Google.** When you press **Sign in to Aratu with Google**,
 the browser goes through MusiMind's sign-in service (api.musimind.com.br) and

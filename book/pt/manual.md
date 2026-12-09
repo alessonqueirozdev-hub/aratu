@@ -768,10 +768,9 @@ para cada compasso, na ordem em que toca, com a seção em cima, e uma
 fileira para cada parte; uma linha laranja corre por ele e ele rola
 junto. Uma peça que recomeça (uma forma, um loop) aparece uma volta só.
 
-**A conta.** O botão **Entrar**, no alto, abre uma conta do MusiMind, a
-mesma que o Aratu de dentro do MusiMind usa, ou cria uma (nome, e-mail,
-senha de 8 caracteres ou mais, data de nascimento, nome e e-mail de um
-responsável para menores de 18, e o aceite dos termos do MusiMind). Com a
+**A conta.** O botão **Entrar**, no alto, abre a sua conta MusiMind ou cria
+uma; o que é essa conta, o que ela pede e o que guarda está no capítulo 22,
+*Conta e ecossistema MusiMind*. Com a
 conta aberta, **Guardar na minha conta** salva lá a peça do editor; daí em
 diante cada mudança é salva cerca de um segundo depois que a digitação
 para, como rascunho, e **Salvar versão** guarda uma versão numerada que
@@ -782,10 +781,8 @@ MusiMind. Abrir um exemplo, um link compartilhado ou uma peça do livro
 deixa a peça da conta como estava. A sessão é um token de acesso de poucos
 minutos (guardado neste navegador) e um token de renovação que a API guarda
 num cookie que a página não consegue ler, trocado por um token de acesso
-novo quando ele acaba; **Sair** encerra. **Continuar com o Google** abre a
-mesma conta pelo Google; a primeira entrada pelo Google ainda pede a data de
-nascimento, um responsável para menores de 18 e o aceite dos termos antes de
-criar a conta. O botão só aparece onde a API
+novo quando ele acaba; **Sair** encerra. **Entrar no Aratu com o Google** abre a
+mesma conta pelo Google (capítulo 22). O botão **Entrar** só aparece onde a API
 do MusiMind responde ao lado do editor (em `/api`).
 
 **Tocar numa DAW.** O botão **DAW**, em Tocar, conecta ao plugin
