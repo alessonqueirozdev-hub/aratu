@@ -376,8 +376,9 @@ they are part of the grammar as much as the productions are.
 5. **Repeat counts** are a separate word in statements (`play groove x3`,
    `form: a x2`, `echo 1 eighth x3`, `:| x4`, `- x8`) and glued in a beat
    (`[e d c d]x4`, `riffx4`), because a spaced `x` is the crash in a drum line.
-6. **Motifs before notes.** In a beat, a motif's name wins over a note of the
-   same spelling: with `motif e = …`, `| c4 e f g |` plays the motif.
+6. **Motifs before notes.** In a beat, a motif's name is looked up before
+   the notes; since a motif, row or list may not be named like a note
+   (`e`, `sol`, `sib`, `dó4`), nothing written as a note is ever a motif.
 7. **`from` in a row rhythm** is `from`, `desde`, `com` or `con`, never `de`
    or `do`, which are notes.
 8. **Choice or block.** `{` after one or two names at the end of a line opens
@@ -480,6 +481,15 @@ compared:
 | `hh = {c\|o} …` then `seed 7` | `seed 7` then the same `hh` | **no** |
 
 ## 6. Where the parser and the manual disagree
+
+*Settled the same day, in the pull request after this file (see
+DESIGN-NOTES.md, "The key of chance, and the bugs of the review"): chance
+no longer depends on where a symbol is written; `every …: play a x2, b`
+plays the whole phrase, and `once` after `every` is an error; a motif, row
+or list named like a note, and a pattern or section written twice, are
+errors; `| temas.random |` alone is the whole line drawn, and with other
+bars it is told honestly; `transpose` and `rotate` take whole numbers, and
+`density` below 1 needs `%`. The list below is what was found.*
 
 **Accepted, but not in the manual** (Portuguese manual, `book/pt/manual.md`):
 

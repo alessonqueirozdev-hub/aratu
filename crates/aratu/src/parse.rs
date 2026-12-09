@@ -4,7 +4,7 @@
 //! changes and live commands.
 
 use crate::ast::*;
-use crate::diag::{Diagnostic, Message, Thing};
+use crate::diag::{Defined, Diagnostic, Message, Thing};
 use crate::lex::{Block, Cursor, Line, Node, layout};
 use crate::motifs::{self, Library, Source};
 use crate::music::parse_music_with;
@@ -74,6 +74,7 @@ pub fn parse(src: &str) -> (Ast, Vec<Diagnostic>) {
         stmts: Vec::new(),
         diags,
         lib,
+        groups: Vec::new(),
     };
     p.nodes(&nodes, &Scope::Top, None);
     let mut lists: Vec<(String, usize)> = p
@@ -174,6 +175,20 @@ struct Parser {
     stmts: Vec<Stmt>,
     diags: Vec<Diagnostic>,
     lib: Library,
+    /// The patterns and sections met so far, so that a second block with
+    /// the same name is told instead of merged in silence.
+    groups: Vec<(bool, String)>,
+}
+
+/// Whether a name is spelt like a note (`e`, `sol`, `sib`, `dó4`, `bb`),
+/// so that a motif, row or list called that would hide the note.
+pub fn spelt_like_a_note(name: &str) -> bool {
+    let Some((_, _, len)) = crate::theory::note_name(name) else {
+        return false;
+    };
+    let (_, alen) = crate::theory::accidentals(&name[len..]);
+    let rest = &name[len + alen..];
+    rest.len() <= 2 && rest.bytes().all(|b| b.is_ascii_digit())
 }
 
 /// What a parse step can fail with: a message at a place.
@@ -217,10 +232,35 @@ impl Parser {
         let mut c = Cursor::new(b.header);
         let (first, fspan) = c.name().expect("block headers are names");
         let second = c.name();
-        match (
-            crate::words::which(first, &["pattern", "section", "list"]).unwrap_or(""),
-            second,
-        ) {
+        let kind = crate::words::which(first, &["pattern", "section", "list"]).unwrap_or("");
+        // `pattern groove { … }` twice: two blocks would be merged into one
+        // pattern without a word.
+        if let ("pattern" | "section", Some((n, ns))) = (kind, second) {
+            let key = (kind == "section", n.to_string());
+            if self.groups.contains(&key) {
+                self.diags.push(Diagnostic::error(
+                    ns,
+                    Message::DuplicateGroup {
+                        name: n.to_string(),
+                        section: key.0,
+                    },
+                ));
+                return;
+            }
+            self.groups.push(key);
+        }
+        if let ("list", Some((n, ns))) = (kind, second) {
+            if spelt_like_a_note(n) {
+                self.diags.push(Diagnostic::error(
+                    ns,
+                    Message::DefinitionLikeANote {
+                        name: n.to_string(),
+                        what: Defined::List,
+                    },
+                ));
+            }
+        }
+        match (kind, second) {
             ("pattern", Some((n, _))) => self.nodes(&b.body, &Scope::Pattern(n.to_string()), None),
             ("section", Some((n, _))) => self.nodes(&b.body, &Scope::Section(n.to_string()), None),
             ("list", Some(_)) => {
@@ -266,6 +306,21 @@ impl Parser {
     fn line(&mut self, line: Line, scope: &Scope, part: Option<&Name>) {
         let mut c = Cursor::new(line);
         if let Some((kw, name, music)) = definition(&mut c) {
+            if spelt_like_a_note(name) {
+                let at = line.span.start + line.text.find(name).unwrap_or(0);
+                self.diags.push(Diagnostic::error(
+                    Span::new(at, at + name.len()),
+                    Message::DefinitionLikeANote {
+                        name: name.to_string(),
+                        what: if kw == "row" {
+                            Defined::Row
+                        } else {
+                            Defined::Motif
+                        },
+                    },
+                ));
+                return;
+            }
             if music.text.is_empty() {
                 self.diags.push(Diagnostic::error(
                     line.span,
@@ -902,6 +957,13 @@ impl Parser {
         span: Span,
         kind: LineKind,
     ) -> Option<(Vec<Bar>, Vec<usize>)> {
+        // `| temas.random |` alone between bar lines is the whole line drawn.
+        let inner = text.trim().trim_matches('|').trim();
+        let alone = !inner.contains(char::is_whitespace)
+            && inner
+                .split_once('.')
+                .is_some_and(|(_, w)| crate::words::is(w, "random"));
+        let text = if alone { inner } else { text };
         let (name, which) = text.trim().split_once('.')?;
         let items = self.lib.lists.get(name)?.clone();
         let random = crate::words::is(which, "random");
@@ -1113,16 +1175,40 @@ impl Parser {
                 .map(|(v, _)| v)
                 .ok_or_else(|| expected(c, Thing::Number, what))
         };
+        // `rotate 1.5`, `transpose -1.5`: whole numbers only, told rather
+        // than cut.
+        let whole = |c: &mut Cursor, what: &str| -> Result<i64, Fail> {
+            let save = c.clone();
+            match c.number() {
+                Some((v, _)) if v.fract() == 0.0 => Ok(v as i64),
+                Some((v, vs)) => Err((
+                    vs,
+                    Message::NotWhole {
+                        verb: what.to_string(),
+                        value: v,
+                    },
+                )),
+                None => {
+                    *c = save;
+                    Err(expected(c, Thing::Number, what))
+                }
+            }
+        };
         Ok(Some(match verb {
-            "rotate" => Transform::Rotate(num(c, verb)? as i64),
+            "rotate" => Transform::Rotate(whole(c, verb)?),
             "density" => {
-                let v = num(c, verb)?;
-                c.eat("%");
+                let (v, vs) = c.number().ok_or_else(|| expected(c, Thing::Number, verb))?;
+                // `density 0.5` would keep half a percent of the hits: a
+                // number without `%` counts percent, so a fraction of one
+                // is surely meant as a share.
+                if !c.eat("%") && v > 0.0 && v < 1.0 {
+                    return Err((vs, Message::DensityFraction { value: v }));
+                }
                 Transform::Density(v)
             }
             "velocity" => Transform::Velocity(num(c, verb)?),
             "transpose" => {
-                let n = num(c, verb)? as i64;
+                let n = whole(c, verb)?;
                 // In semitones, as `riff+3st` says it.
                 c.keyword("st");
                 Transform::Transpose(n)

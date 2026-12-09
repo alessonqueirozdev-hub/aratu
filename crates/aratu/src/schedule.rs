@@ -1409,23 +1409,36 @@ impl<'p> Scheduler<'p> {
             let At::Every { bars, first } = c.at else {
                 continue;
             };
-            let (pattern, add) = match c.action {
-                Action::Play { ref list, .. } => (list[0].0, false),
-                Action::Add { pattern, .. } => (pattern, true),
+            // The whole phrase, `play fill x2, crash`, as many bars of it as
+            // fit in the group: at its end, or from its start with `first`.
+            let (list, add) = match &c.action {
+                Action::Play { list, .. } => (list.clone(), false),
+                Action::Add { pattern, .. } => (vec![(*pattern, 1)], true),
                 _ => continue,
             };
-            let len = group_len(&piece.patterns[pattern].parts).min(bars);
+            let lens: Vec<i64> = list
+                .iter()
+                .map(|(i, t)| group_len(&piece.patterns[*i].parts) * *t as i64)
+                .collect();
+            let len = lens.iter().sum::<i64>().min(bars);
             let pos = (g - 1).rem_euclid(bars);
             let local = if first {
                 (pos < len).then_some(pos)
             } else {
                 (pos >= bars - len).then(|| pos - (bars - len))
             };
-            if let Some(local) = local {
-                if add {
-                    layers.push((pattern, local));
-                } else {
-                    current = Some((pattern, local));
+            if let Some(mut local) = local {
+                for ((pattern, _), l) in list.iter().zip(&lens) {
+                    if local < *l {
+                        let at = (*pattern, local % group_len(&piece.patterns[*pattern].parts));
+                        if add {
+                            layers.push(at);
+                        } else {
+                            current = Some(at);
+                        }
+                        break;
+                    }
+                    local -= l;
                 }
             }
         }
@@ -1546,9 +1559,13 @@ impl<'p> Scheduler<'p> {
         }
 
         let mut out = Vec::new();
-        for (k, bar_index, offset, scale, window) in pieces {
-            let mut counter = 0u64;
-            let mut flats: Vec<(Ratio, Ratio, Flat<'p>)> = Vec::new();
+        for (pi, (k, bar_index, offset, scale, window)) in pieces.into_iter().enumerate() {
+            // What chance is drawn by: the bar's place in the line and the
+            // place of each symbol in the bar, never where the symbol is
+            // written in the text, so comments and other lines leave an
+            // improvisation as it is.
+            let base = mix(k as u64 ^ (pi as u64) << 32);
+            let mut flats: Vec<(Ratio, Ratio, Flat<'p>, u64)> = Vec::new();
             let crate::ast::BarContent::Beats(written) = &line.bars[bar_index].content else {
                 continue;
             };
@@ -1564,22 +1581,14 @@ impl<'p> Scheduler<'p> {
                     let step = self.arp_step(h, g);
                     while at < beats {
                         let len = step.min(beats - at);
-                        flats.push((at, len, Flat::Hit(h)));
+                        flats.push((at, len, Flat::Hit(h), mix(base ^ place_key(at))));
                         at += len;
                     }
                 }
             }
             for beat in written.iter().filter(|_| line.kind != LineKind::Arp) {
                 let len = share * Ratio::int(beat.len as i64);
-                self.flatten(
-                    &beat.slots,
-                    at,
-                    len,
-                    line.seed_key,
-                    g,
-                    &mut counter,
-                    &mut flats,
-                );
+                self.flatten(&beat.slots, at, len, line.seed_key, g, base, 0, &mut flats);
                 at += len;
             }
             let bar_len = at;
@@ -1603,27 +1612,19 @@ impl<'p> Scheduler<'p> {
             let mut cur: Option<Proto<'p>> = None;
             let mut started = false;
             // A hit written once and played several times in the bar (a
-            // Euclidean rhythm, `[c?]x4`) draws its chance anew each time.
-            let mut again: HashMap<usize, u64> = HashMap::new();
-            for (start, plen, f) in flats {
+            // Euclidean rhythm, `[c?]x4`) draws its chance anew each time,
+            // since each time has a place of its own.
+            for (start, plen, f, place) in flats {
                 match f {
                     Flat::Hit(h) => {
                         protos.extend(cur.take());
                         started = true;
-                        let times = again.entry(h.span.start).or_insert(0);
-                        let what = 0x5eed ^ h.span.start as u64 ^ (*times << 40);
-                        *times += 1;
-                        let mut keep = h
-                            .chance
-                            .is_none_or(|p| chance(self.seed, line.seed_key, g, what) < p);
+                        let mut keep = h.chance.is_none_or(|p| {
+                            chance(self.seed, line.seed_key, g, 0x5eed ^ place) < p
+                        });
                         for t in &transforms {
                             if let Transform::Density(p) = t {
-                                let r = chance(
-                                    self.seed,
-                                    line.seed_key,
-                                    g,
-                                    0xde75 ^ h.span.start as u64 ^ (start.num() as u64) << 20,
-                                );
+                                let r = chance(self.seed, line.seed_key, g, 0xde75 ^ place);
                                 keep &= r < p / 100.0;
                             }
                         }
@@ -1711,7 +1712,10 @@ impl<'p> Scheduler<'p> {
         out
     }
 
-    /// Lays `slots` over `[start, start + len)`, choosing among options.
+    /// Lays `slots` over `[start, start + len)`, choosing among options,
+    /// each sound with the key chance draws it by: `base` (the bar's place in
+    /// the line), its place in the bar and how deep in groups and choices it
+    /// is.
     #[allow(clippy::too_many_arguments)]
     fn flatten(
         &self,
@@ -1720,8 +1724,9 @@ impl<'p> Scheduler<'p> {
         len: Ratio,
         line_key: u64,
         g: i64,
-        counter: &mut u64,
-        out: &mut Vec<(Ratio, Ratio, Flat<'p>)>,
+        base: u64,
+        depth: u64,
+        out: &mut Vec<(Ratio, Ratio, Flat<'p>, u64)>,
     ) {
         if slots.is_empty() {
             return;
@@ -1729,21 +1734,18 @@ impl<'p> Scheduler<'p> {
         let part = len / Ratio::int(slots.len() as i64);
         for (i, s) in slots.iter().enumerate() {
             let at = start + part * Ratio::int(i as i64);
+            let place = mix(base ^ place_key(at) ^ depth << 56);
             match s {
-                Slot::Hit(h) => out.push((at, part, Flat::Hit(h))),
-                Slot::Hold(_) => out.push((at, part, Flat::Hold)),
-                Slot::Rest(_) => out.push((at, part, Flat::Rest)),
-                Slot::Group(inner, _) => self.flatten(inner, at, part, line_key, g, counter, out),
-                Slot::Choice(options, span) => {
-                    *counter += 1;
-                    let r = chance(
-                        self.seed,
-                        line_key,
-                        g,
-                        0xc401 ^ (span.start as u64) << 8 ^ *counter,
-                    );
+                Slot::Hit(h) => out.push((at, part, Flat::Hit(h), place)),
+                Slot::Hold(_) => out.push((at, part, Flat::Hold, place)),
+                Slot::Rest(_) => out.push((at, part, Flat::Rest, place)),
+                Slot::Group(inner, _) => {
+                    self.flatten(inner, at, part, line_key, g, base, depth + 1, out)
+                }
+                Slot::Choice(options, _) => {
+                    let r = chance(self.seed, line_key, g, 0xc401 ^ place);
                     let pick = ((r * options.len() as f64) as usize).min(options.len() - 1);
-                    self.flatten(&options[pick], at, part, line_key, g, counter, out);
+                    self.flatten(&options[pick], at, part, line_key, g, base, depth + 1, out);
                 }
             }
         }
@@ -2281,6 +2283,11 @@ impl<'p> Scheduler<'p> {
             }
         }
     }
+}
+
+/// A place in a bar, as a number for keying chance.
+fn place_key(at: Ratio) -> u64 {
+    mix(at.num() as u64 ^ (at.den() as u64) << 32)
 }
 
 fn part_key(inst: &Instance) -> u64 {

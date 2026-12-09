@@ -600,7 +600,11 @@ now: add crash once          // um prato por cima, uma vez
 
 O padrão que estava tocando continua contando os compassos enquanto isso,
 então `play groove x3, fill` não perde o lugar na frase. Com `every`, o
-padrão já toca uma vez a cada volta.
+padrão já toca uma vez a cada volta, por isso `once` não vai com `every`; e
+uma frase inteira também vale: `every 8 bars: play fill x2, crash` toca as
+duas viradas e o prato nos três últimos compassos de cada oito (com
+padrões de um compasso).
+Dois padrões, ou duas seções, com o mesmo nome são um erro.
 
 ## 14. Motivos, séries, listas e transformações
 
@@ -631,6 +635,9 @@ melodia = | riff riff+1 riff.inv riff.retro |
 
 Uma nota fora da escala, transposta por graus, guarda a distância da nota
 da escala abaixo dela: dó# um grau acima vira ré#.
+
+Um motivo, uma série ou uma lista não pode ter nome de nota (`mi`, `e`,
+`sol4`, `sib`): a nota deixaria de tocar onde o nome aparece.
 
 ### Séries dodecafônicas
 
@@ -675,7 +682,9 @@ cursor.
 Cada compasso de uma linha também pode ser uma melodia da lista:
 `baixo = | temas.1 | temas.3 | temas.2 |`, misturada com compassos escritos
 se quiser, e `temas.all` no lugar de um compasso põe todas, em ordem. Uma
-lista que cita a si mesma para, com uma mensagem.
+lista que cita a si mesma para, com uma mensagem. `| temas.random |` é o
+mesmo que `temas.random`: como sorteia a linha inteira, ele não divide a
+linha com outros compassos.
 
 ### Transformações
 
@@ -706,7 +715,9 @@ Os nomes são os mesmos dos motivos e das séries: `.inv` ou `.invert`,
 escrever `3st`, como nos motivos. `fast` e `slow` levam números inteiros e
 se multiplicam: `augment` é `slow 2`, `diminish` é `fast 2`, e `fast 2` com
 `slow 2` toca a linha como foi escrita. `echo` leva uma duração, como
-`over`.
+`over`. `rotate` e `transpose` levam números inteiros. `density` conta por
+cento, com ou sem `%` (`density 50`); um número menor que 1 precisa do `%`
+(`density 0.5%`), porque quase sempre se quis dizer `50%`.
 
 ## 15. Tocar ao vivo
 
@@ -865,7 +876,7 @@ hh    = {cc|co} cc cc cc
 mas a partir de uma semente fixa, então a mesma peça improvisa do mesmo
 jeito toda vez que é tocada do começo. `seed 7` escolhe outro improviso;
 `seed random` faz cada apresentação diferente. Mudar uma linha não muda o
-improviso das outras.
+improviso das outras, nem um comentário, um espaço ou o lugar do `seed`.
 
 ## 17. Sons e efeitos
 

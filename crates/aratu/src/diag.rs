@@ -59,6 +59,14 @@ impl Diagnostic {
     }
 }
 
+/// What a name was given to, for a message about the name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Defined {
+    Motif,
+    Row,
+    List,
+}
+
 /// What a statement expected to find, named for the message.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Thing {
@@ -504,6 +512,64 @@ pub enum Message {
         verb: String,
         times: f64,
     },
+    /// `pattern groove { … }` written twice.
+    DuplicateGroup {
+        name: String,
+        section: bool,
+    },
+    /// `motif e = …`: a definition that would hide a note.
+    DefinitionLikeANote {
+        name: String,
+        what: Defined,
+    },
+    /// `hh.rotate 1.5`, `bass.transpose -1.5`
+    NotWhole {
+        verb: String,
+        value: f64,
+    },
+    /// `hh.density 0.5`: half a percent, surely meant as half.
+    DensityFraction {
+        value: f64,
+    },
+    /// `| temas.random c4 |`, `| riff temas.all |`: a list's draw or all its
+    /// melodies sharing a bar with other beats.
+    ListMelodyInBeat {
+        name: String,
+        pick: String,
+        random: bool,
+    },
+    /// `every 4 bars: play fill once`: `every` plays it once each time
+    /// already.
+    EveryOnce,
+}
+
+fn defined_en(d: Defined) -> &'static str {
+    match d {
+        Defined::Motif => "a motif",
+        Defined::Row => "a row",
+        Defined::List => "a list",
+    }
+}
+
+fn defined_pt(d: Defined) -> &'static str {
+    match d {
+        Defined::Motif => "um motivo",
+        Defined::Row => "uma série",
+        Defined::List => "uma lista",
+    }
+}
+
+fn defined_es(d: Defined) -> &'static str {
+    match d {
+        Defined::Motif => "un motivo",
+        Defined::Row => "una serie",
+        Defined::List => "una lista",
+    }
+}
+
+/// A number as a musician writes it: `1,5` in Portuguese and Spanish.
+fn comma(v: f64) -> String {
+    v.to_string().replace('.', ",")
 }
 
 /// A share of a volume as a percentage: 1.5 is `150%`.
@@ -1342,6 +1408,30 @@ impl Message {
             (BadSpeed { verb, times }, Es) => format!(
                 "`{verb}` lleva un número entero de 1 a 16, para que cada compás caiga en una barra: `{verb} 2`, no `{verb} {times}`"
             ),
+            (DuplicateGroup { name, section: false }, En) => format!("there are two patterns called `{name}`; give the second another name, or put its lines in the first"),
+            (DuplicateGroup { name, section: false }, Pt) => format!("há dois padrões chamados `{name}`; dê outro nome ao segundo, ou ponha as linhas dele no primeiro"),
+            (DuplicateGroup { name, section: false }, Es) => format!("hay dos patrones llamados `{name}`; dale otro nombre al segundo, o pon sus líneas en el primero"),
+            (DuplicateGroup { name, section: true }, En) => format!("there are two sections called `{name}`; give the second another name, or put its lines in the first"),
+            (DuplicateGroup { name, section: true }, Pt) => format!("há duas seções chamadas `{name}`; dê outro nome à segunda, ou ponha as linhas dela na primeira"),
+            (DuplicateGroup { name, section: true }, Es) => format!("hay dos secciones llamadas `{name}`; dale otro nombre a la segunda, o pon sus líneas en la primera"),
+            (DefinitionLikeANote { name, what }, En) => format!("`{name}` is a note, so {} cannot have that name: wherever it was used, the note would stop playing; choose another name, such as `{name}_riff`", defined_en(*what)),
+            (DefinitionLikeANote { name, what }, Pt) => format!("`{name}` é uma nota, então {} não pode ter esse nome: onde ele fosse usado, a nota deixaria de tocar; escolha outro nome, como `{name}_riff`", defined_pt(*what)),
+            (DefinitionLikeANote { name, what }, Es) => format!("`{name}` es una nota, así que {} no puede llamarse así: donde se usara, la nota dejaría de sonar; elige otro nombre, como `{name}_riff`", defined_es(*what)),
+            (NotWhole { verb, value }, En) => format!("`{verb}` moves by whole steps, and `{value}` is not whole: write `{verb} {}` or `{verb} {}`", value.trunc(), value.trunc() + value.signum()),
+            (NotWhole { verb, value }, Pt) => format!("`{verb}` anda em passos inteiros, e `{}` não é inteiro: escreva `{verb} {}` ou `{verb} {}`", comma(*value), value.trunc(), value.trunc() + value.signum()),
+            (NotWhole { verb, value }, Es) => format!("`{verb}` avanza en pasos enteros, y `{}` no es entero: escribe `{verb} {}` o `{verb} {}`", comma(*value), value.trunc(), value.trunc() + value.signum()),
+            (DensityFraction { value }, En) => format!("`density {value}` would keep {value}% of the hits, almost none; for a share, write a percentage, such as `density {}%`", value * 100.0),
+            (DensityFraction { value }, Pt) => format!("`density {}` deixaria só {}% das batidas, quase nenhuma; para uma parte delas, escreva a porcentagem, como `density {}%`", comma(*value), comma(*value), comma(value * 100.0)),
+            (DensityFraction { value }, Es) => format!("`density {}` dejaría solo el {}% de los golpes, casi ninguno; para una parte de ellos, escribe el porcentaje, como `density {}%`", comma(*value), comma(*value), comma(value * 100.0)),
+            (ListMelodyInBeat { name, pick, random: true }, En) => format!("`{name}.{pick}` draws a whole melody each time round, so it takes the whole line: `melody = {name}.{pick}`; to mix a melody with other bars, pick it by its number, `| {name}.2 |`"),
+            (ListMelodyInBeat { name, pick, random: true }, Pt) => format!("`{name}.{pick}` sorteia uma melodia inteira a cada volta, então ocupa a linha toda: `melodia = {name}.{pick}`; para misturar uma melodia com outros compassos, escolha-a pelo número, `| {name}.2 |`"),
+            (ListMelodyInBeat { name, pick, random: true }, Es) => format!("`{name}.{pick}` sortea una melodía entera cada vuelta, así que ocupa toda la línea: `melodia = {name}.{pick}`; para mezclar una melodía con otros compases, elígela por su número, `| {name}.2 |`"),
+            (ListMelodyInBeat { name, pick, random: false }, En) => format!("`{name}.{pick}` puts in whole melodies, bars and all, so it stands alone between bar lines: `| {name}.{pick} |`"),
+            (ListMelodyInBeat { name, pick, random: false }, Pt) => format!("`{name}.{pick}` põe melodias inteiras, com os seus compassos, então fica sozinho entre as barras: `| {name}.{pick} |`"),
+            (ListMelodyInBeat { name, pick, random: false }, Es) => format!("`{name}.{pick}` pone melodías enteras, con sus compases, así que va solo entre las barras: `| {name}.{pick} |`"),
+            (EveryOnce, En) => "`every` already plays it once each time; for one time only, write the bar: `at bar 8: play fill once`".into(),
+            (EveryOnce, Pt) => "`a cada` já toca uma vez em cada grupo de compassos; para uma vez só, diga o compasso: `no compasso 8: toque fill uma vez`".into(),
+            (EveryOnce, Es) => "`cada` ya lo toca una vez en cada grupo de compases; para una sola vez, di el compás: `en el compás 8: toca fill una vez`".into(),
         }
     }
 }

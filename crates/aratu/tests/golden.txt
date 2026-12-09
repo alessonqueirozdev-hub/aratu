@@ -1,0 +1,733 @@
+# The digest of each piece's text, of its events over bars 0 to 64, and where it is.
+001cd275535bde53 df1c24e89803fe0e book/pt/manual.md block 29
+0062942fde45062a da593de4c66c0caf book/pt/learn/14-motifs.md block 12
+0078ed76a83f1e29 60acc4d9404cde71 book/pt/learn/14-motifs.md block 1
+01cce6c11ebd019f 95be5bb306fbf0e3 book/pt/learn/11-dynamics.md block 16
+01e19e4d78f50808 4f28added428da14 book/en/learn/20-sound.md block 2
+01f5ee96a858c57c 05a158919149f14d book/es/learn/03-drums.md block 6
+0233fff0d22a5489 32d14caac8f0eb05 book/en/learn/09-chords.md block 8
+02d08351dcef4955 cbf29ce484222325 book/es/manual.md block 35, book/pt/manual.md block 35
+02e2e6b23fe6e34d 6032391a119b634b book/en/learn/04-rests.md block 1, book/es/learn/04-rests.md block 1, book/pt/learn/04-rests.md block 1
+03e0134177125bd3 a0004b98a8fd9702 book/en/learn/10-harmony.md block 19, book/es/learn/10-harmony.md block 19, book/pt/learn/10-harmony.md block 19
+04301c193e4f906d ddc178387dfaa5d7 book/es/learn/05-meters.md block 13
+046aae558770b439 f613b9aed5e527b1 book/es/learn/20-sound.md block 12
+04e4112ee43433be 3570ebf3c2d2455f book/en/learn/09-chords.md block 3, book/es/learn/09-chords.md block 3
+0513bbfef0427873 0b0b3f8ff967c71d book/es/learn/10-harmony.md block 9, book/pt/learn/10-harmony.md block 9
+0523c4ef5c72c3f8 fa6e56fab3bdf10e book/en/learn/15-tempo.md block 11
+05a5755aebe09416 c4d12f999607aaba book/es/learn/16-expression.md block 2
+05b1dfa3994ce30b d11ce7aea0df631f book/pt/learn/03-drums.md block 6
+062858965d1666d6 1467e52364023b62 book/es/manual.md block 1
+066227e92e3b871b 7267f6725d573ebe book/es/learn/07-notes.md block 8
+068ce268a2957c58 b80ce660becca542 book/en/learn/23-project.md block 4, book/en/learn/23-project.md block 5
+06b20c655c1f132b 289c8af03cacaee8 book/es/learn/11-dynamics.md block 16
+06bc7724d2847ddf 3ebd5c7073e13b19 book/es/learn/14-motifs.md block 15
+06f42befdf4413a1 ddc9c59478968342 book/en/learn/20-sound.md block 19
+07a38b7146207e37 15db5afeb58b43ba book/en/learn/22-mix.md block 1
+07da21b82602151b 413e5b82bf67e2bc book/es/manual.md block 8
+0823f09703af12cd d4e29e84ec1bb1c1 book/es/learn/06-percussion.md block 3, book/pt/learn/06-percussion.md block 3
+086202d1465b13c9 82b50fccd34acb1a book/en/learn/06-percussion.md block 2
+08ab763cfe348e27 b38f89463df55e09 book/en/learn/14-motifs.md block 3
+09da1aa49409263c 685f33269df54582 book/en/manual.md block 5
+09dfb8c6ab930418 9f423b4baeb38cb6 book/pt/learn/12-repeats.md block 5
+0a42dd6483a0aed6 0758b0e69d22bd11 book/es/learn/18-timeline.md block 13
+0a876ec79d93bbd2 2b29ff025fa719b8 book/en/learn/14-motifs.md block 19
+0b20e33900912801 0305830008b8e9ba book/en/learn/10-harmony.md block 15, book/es/learn/10-harmony.md block 15, book/pt/learn/10-harmony.md block 15
+0b283ae1cd5e66a6 fdbc7af9247e387f book/en/learn/01-bars.md block 8, book/es/learn/01-bars.md block 8, book/pt/learn/01-bars.md block 8
+0c3bd9aa748672f2 d2539535b8161fe9 book/en/learn/22-mix.md block 12
+0c4eb1e6a886ea82 33428c3135c5510f book/en/learn/05-meters.md block 12
+0c7b2f5fe161fa2e ab8e09265d360ecf book/es/manual.md block 31
+0c81879c882086f4 5baf7e50abd3a53c book/en/learn/10-harmony.md block 6, book/es/learn/10-harmony.md block 6, book/pt/learn/10-harmony.md block 6
+0cb461d21784dfb2 3d6739157ba99998 book/pt/learn/22-mix.md block 10
+0d380174fba4359a a11cbf5e0be3f2f8 book/pt/learn/23-project.md block 10
+0d3c11aaa2b1f68c ee4b4fe22c65ad06 book/en/learn/04-rests.md block 4, book/es/learn/04-rests.md block 4, book/pt/learn/04-rests.md block 4
+0d414895a1789d84 fde050ff0191e235 book/pt/learn/09-chords.md block 8
+0e27234060172fea cee7b659ebbbcec2 book/en/learn/03-drums.md block 1, book/es/learn/03-drums.md block 1, book/pt/learn/03-drums.md block 1
+0e5be633c263e596 4169d0915352b299 book/en/learn/10-harmony.md block 12, book/en/learn/10-harmony.md block 16, book/es/learn/10-harmony.md block 12, book/es/learn/10-harmony.md block 16, book/pt/learn/10-harmony.md block 12, book/pt/learn/10-harmony.md block 16
+0e7963f1c4a8200c 3f5ab9a4c954a9b0 book/en/learn/00-welcome.md block 1, book/en/learn/02-dividing.md block 4, book/en/learn/02-dividing.md block 6, book/es/learn/00-welcome.md block 1, book/es/learn/02-dividing.md block 4, book/es/learn/02-dividing.md block 6, book/pt/learn/00-welcome.md block 1, book/pt/learn/02-dividing.md block 4, book/pt/learn/02-dividing.md block 6
+0ea8c88513532882 2cf49f50833d16fc book/es/learn/14-motifs.md block 8
+0ef14d891505e38b 653ecae69f8d2229 book/pt/inside.md block 1
+0f06b8d1c952c940 e9755e312da31328 book/en/learn/20-sound.md block 17
+0f13e8e07ab5b47c f928ea2d306a86dd book/es/learn/16-expression.md block 8
+0f545ef478c72154 72a94b745c0f519f book/en/learn/08-melody-rhythm.md block 11
+0f9f61b7fd81ca8e 92b65b43c57a5452 book/es/learn/08-melody-rhythm.md block 7
+10157928b3a5612d db6e34fc345c4d7f book/en/learn/17-live.md block 3
+11080c2897e9595b 76c15794bd768907 book/es/learn/17-live.md block 5
+1153980053f6e3ee 0745737a86154643 book/en/learn/18-timeline.md block 1, book/es/learn/18-timeline.md block 1, book/pt/learn/18-timeline.md block 1
+11b829947e978f56 50fd7cb3dbe93be4 book/pt/learn/11-dynamics.md block 13
+11be15b44c550c6c 258da98d704d238e book/pt/manual.md block 8
+12550fdbe4cfe84a 5209d1aba8e6ec2c book/es/learn/20-sound.md block 4
+12905565971075b0 8bf8cb47831555be book/es/learn/22-mix.md block 8
+13824dc244e19fba 62fd9a45a209ef90 book/es/learn/08-melody-rhythm.md block 9
+13c9060fc270cca1 e208cd3ccc54bd2d book/en/learn/19-chance.md block 1, book/es/learn/19-chance.md block 1, book/pt/learn/19-chance.md block 1
+13d2484bad279d6a 40bb39e2cc72dcf4 book/pt/learn/08-melody-rhythm.md block 6
+13d3e277007c1472 6efeb2deda995c78 book/pt/learn/11-dynamics.md block 14
+13e9d5c4a8c467fe 4ff5e083e1d103c5 book/pt/learn/08-melody-rhythm.md block 13, book/pt/learn/15-tempo.md block 5
+14a9f8b0326b7e68 0cbb5f7eff427d6d book/en/manual.md block 18
+14b43f6d2628be0a dfc85ab287d9a1da examples/sound.aratu
+155b7c4cae05b1d0 36ee298fad793f3d book/pt/learn/09-chords.md block 4
+1581bf2b96c5ab4f 54b98d384de2a4f1 book/en/learn/10-harmony.md block 17
+15acf1f98f038d63 0425cbdcb29dca6f book/en/learn/20-sound.md block 11
+16e54ef54e51841f 50c440aa3fef7729 book/pt/learn/05-meters.md block 12
+178424ad1f4c9c85 513c607e307882ac book/es/learn/14-motifs.md block 7, book/pt/learn/14-motifs.md block 7
+17edc70bc03e0196 b7a62193416e6a58 book/es/learn/22-mix.md block 18
+182115fb4d2cd7ee f254f8ca55a20694 book/en/learn/17-live.md block 6, book/es/learn/17-live.md block 6, book/pt/learn/17-live.md block 6
+184f19d88b24fcc7 d1356ffc8efeab7c book/en/learn/10-harmony.md block 8, book/es/learn/10-harmony.md block 8, book/pt/learn/10-harmony.md block 8
+1887ba0ec2b92a49 862fc03d0fdbf554 book/en/manual.md block 14, book/es/manual.md block 14, book/pt/manual.md block 14
+18c58d42989914bc b25ceca36e0bd1ed book/en/learn/05-meters.md block 1, book/es/learn/05-meters.md block 1, book/pt/learn/05-meters.md block 1
+18cc24a55a4a1fed b0a8cd625465f2d4 book/pt/learn/21-motion.md block 2
+190a71a42b6c40bc 674a30a0a0d911a4 book/es/learn/13-form.md block 2
+1912bb0c98a5a5f4 4fadfb696e17095c book/es/learn/09-chords.md block 5
+1978a587a2cd4b2b 9a1c11b570371b42 book/en/learn/20-sound.md block 3
+19af2854b4059e7c 66ef933b28c94105 book/en/learn/08-melody-rhythm.md block 5
+19bb44cae5fa0d62 cd7b28dd2266370e book/pt/learn/20-sound.md block 14
+19bb9e574620de68 2c59b51ac9bd7a25 book/es/learn/09-chords.md block 7
+19cfb77c1cc03cdf d9d8972a3747ec82 book/es/learn/08-melody-rhythm.md block 4
+1a63f1da33770e23 e0da8f76a8522f6b book/pt/learn/20-sound.md block 8
+1afc4deb863bf12b 1ddc77fca311cb01 book/pt/learn/21-motion.md block 3
+1b3f4647d5f4833c 595b2be660987a43 book/en/learn/03-drums.md block 2, book/es/learn/03-drums.md block 2, book/pt/learn/03-drums.md block 2
+1b41ece4fa604fd0 57023dd9aa5a15d4 book/es/learn/10-harmony.md block 22, book/pt/learn/10-harmony.md block 22
+1b84fc45efdb8cd7 002b23cbea690342 book/pt/learn/22-mix.md block 4
+1b999c84f9ac5df9 da7d1a954e9778ea book/en/learn/20-sound.md block 10
+1bac694bf303491b 0e310a521b368d28 book/en/learn/12-repeats.md block 7, book/es/learn/12-repeats.md block 7, book/pt/learn/12-repeats.md block 7
+1cb7782f3d17648a 82a9de2b6785b2df book/pt/manual.md block 18
+1cce0d88fef42573 d6eebc894c07ef79 book/pt/learn/20-sound.md block 3
+1ce44fe9375c046d 2c7611a4078a9957 book/en/learn/17-live.md block 7
+1d38a642b30a666a f625346e75e4ae8a book/es/learn/15-tempo.md block 3
+1d435aec52716747 3c927d8cc0bb6562 examples/melody.aratu
+1dc1a39bc6c16c49 75b50d41c65f3ca2 book/es/learn/22-mix.md block 17
+1e13ae70efc97f74 4c824eb0b8620c98 book/pt/learn/09-chords.md block 5
+1e89b4c63bd10361 27a00554dea59d0a book/en/learn/05-meters.md block 7, book/es/learn/05-meters.md block 7, book/pt/learn/05-meters.md block 7
+1efcb8a66c0fecd2 86af07dbf21dd766 book/pt/learn/06-percussion.md block 4
+1f1bfcd880e44aec f8e24cfb4c6eab50 book/pt/learn/06-percussion.md block 2
+1f8d5b42b09b8cfb 66ac5cfc0c6172cc book/en/learn/21-motion.md block 10
+200bdc2653f8d0c5 32e4970cd1463d4d book/pt/learn/20-sound.md block 10
+20832aed850d1d65 ba9df0a4e583df84 book/en/learn/01-bars.md block 3, book/es/learn/01-bars.md block 3, book/pt/learn/01-bars.md block 3
+2125a6d037923c59 bec0cba62face9c9 book/en/learn/20-sound.md block 18
+212856882f055c5d da0758066a621597 book/es/manual.md block 17
+213186f594ee6198 93b2b6d64be6d6ea book/en/learn/22-mix.md block 8
+2158ca8f4339797e d7dbf952f7c76aff book/es/learn/22-mix.md block 6
+21ea90c9f7c0ab72 9c0fedff4dff8931 book/en/manual.md block 8
+2236ec7c055a4760 16185599ee2d4756 book/es/learn/06-percussion.md block 8
+223e1a34ff99d856 cc6e7b7a2ec9a679 book/pt/learn/08-melody-rhythm.md block 8
+22dc179dd334f3d2 23cd12c162e76e67 book/es/learn/08-melody-rhythm.md block 14
+230e23c2b04f3a68 345a55717255cb7a book/pt/learn/15-tempo.md block 3
+23b0a6992dbc441a e3cd0fbd99d48560 book/en/learn/15-tempo.md block 10, book/es/learn/15-tempo.md block 10, book/pt/learn/15-tempo.md block 10
+23e9232af1bb6a0c 92bc4f0422e20293 book/pt/inside.md block 2
+2402ca514144a45d 3e60f9c560bb01f7 book/pt/learn/22-mix.md block 18
+2421f90b0cefd5d7 a666f01eeadc01b3 book/en/learn/10-harmony.md block 3
+245382a43e912e7e 31ece6bbf52f93c8 book/en/learn/22-mix.md block 13
+24dc26a3841df0c2 685f33269df54582 book/pt/manual.md block 5
+24f37fbd46a85418 19417fd72e683ddc book/pt/learn/18-timeline.md block 13
+24fcbddff4022087 4567f26c4c104793 book/es/manual.md block 36
+2523445dfc60126f 4afcbe82516cb188 book/pt/manual.md block 28
+2590445a6bdd9717 7ad98a2cc89cac3e book/es/learn/22-mix.md block 1
+25a580579e863bea 52d68f647b5d51ad book/en/learn/21-motion.md block 3
+25f49cf38412afd8 1dd9ecd20acf1086 book/en/learn/17-live.md block 20, book/es/learn/17-live.md block 20, book/pt/learn/17-live.md block 20
+2634246518d7f356 77c95a16e03496da book/es/learn/12-repeats.md block 6
+2662ff37578fd234 236af6dde9fd6101 book/en/learn/15-tempo.md block 7
+2673aeba1a7ca9d5 a76bc4e607e0179c book/pt/learn/14-motifs.md block 11
+26eac8e06be0bf5f 0a8cefa02689ecb8 book/en/learn/23-project.md block 8
+26f26b0b5fa3de05 50bd64dbf63e0ab7 book/en/learn/10-harmony.md block 20, book/es/learn/10-harmony.md block 20, book/pt/learn/10-harmony.md block 20
+28102a4eef82e2f5 deeeadf39a95f246 book/es/learn/08-melody-rhythm.md block 13, book/es/learn/15-tempo.md block 5
+284cb48096967aa0 88c94626294f1a41 book/es/learn/17-live.md block 16
+2884d2c924702e28 e78992eea652ba93 book/en/inside.md block 1
+29377c6939c69e72 6260b3b37599e24e book/en/learn/07-notes.md block 1
+2a3435d2ae1723c3 06e0d0c3b0254a5e book/en/learn/21-motion.md block 8
+2a729a12b09bfaf8 a2f281023bd31a6e book/en/learn/19-chance.md block 2, book/es/learn/19-chance.md block 2, book/pt/learn/19-chance.md block 2
+2adfd5d91f62392c 0745737a86154643 book/en/learn/18-timeline.md block 2, book/es/learn/18-timeline.md block 2, book/pt/learn/18-timeline.md block 2
+2b7971a0e71a8b57 c481e36a71639cd3 book/pt/learn/11-dynamics.md block 15
+2bc4b48378c0d08a b794caf3706df857 book/pt/learn/22-mix.md block 5
+2c06f9ed81c3bbc2 dad8e1f9e2a57c1a book/es/learn/08-melody-rhythm.md block 1
+2c0be0c410426d27 6cd33d1c116a9f1b book/en/learn/14-motifs.md block 4
+2c10a588dd254988 41b2497f14cbd054 book/es/learn/05-meters.md block 5
+2c607406493e1398 c89402ccdc204574 book/es/learn/14-motifs.md block 11
+2c73cd33edd4c8b9 e6fbe6dba64308e4 book/es/manual.md block 28
+2c9de96b051c277c cbf29ce484222325 book/en/learn/06-percussion.md block 15, book/es/learn/06-percussion.md block 15, book/pt/learn/06-percussion.md block 15
+2d9169569b9a541a cb4cdd06f2578d62 book/es/manual.md block 34
+2dc20caf9ce4e976 281f26671de8efd3 book/pt/learn/15-tempo.md block 11
+2ea7f159498608d4 6e3b387c933fc585 book/es/learn/09-chords.md block 8
+2f0bc7aa798c56c2 5b7d194724b43f25 book/pt/learn/15-tempo.md block 6
+2f8b1ca0fc47e192 f957ee9f5dbacc9d book/pt/learn/13-form.md block 4
+2fbd290cb99dd23b bdf01e2c273d0d8d book/en/learn/03-drums.md block 3, book/es/learn/03-drums.md block 3, book/pt/learn/03-drums.md block 3
+2fbd30187eae0bb5 4e0a0d45678b68d5 book/pt/learn/06-percussion.md block 5
+3072ecfb042c7737 e7dfff0f671d22fa book/pt/learn/20-sound.md block 7, book/pt/manual.md block 33
+3085e1177f2d454d 0c59e65e59beac01 book/pt/learn/07-notes.md block 6
+310b36634b34e264 cd3323eed3c7575a book/es/learn/09-chords.md block 6
+31202576df1183cd 5c790f9ace369190 book/en/learn/11-dynamics.md block 3, book/es/learn/11-dynamics.md block 3, book/pt/learn/11-dynamics.md block 3
+3124749db5601678 2d6d5554da82d7bb book/en/learn/13-form.md block 8
+31797ad83130cee5 c05d766fd20a3750 book/pt/learn/22-mix.md block 14
+31e66022e4aaa04d 57826966f8e9fb5b book/es/learn/20-sound.md block 10
+321193999f9e6294 7e615932ce89398f book/pt/learn/15-tempo.md block 7
+32224503048896d2 831455c0cb07b441 book/pt/learn/11-dynamics.md block 9
+3286174b8e802bb0 1dc51e1479a780c8 book/es/learn/06-percussion.md block 2
+32bef3bf40014aae fe3d1ffeb5c50189 book/es/learn/22-mix.md block 15
+336993cad130a609 32e4970cd1463d4d book/pt/learn/20-sound.md block 9
+33d81453429469ff 4b75fcaff5ee14a2 book/es/learn/23-project.md block 10
+33e8f0b7e4f01950 0b78de2b97f8297e book/en/learn/18-timeline.md block 4
+341438db375fb47b 18f3314e043aae1c book/pt/learn/17-live.md block 3
+343d7b14a3fa7258 9fa04bc9acdf4825 book/es/learn/18-timeline.md block 4
+34a8b911cf03cdcf 5c9b99b9d5de76c3 book/es/learn/13-form.md block 4
+35359726b151c847 ff58507c0264bd54 book/en/learn/06-percussion.md block 18, book/es/learn/06-percussion.md block 18, book/pt/learn/06-percussion.md block 18
+35620c66e01862d9 f332b8c244afd797 book/pt/learn/17-live.md block 18
+358cb44aa5d84fdc 05998a27d37a6698 book/pt/learn/21-motion.md block 9
+360c29c7a258bbe4 6a5a2f1222bf7fce book/pt/learn/09-chords.md block 6
+360d34cecea85bdc e755ba49eee06cde book/es/inside.md block 2
+362d9bdb6019c2c5 f10b5b4a629be9a3 book/pt/learn/18-timeline.md block 14
+364c03d728737868 bd901d4b4c592fbe book/en/learn/11-dynamics.md block 16
+37791bb3f57f782b cbf29ce484222325 book/en/learn/01-bars.md block 7, book/es/learn/01-bars.md block 7, book/pt/learn/01-bars.md block 7
+3892b5601f0fceaf cc8290019bc4c9cf examples/motifs.aratu
+38af6e1d299171ff ca4bec49b124337d book/en/learn/07-notes.md block 7
+38db412962de55b1 b6ad9b3608124397 book/en/learn/21-motion.md block 6
+395e7e1c4b1a413c cff91522c57541a0 book/es/learn/06-percussion.md block 1
+3a05dc39e35aafd9 ea89f4fe37aa5ed9 book/en/learn/16-expression.md block 4, book/es/learn/16-expression.md block 4, book/pt/learn/16-expression.md block 4
+3a14d11a506f5593 f9baa2bd691ec1b4 book/en/learn/18-timeline.md block 3, book/es/learn/18-timeline.md block 3, book/pt/learn/18-timeline.md block 3
+3a328f3e52b993fd 04f3a6d755fd21f2 examples/twelve-tone.aratu
+3b8ef3346e71b953 b76189a807b6492d examples/g-funk.aratu
+3b91de8a46a3f542 cd343ffa7a283db5 book/en/learn/14-motifs.md block 8
+3bc6dcdafeee7f9c 9a198ea4b5d22f39 book/es/learn/09-chords.md block 4
+3be47a5c35e71e45 1d293f2776b3e139 book/en/learn/20-sound.md block 1
+3bfa4e6e4396f87c bfba06f3d120caa7 book/es/manual.md block 18
+3c5e883a34ebac28 11fb02bce2a2cb48 book/pt/learn/17-live.md block 14
+3c64c16f0c37aae9 9e42aa0673cb78e4 book/pt/learn/13-form.md block 3
+3cd05930d9156f5b 44cd2732e13f9fe8 book/es/learn/21-motion.md block 5
+3d1e673d53db9a96 746d072dfc7a53cf book/pt/learn/14-motifs.md block 19
+3d44b0366e105880 cf78d5eec26bf1f6 book/pt/learn/08-melody-rhythm.md block 4
+3d4e918b9c744ffd 4509192e777db449 book/en/learn/15-tempo.md block 12
+3d5ddd30cf743856 33cba5c05b2fdbea book/en/manual.md block 2, book/es/manual.md block 2, book/pt/manual.md block 2
+3e1e806c8a2165fa f0a5d285a0275710 book/en/learn/18-timeline.md block 5
+3e4a051d1826ad69 3152ced12b17cf8b book/pt/manual.md block 31
+3e563f09ecbc2f95 6c3c0ad02af6739a book/en/learn/11-dynamics.md block 18, book/es/learn/11-dynamics.md block 18, book/pt/learn/11-dynamics.md block 18
+3eea5663cbe2fa9d a759ce93a1ead50e book/en/learn/02-dividing.md block 1, book/es/learn/02-dividing.md block 1, book/pt/learn/02-dividing.md block 1
+3ef87fa674efbacd 448bfb0135323f82 book/pt/learn/08-melody-rhythm.md block 7
+3f088fbf33a44067 69a15f4ead336571 book/en/manual.md block 32
+3f1472257a1e8772 2ffec22512d4fb8d book/es/learn/19-chance.md block 3
+4036888be400b025 6deb7fe5f7528ec1 book/pt/learn/14-motifs.md block 13
+404e27de6fcd1303 e5672dcaf326f4ed book/pt/learn/14-motifs.md block 9
+40680a9b750a49c6 02a28a1b2db77ee8 book/es/learn/13-form.md block 6
+40b2c36e3941d3b8 6a52ddacb0f2e138 book/en/manual.md block 6, book/es/manual.md block 6, book/pt/manual.md block 6
+420e07aeeb728feb 597cbf0544ee43e5 book/pt/manual.md block 10
+424aa8d33d245f59 6cf2ae15952c4eb0 book/es/learn/20-sound.md block 8
+424f38f400c5638d 95d3d59492e02902 book/en/learn/11-dynamics.md block 12, book/es/learn/11-dynamics.md block 12, book/pt/learn/11-dynamics.md block 12
+42532428c93e59c1 eaa4c30fa5ee9a3c book/en/manual.md block 29
+4364ec73b1a3fb72 33f32031e4e4619a book/pt/learn/08-melody-rhythm.md block 5
+43ea1398f012c64e 93704b362eb48cb2 book/en/learn/11-dynamics.md block 14
+4414373f9ecea438 a96c9c593554b5e7 book/pt/learn/20-sound.md block 17
+44e3d467ab7e598c fe1969b17d37e455 book/pt/learn/20-sound.md block 16
+4550dbd5fa795fbb d2539535b8161fe9 book/en/learn/22-mix.md block 11
+45a3c1825ad60e2d 31ece6bbf52f93c8 book/en/learn/22-mix.md block 14
+45cf3ee1c951a43c 225a3281e6dcba23 book/en/learn/17-live.md block 5
+45d0286382c5950d 728e3e325c70ed90 book/pt/learn/10-harmony.md block 10
+45e600a25bc8f564 5b3d25eb4b7a6625 book/es/learn/23-project.md block 7
+4604d827151bde43 10dd3921826a7586 book/es/learn/08-melody-rhythm.md block 6
+461035c39cb2a0c4 8dfc8c2e812d1865 book/es/learn/08-melody-rhythm.md block 2
+46bfa23688c5502a a566be33292fa250 book/es/learn/21-motion.md block 1
+4725313ce0650cbd 577f440ee8c24f73 book/pt/learn/19-chance.md block 3
+4790c46a248341fb b989daafcc750d5a book/es/learn/17-live.md block 8
+47bd2475dbe50a19 847ccac5a3d975bf book/en/learn/20-sound.md block 13
+4858a2d987cc8153 4a8e0a696115d9c6 book/en/learn/05-meters.md block 4, book/es/learn/05-meters.md block 4, book/pt/learn/05-meters.md block 4
+48670d105dacce61 f028ae49c0f9c56e book/pt/learn/06-percussion.md block 8
+4897b2ee797c0fa7 76c6bda5433dd1fc book/en/learn/05-meters.md block 11, book/es/learn/05-meters.md block 11, book/pt/learn/05-meters.md block 11
+48e4a08dd64feaea fe19f9258bb121b2 book/en/learn/11-dynamics.md block 5, book/es/learn/11-dynamics.md block 5, book/pt/learn/11-dynamics.md block 5
+4962ab76a8fd34d7 571d1530f59307f6 book/pt/learn/22-mix.md block 15
+49f7b073179ffb4d 056849c3784079b6 book/es/learn/14-motifs.md block 10
+4a1ea0de161928b6 91e8d16ecb8f14d7 book/en/learn/14-motifs.md block 7
+4a225261d84ead5f 6d434dc7b5b356f0 book/en/learn/16-expression.md block 6, book/es/learn/16-expression.md block 6, book/pt/learn/16-expression.md block 6
+4a4401d92c73efba 7b1630fa945623f9 book/pt/learn/14-motifs.md block 4
+4aa315d3c10cdc79 57f971b0a06f5ad5 book/en/learn/21-motion.md block 1
+4ab43a2c3b071623 ef9627989da62bfd book/en/learn/22-mix.md block 16
+4aecfcadfcea474b 958bb225adaacbc9 book/en/learn/05-meters.md block 9, book/es/learn/05-meters.md block 9, book/pt/learn/05-meters.md block 9
+4b7ded200928ecba 38fe9e3894a16d0b book/en/learn/14-motifs.md block 15
+4bfdc682950bcc56 77c1e2ff7488fd11 book/es/manual.md block 7
+4c50684915995d51 63ee829f6037012e book/en/manual.md block 17
+4c5d96438732abf5 a269f3e1ccb9a9da book/es/learn/22-mix.md block 2
+4d03e702148cb09b f0095d483fcf7db2 book/pt/learn/20-sound.md block 5
+4d93d74495308258 e85ecf602e3654df book/en/learn/19-chance.md block 3
+4d9d2b34c0bd2764 15ecd3bf0405bc66 book/en/learn/10-harmony.md block 18, book/es/learn/10-harmony.md block 18, book/pt/learn/10-harmony.md block 18
+4db2fae81dbb7e7b b41201ac36370fa6 book/en/learn/06-percussion.md block 9, book/es/learn/06-percussion.md block 9, book/pt/learn/06-percussion.md block 9
+4de22e5b6bb3115c da90b8c923e1c34b book/en/learn/16-expression.md block 2
+4e6a4bbeca410bd8 024084af1690d172 book/en/manual.md block 23, book/es/manual.md block 23, book/pt/manual.md block 23
+4eae91229fd64561 58e179b1f4a1c2f9 book/pt/learn/17-live.md block 24
+4ee880eda3c22738 44890bd987ae9f93 book/en/learn/16-expression.md block 5, book/es/learn/16-expression.md block 5, book/pt/learn/16-expression.md block 5
+4f9ef0bbaddb2bb8 baafb3baae6fd315 book/en/learn/02-dividing.md block 3, book/es/learn/02-dividing.md block 3, book/pt/learn/02-dividing.md block 3
+4fd7c450cf671827 a2a55f4455d7c37f book/en/learn/02-dividing.md block 2, book/es/learn/02-dividing.md block 2, book/pt/learn/02-dividing.md block 2
+4fed78d4a290f4c3 a8eae44b8dd2ee81 book/en/learn/14-motifs.md block 12
+4ff142efda741167 4f3bf30f9530f4ba book/en/learn/17-live.md block 11, book/es/learn/17-live.md block 11, book/pt/learn/17-live.md block 11
+5013789218adf43a e186e0613700c3ce book/es/learn/07-notes.md block 6
+5028435904666fbe be899f2d9aab8c7a book/es/learn/20-sound.md block 2
+50997b90459159b7 ccb8927d8367eab3 book/en/learn/00-welcome.md block 5, book/es/learn/00-welcome.md block 5, book/pt/learn/00-welcome.md block 5
+517ec1752f4019d1 89e2e50238495ef1 book/en/learn/15-tempo.md block 4
+529c9fcc4a93c27d c4f3d5016f05cb8e book/en/learn/09-chords.md block 5
+52a42be38ab7b817 a44b4518c69026c7 book/en/learn/05-meters.md block 5
+52a68c0b724f8a1e b87626b170fed776 book/pt/learn/21-motion.md block 10
+52b90010f5ebea58 ae866f196cf95bf1 book/pt/learn/20-sound.md block 15
+534fb74d7f1b0058 601dacc288f8d834 book/en/learn/03-drums.md block 11, book/en/learn/17-live.md block 21, book/es/learn/03-drums.md block 11, book/es/learn/17-live.md block 21, book/pt/learn/03-drums.md block 11, book/pt/learn/17-live.md block 21
+535d3f4d7f2671cc bd482f3d7c101ac4 book/en/learn/02-dividing.md block 5, book/en/learn/02-dividing.md block 8, book/en/learn/03-drums.md block 10, book/en/learn/04-rests.md block 3, book/es/learn/02-dividing.md block 5, book/es/learn/02-dividing.md block 8, book/es/learn/03-drums.md block 10, book/es/learn/04-rests.md block 3, book/pt/learn/02-dividing.md block 5, book/pt/learn/02-dividing.md block 8, book/pt/learn/03-drums.md block 10, book/pt/learn/04-rests.md block 3
+53f2a71ce75e9aa9 353991fb0b6a77f5 book/en/learn/20-sound.md block 6
+542799c025184286 83f4f1793b221528 book/en/manual.md block 28
+548853c308b8358f 5ca16c694c28cded book/es/learn/20-sound.md block 16
+54f4a932a730aaaa 81b433f517ae455b book/en/learn/22-mix.md block 5
+5513d40e69ba6ef0 e32d59554d3d5135 book/pt/learn/12-repeats.md block 6
+55508b6fe1a9c53e 62a52fef23b778e0 book/en/learn/22-mix.md block 10
+5596aacc95d4c6c8 1077a3342cc49a10 book/en/learn/15-tempo.md block 9, book/es/learn/15-tempo.md block 9, book/pt/learn/15-tempo.md block 9
+5632eb6d830e58a5 7e394ea54103b37b book/en/learn/01-bars.md block 1, book/es/learn/01-bars.md block 1, book/pt/learn/01-bars.md block 1
+563d6d0072937286 42d3881e6d724ca1 book/pt/learn/13-form.md block 1
+564c2817d72427e1 cd7b28dd2266370e book/pt/learn/20-sound.md block 13
+565611e5b050edd9 0f17d7c266db6384 book/pt/learn/21-motion.md block 1
+565971022af8e62c d80f49ef5fa2e817 book/en/learn/23-project.md block 7
+5780bf15ed27d959 c4683e5d83e68760 book/en/learn/03-drums.md block 12, book/es/learn/03-drums.md block 12, book/pt/learn/03-drums.md block 12
+57a7ec837958d17c e6ed748a3f4b2ce3 book/pt/learn/14-motifs.md block 3
+57c98fad66acbb8b e55c057d4a759ed7 book/pt/learn/12-repeats.md block 1
+583be499db68c552 839ce0f2e5c5148e book/es/learn/00-welcome.md block 6
+5852c8254f3a357d da7d1a954e9778ea book/en/learn/20-sound.md block 9
+585fcbdd04cfba60 d3bd3d6c08b69420 book/en/learn/17-live.md block 2, book/es/learn/17-live.md block 2, book/pt/learn/17-live.md block 2
+594cacd59590ee4d 2f07a5b2fef37e33 book/en/learn/17-live.md block 8
+599be90d71bc2a70 68638f59ab32702c book/en/learn/16-expression.md block 7, book/es/learn/16-expression.md block 7, book/pt/learn/16-expression.md block 7
+5a206d512bf831dc 7851a8d58305dcb1 book/en/learn/10-harmony.md block 21, book/es/learn/10-harmony.md block 21, book/pt/learn/10-harmony.md block 21
+5a4ca150817e6903 5bfadd715c4bee85 book/en/learn/00-welcome.md block 6, book/pt/learn/00-welcome.md block 6
+5a8612858f9b5801 c454fc39a9078a86 book/en/learn/03-drums.md block 8, book/es/learn/03-drums.md block 8, book/pt/learn/03-drums.md block 8
+5a89fe41577e631f 13e41a090254b124 book/en/learn/11-dynamics.md block 4
+5a9a9d6e45efd7f7 a6ee2f9427e508cd book/pt/learn/13-form.md block 8
+5accd2ba7dc6066b 8db5d968051ba41f book/en/learn/08-melody-rhythm.md block 3
+5af56d87793514d7 5eb23c36a6cde017 book/en/learn/18-timeline.md block 6
+5c0a117ac99c9021 dcb8b2f0b557973d book/en/learn/03-drums.md block 9, book/es/learn/03-drums.md block 9, book/pt/learn/03-drums.md block 9
+5c5f9d5888738d4a 05998a27d37a6698 book/pt/learn/20-sound.md block 11
+5c7e939f4c6a4a8a e57aa29b511ce981 book/en/learn/23-project.md block 9
+5d108550e7e8fc68 be9d170779f762b6 book/es/learn/15-tempo.md block 8
+5e1b1423001d6aca ffc736c884c03690 book/en/learn/13-form.md block 7
+5e3b157285258e80 e4a6b6e3495ab38b book/en/learn/15-tempo.md block 6
+5e6b8934bc330544 5cf1536ad43fb441 book/es/learn/08-melody-rhythm.md block 3
+5ee3cd551de12560 9712af11916e2f54 book/en/learn/18-timeline.md block 8, book/es/learn/18-timeline.md block 8, book/pt/learn/18-timeline.md block 8
+5f06d29a203ca4d2 6c15e2b1712472d1 book/en/learn/03-drums.md block 15, book/es/learn/03-drums.md block 15, book/pt/learn/03-drums.md block 15
+5f0a52644ec08651 6a142ba55e23f678 book/pt/learn/23-project.md block 3
+5f33b1d6a11acedc e55f053515003129 book/en/manual.md block 19
+6208b85152444b13 6a581163abc58fdb book/en/learn/22-mix.md block 2
+625a2a59390544af 9eb48797c6ebb39b book/en/learn/12-repeats.md block 5
+62e820c5e97555b7 e2202f1769d9fccd book/pt/learn/22-mix.md block 12
+633a26897cece991 5209d1aba8e6ec2c book/es/learn/20-sound.md block 5
+634fb89474c9f990 e2202f1769d9fccd book/pt/learn/22-mix.md block 11
+638809aece9be636 d4dfcbf23fccbaba book/pt/learn/17-live.md block 10
+654e46b918d712cb 087abc63101a8d97 book/pt/learn/23-project.md block 7
+65df42187f450179 d3566de23929e967 book/pt/learn/22-mix.md block 8
+664d7199f6811af8 5d0739013ae5c9b5 book/pt/learn/09-chords.md block 7
+66ac89834881a34b e2a323f56828225a book/pt/manual.md block 17
+66af373ea2d9bf00 c42185834d06e787 book/pt/learn/11-dynamics.md block 6
+66b0b81a9653c592 8a3998f92a68e214 book/en/learn/05-meters.md block 2, book/es/learn/05-meters.md block 2, book/pt/learn/05-meters.md block 2
+67663a515bb9d11f 2a2643909b05ec52 book/en/learn/10-harmony.md block 2, book/es/learn/10-harmony.md block 2, book/pt/learn/10-harmony.md block 2
+67ffc7fb6769e8da 671dee651e5da083 book/es/learn/11-dynamics.md block 2
+681d917733ed6fdd 5a7e359e91be4bd7 book/es/learn/20-sound.md block 15
+6898bb3e35a62174 2ba266d452069b70 book/pt/learn/07-notes.md block 8
+692f006f7fe9a731 a6149a81720ff121 book/es/learn/15-tempo.md block 4
+693bcaa59f31bea9 2a3cdf2d9f036fb5 book/es/manual.md block 19
+6986176dc3b0bde7 ac98fb28f7df7a69 book/en/learn/09-chords.md block 4
+6995fe600aa555c7 e606e0cf461bdd9e book/en/manual.md block 9
+69c8f5f529082b14 7c86d9f9d94a21eb book/en/manual.md block 21, book/es/manual.md block 21, book/pt/manual.md block 21
+69ccb61b425b2369 608bcda6e045e3ec book/es/learn/22-mix.md block 5
+69e8b77615616865 0425cbdcb29dca6f book/en/learn/21-motion.md block 9
+6a6cc61db2fa1de6 d7dd1774e9028099 book/en/learn/10-harmony.md block 7, book/es/learn/10-harmony.md block 7, book/pt/learn/10-harmony.md block 7
+6aa5e5c1166eee36 cbf29ce484222325 book/en/learn/01-bars.md block 5, book/es/learn/01-bars.md block 5, book/pt/learn/01-bars.md block 5
+6b014e363da7eb80 591f731d70c46513 book/pt/manual.md block 26
+6b83bc3e2f5ec546 c7d049acca51958f book/es/learn/23-project.md block 9
+6baaa78521ab617f 2b67547c6d83734a book/es/manual.md block 24
+6bd850ef7adbaf2f 5bcbf05187fc6841 book/en/learn/17-live.md block 13, book/en/learn/18-timeline.md block 11
+6c329645675ce667 8277ac64710065ac book/en/learn/06-percussion.md block 4
+6c3c5930f92d20c6 5a165e2acf48f9bd book/es/learn/07-notes.md block 3
+6d5f2d5d42e65808 7f5cf9dc4e71494d book/en/manual.md block 11, book/es/manual.md block 11, book/pt/manual.md block 11
+6db26ae4f23b9ac8 42995fcb601d307d book/en/learn/10-harmony.md block 5, book/es/learn/10-harmony.md block 5, book/pt/learn/10-harmony.md block 5
+6e074c8af1b9e18a 392cd0ea3c425e86 book/es/learn/17-live.md block 15
+6e310002be320e75 4a0adc404d7f7673 book/es/manual.md block 26
+6e85f5e6f8a7ffe2 93c2e55ebd7a8cd7 book/pt/learn/05-meters.md block 13
+6eea803bb14f7dd3 86ed1eda24ded78b book/es/learn/14-motifs.md block 14
+6ef9efa2e173aaa1 6492173d874a2a9e book/en/learn/18-timeline.md block 7, book/es/learn/18-timeline.md block 7, book/pt/learn/18-timeline.md block 7
+6efca55116d65290 7a5cb357b1831f08 book/es/learn/22-mix.md block 13
+702b07616ec274f9 9b3bea999e48c763 book/pt/learn/08-melody-rhythm.md block 9
+70767296aa43002d 44c5bfee93a08d0f book/en/learn/10-harmony.md block 1, book/es/learn/10-harmony.md block 1, book/pt/learn/10-harmony.md block 1
+709abb14d5cbae8b ef3ba83ea2f52cae book/pt/learn/16-expression.md block 2
+70e3d3f694241c75 feba988ab6f37cc0 book/pt/learn/15-tempo.md block 8
+71958062dc673647 efa6dc18e4cc9591 book/es/learn/15-tempo.md block 7
+7208ee103c7ec08b c29bd94931a2afe2 book/en/learn/17-live.md block 9, book/en/learn/17-live.md block 17, book/en/learn/17-live.md block 19, book/es/learn/17-live.md block 9, book/es/learn/17-live.md block 17, book/es/learn/17-live.md block 19, book/pt/learn/17-live.md block 9, book/pt/learn/17-live.md block 17, book/pt/learn/17-live.md block 19
+721ec3f5df2a9c98 93b2b6d64be6d6ea book/en/learn/22-mix.md block 7
+72a8dae0ba3aa379 c87ca42be057bb50 book/en/learn/18-timeline.md block 9, book/es/learn/18-timeline.md block 9, book/pt/learn/18-timeline.md block 9
+72bb56979eeec30d 0b3272efb3c432d6 book/pt/learn/20-sound.md block 1
+730385358a45e2a4 320d28ce5e109a48 book/en/manual.md block 22
+738f636539f6018f d26ae5e265e17a8e book/en/manual.md block 24
+73b929a011853195 f738c6a9a566d86a book/es/learn/20-sound.md block 18
+73e6b77cce41e992 3d6739157ba99998 book/pt/learn/22-mix.md block 9
+742e2441086799d1 20c2450fe2c9f883 book/pt/learn/21-motion.md block 6
+744a0736d4bb6092 8e1edaf4d0d29bf7 book/pt/learn/21-motion.md block 5
+7456a7464800c3b4 ddd114f71dd714d9 book/en/manual.md block 36
+751769f128e79503 e7f80264d90606fd book/pt/learn/15-tempo.md block 12
+758afadc896f1877 c5bb720310189e0f book/es/learn/10-harmony.md block 23, book/pt/learn/10-harmony.md block 23
+75fbf75426296967 97550b659eac0600 book/en/learn/23-project.md block 10
+7625b8bcd6c8d12c 3c4b1dc3ee0b3b6b book/en/learn/06-percussion.md block 14, book/es/learn/06-percussion.md block 14, book/pt/learn/06-percussion.md block 14
+76f794dde81b357e fc2182dc61df449a book/en/learn/15-tempo.md block 3
+77f1edc30b1ce7b5 b88d18c96541945f book/en/learn/06-percussion.md block 16, book/en/learn/06-percussion.md block 17, book/es/learn/06-percussion.md block 16, book/es/learn/06-percussion.md block 17, book/pt/learn/06-percussion.md block 16, book/pt/learn/06-percussion.md block 17
+781ee70ce548c78d 69470fd6b8d89af1 book/pt/learn/07-notes.md block 3
+786c6adb10f908e6 1a865dc0b49b540f book/en/learn/11-dynamics.md block 9
+788346042de95b95 57826966f8e9fb5b book/es/learn/20-sound.md block 9
+789b6c1e95fb018b 8e2a6f2e4a3c41e8 book/es/learn/20-sound.md block 19, book/pt/learn/20-sound.md block 19
+78b6c480b0ff9216 b42ef421c5d62fc3 book/es/learn/20-sound.md block 6
+79418f1066b9359b d65228be78e16d74 book/en/learn/21-motion.md block 4
+7943121d801eaa05 46ef50089b7223da book/en/learn/09-chords.md block 1, book/es/learn/09-chords.md block 1, book/pt/learn/09-chords.md block 1
+79539327125a333e 1089915d90ef7283 book/en/learn/08-melody-rhythm.md block 13, book/en/learn/15-tempo.md block 5
+799972cf3700e397 f59f892ad1db139b book/pt/learn/17-live.md block 7
+79b58fedf15288d5 4b3b01942ebd27e9 book/es/learn/10-harmony.md block 11
+79ba7451c54a2e00 ce4c26140ae05a9d book/es/learn/14-motifs.md block 9
+79de9a27cc34b240 8bf8cb47831555be book/es/learn/22-mix.md block 7
+7a2b44dcde2a127a 341fc0490772efbc book/pt/learn/22-mix.md block 3
+7aa0c720f9d43c27 d3566de23929e967 book/pt/learn/22-mix.md block 7
+7ad73d61cae19e6a 98f3376bc300362e book/pt/learn/07-notes.md block 1
+7aea47ae4d45b8a1 4bdbe336adb5d14b book/es/learn/14-motifs.md block 3
+7aed3791849a55a9 75d4a3dd2e3c637c book/pt/learn/08-melody-rhythm.md block 10
+7b9f714e9d342bc4 2624415d98796859 book/es/learn/06-percussion.md block 5
+7ba0c9f8a7eacdc2 a147cc072dd55a95 book/es/learn/20-sound.md block 13
+7bdf170c527c4909 5fd246ee1efedb2e book/en/learn/20-sound.md block 8
+7c2ea60f44f52a4f 5c99130a5d3d6dd7 book/es/learn/11-dynamics.md block 1
+7c62b72fdc6df506 df56b026e2587f30 book/es/manual.md block 27, book/pt/manual.md block 27
+7cadd47a0ef82ef9 37745fd36952386c examples/patterns.aratu
+7cb5e41f12902d0d ca8d1f292362b112 book/pt/learn/14-motifs.md block 8
+7ccb235ed2eb5339 9064cdc76380e218 book/es/learn/11-dynamics.md block 13
+7d84b9396fd834bd f512587e643169c3 book/es/learn/16-expression.md block 9
+7eb79a8771e2fc4a 847ccac5a3d975bf book/en/learn/20-sound.md block 14
+7ebf33ae7fe6fa41 abafaed7e5f7e58c book/es/learn/17-live.md block 18
+7f03bcebe15926dc 31b97b9fff39ac9f book/en/learn/11-dynamics.md block 15
+7f28dfc8810cbdd1 9e0987126dee9bb7 book/pt/learn/23-project.md block 6
+7f3c5097e67095d1 d190508d2ec424c3 book/es/learn/17-live.md block 23
+80295f8af8b63181 09dc40d0f59e1cf6 book/en/learn/14-motifs.md block 16
+80db20217974894c 09cf23d711c3828d book/en/learn/23-project.md block 6
+811566c36fb3f02b 552ad9be99e6872e book/en/manual.md block 27
+822817e09ad085df 8721f35d00243472 book/es/manual.md block 15, book/pt/manual.md block 15
+8262032192ee67cf 3daa993165378659 book/es/manual.md block 29
+828f28737ee16970 f6db20d86bb86ceb book/pt/learn/06-percussion.md block 6
+8371a0e6a2e17374 83f6c0f2f667e0aa book/pt/learn/11-dynamics.md block 2
+860ee12cc83f6315 d18b8a23c1bea1ae book/en/learn/17-live.md block 14
+8635dbbeea51281d cbf29ce484222325 book/pt/learn/06-percussion.md block 7
+86f60ff7aa1a3b5d 727c93d122565231 book/es/learn/13-form.md block 7
+870a1de54210c2b0 db4dd58fce9addcd book/es/learn/18-timeline.md block 5
+87a43fa0109f20f2 808e066f4653a1c5 book/pt/learn/07-notes.md block 7
+87ccc675452bbe0b 3b135b4d7638b4d5 book/pt/manual.md block 32
+8828eda6c2cb0faa 628910e17c8b1524 book/es/learn/08-melody-rhythm.md block 5
+897805736ce90f11 50f637f99b7a99fb book/es/learn/14-motifs.md block 19
+8a3c3f25634468a3 918efcc62c2daa45 book/pt/manual.md block 7
+8aa883bfb3c50071 7cea1ef33590ffb9 book/en/manual.md block 3, book/es/manual.md block 3, book/pt/manual.md block 3
+8ab96edca6834486 6b5ea6723d612ea8 book/en/learn/01-bars.md block 6, book/es/learn/01-bars.md block 6, book/pt/learn/01-bars.md block 6
+8addd2e7ea06f71f 881172d34ac8a60b book/en/learn/15-tempo.md block 2, book/es/learn/15-tempo.md block 2, book/pt/learn/15-tempo.md block 2
+8b5dee5be61f6c62 a68f6431cbab2c2b book/es/learn/07-notes.md block 4, book/es/learn/07-notes.md block 5
+8bebb517a717bdaf 753dcef4e1c0ae32 book/es/learn/11-dynamics.md block 15
+8c645e2cfe25258c 3c69423b14034da9 book/en/learn/06-percussion.md block 12, book/es/learn/06-percussion.md block 12, book/pt/learn/06-percussion.md block 12
+8c7b4d386fb0bc57 43854116b1f3e4ed book/es/learn/11-dynamics.md block 10
+8d0549fef3f09e87 d07cc8f4b947c90d book/es/learn/14-motifs.md block 4
+8d8f276b44725a73 00ab11ed41264a43 book/pt/learn/05-meters.md block 5
+8e1aa5ff476689a2 39ccd9c01c541f7e book/pt/learn/13-form.md block 9
+8e687b9103cbb952 bd70e253be332315 book/en/learn/11-dynamics.md block 13
+8e978e179826a167 1205dcafa516ee8e book/en/learn/03-drums.md block 5, book/es/learn/03-drums.md block 5, book/pt/learn/03-drums.md block 5
+8eca6a3fcdd4741c 86bbfccf8e79a331 examples/manguebeat.aratu
+8f98dc0ba75c7de1 94548de6964e8379 book/pt/manual.md block 34
+8fea37e7d933fef1 9659e1ff34e80bbd examples/trance.aratu
+902522356779b83a 631c902a274848c4 book/en/learn/13-form.md block 5
+9058b6206ad0b136 5f2efad62ca57154 book/pt/manual.md block 22
+90becd33fff9f653 21071584a537b759 book/en/learn/17-live.md block 10
+910f28cd68f133e8 dbee677a8db991a2 book/es/learn/21-motion.md block 7
+91d8f680bfd798fb c6c72c64b8d3307c book/en/learn/05-meters.md block 13
+91e9118b02e28d2b 8b00f7456ddf3aee book/en/learn/14-motifs.md block 17
+92473b989dc6a828 f72819f4f5ae6c01 book/en/learn/18-timeline.md block 10, book/es/learn/18-timeline.md block 10, book/pt/learn/18-timeline.md block 10
+924e88c4f0c9e3f3 2aa4321c1fc4294c book/es/learn/15-tempo.md block 6
+929e54445f0c77d4 12fe04fc42c18f5b book/en/manual.md block 31
+92c3cb3c6682c4b6 afcfad7c65f4de33 book/pt/learn/15-tempo.md block 4
+92eefd508514a8d7 0fe48654d12945b7 examples/waltz.aratu
+931410ccaf1f8ad5 1dc6c6da090a23e4 book/pt/learn/11-dynamics.md block 8
+93b8f7b30ccb6d3e 756bd7d0120ee593 book/en/learn/08-melody-rhythm.md block 6
+93d1559efed3cc3d aec20cc61978c017 book/es/learn/08-melody-rhythm.md block 12
+9418aec4209eec67 af2eb46f6ead16e2 book/es/learn/11-dynamics.md block 14
+953685eead92b94c 261f78dc9abf9497 book/pt/learn/17-live.md block 13, book/pt/learn/18-timeline.md block 11
+9558f5c7ce44897f 852150d1c9af0c7b book/es/learn/21-motion.md block 9
+959fb3da5daa59d1 4639ab9a894c2e22 book/en/learn/00-welcome.md block 4, book/es/learn/00-welcome.md block 4, book/pt/learn/00-welcome.md block 4
+9600157c70535a48 7e36e56a55a2b9dc book/pt/learn/20-sound.md block 6
+9626f91944d2f048 8f0b19df65462113 book/es/learn/12-repeats.md block 4
+969bad79c0b435d5 d3787681b9a70db6 book/en/learn/09-chords.md block 6
+96bb338e925ae4a8 30064971ddc34b33 book/es/learn/20-sound.md block 3
+96cc88c656bf1569 b1b232aa057db616 book/en/learn/03-drums.md block 7, book/es/learn/03-drums.md block 7, book/pt/learn/03-drums.md block 7
+96e6b7dd753c72f6 f2c467d8579f832f book/en/learn/23-project.md block 1, book/es/learn/23-project.md block 1, book/pt/learn/23-project.md block 1
+96f91959b68dbcb0 369524363a2d2661 book/pt/learn/08-melody-rhythm.md block 1
+9748e64d5f221711 dfdacd6705f10ff4 examples/first-piece.aratu
+974a17ac4d1794e4 33ef87fa87aae776 book/pt/learn/18-timeline.md block 5
+97b7c43871cce6fa fcb0c566073a0a16 book/en/learn/20-sound.md block 4
+97cb51f56eaa03f0 8054db859c70be16 book/en/learn/23-project.md block 3
+987fcc8fe9b337d3 ce4b92c4085d46e4 book/pt/learn/13-form.md block 6
+9892b4ab11792341 8f3651f4de805700 book/en/learn/11-dynamics.md block 17, book/es/learn/11-dynamics.md block 17, book/pt/learn/11-dynamics.md block 17
+98a068aa936d70db 7810db534b63d04f book/en/learn/11-dynamics.md block 11, book/es/learn/11-dynamics.md block 11, book/pt/learn/11-dynamics.md block 11
+98ce4257e345677c 1f3576b10d3f48d8 book/pt/learn/22-mix.md block 2
+98e072b78d0c99b5 62a52fef23b778e0 book/en/learn/22-mix.md block 9
+98f8552a722a39e3 6e23b5a829ebfd79 book/pt/manual.md block 19
+997ec2fe1d92dbc8 0d5eba8ebe09ca17 book/en/learn/20-sound.md block 7, book/en/manual.md block 33
+99f40c971f6a845c 9f7a9b55f0777683 book/en/learn/13-form.md block 3
+9a5071b885a3bb22 e4a69cabfb55bee7 book/en/manual.md block 4, book/es/manual.md block 4, book/pt/manual.md block 4
+9ac740519778bd74 795d9c649f8eed8a book/en/learn/22-mix.md block 6
+9b61e44e7355f4e3 24d382214e20f959 book/es/learn/06-percussion.md block 6
+9ba8091c1c60d163 78c48befdd51c180 book/pt/learn/17-live.md block 15
+9c50cde725007d5c 5ec9d526f89c227d book/en/manual.md block 30, book/es/manual.md block 30, book/pt/manual.md block 30
+9c6ff2432bfe4a8c 550a8674b96b1f65 book/en/learn/03-drums.md block 13, book/es/learn/03-drums.md block 13, book/pt/learn/03-drums.md block 13
+9cd4479ff5a3243a 0baaebbf77bca6d1 book/es/learn/23-project.md block 6
+9d17eaf04b0e1399 4342972c3d3f1116 book/es/learn/06-percussion.md block 4
+9dd2038ddf3036bc 3149f3c184156269 book/pt/learn/14-motifs.md block 2
+9e2a64afc7b8d4c2 f0922cc878d76074 book/es/learn/07-notes.md block 7
+9e6fbae2de2e6304 4ed5e4165095b884 book/en/learn/12-repeats.md block 1
+9e8af77955f24f82 0126a6c55b51fd57 book/es/learn/11-dynamics.md block 8
+9edd087bd7f5a5cf f9e786c59213940e book/pt/learn/17-live.md block 16
+9eed78d1fe233a9c c05d766fd20a3750 book/pt/learn/22-mix.md block 13
+9f7e5a58d1d276a8 212a91759bedc150 book/en/manual.md block 34
+9fb2494e511d08b8 a066b871fe64f959 book/pt/learn/18-timeline.md block 12
+a04d22d51ac31a3b 531a13a3f0fc570d book/es/learn/21-motion.md block 10
+a06a71d329f45d81 460ac1504f61d4c8 book/es/learn/07-notes.md block 1
+a08151e73a6df1f0 8e25526f0b2d7cb2 book/es/learn/13-form.md block 5
+a0a3084ae4bf21ec 48da484c38ad6a0a book/pt/manual.md block 1
+a13292d5e06af1c6 f0095d483fcf7db2 book/pt/learn/20-sound.md block 4
+a17318efc024b48a 571d1530f59307f6 book/pt/learn/22-mix.md block 16
+a23b96b26eb5248c f76cdfdf4ca1cd17 book/es/learn/17-live.md block 3
+a23bf0caf9040a55 dd2a4d0f126d7198 book/pt/learn/08-melody-rhythm.md block 3
+a289aa63b5d33666 ca9982a670337ac1 book/en/learn/11-dynamics.md block 2
+a2a57d6b7e316b3e 89ca18ddad7e1293 book/en/learn/07-notes.md block 4, book/en/learn/07-notes.md block 5
+a30c340d8f600eff 38784b03bdf1591e book/es/learn/22-mix.md block 10
+a377230c576b87ff fcb0c566073a0a16 book/en/learn/20-sound.md block 5
+a41757d1aa532ada d93638ce4c831818 book/pt/learn/12-repeats.md block 4
+a54bd04b99dcca45 826a232f004204ec book/en/learn/10-harmony.md block 14, book/es/learn/10-harmony.md block 14, book/pt/learn/10-harmony.md block 14
+a564b667b588cc30 752d8c7291d10cd0 book/en/learn/10-harmony.md block 10
+a58cc90b3981b541 dce8cdea9519cc0f book/es/learn/15-tempo.md block 11
+a5b304620dd3f134 1d93d3bbc4769d39 book/es/learn/22-mix.md block 12
+a63e726c9b22c329 5ab278f3de17f1a1 book/pt/learn/23-project.md block 9
+a7cef0c2131b0724 c2a594385f9ec148 book/es/learn/11-dynamics.md block 4
+a8e0646965a3bfb7 b66a4fedf4347364 book/en/learn/08-melody-rhythm.md block 14
+a934a6b6676a465c cbf29ce484222325 book/en/learn/05-meters.md block 8, book/es/learn/05-meters.md block 8, book/pt/learn/05-meters.md block 8
+aa54e00906672578 3cfdf5f999f71b89 book/en/learn/11-dynamics.md block 10
+ab18ecfc302c580d 05dda563dea32d02 book/pt/learn/08-melody-rhythm.md block 2
+ab45c189260921b9 0f99eb1c0058604f book/pt/manual.md block 9
+ab7bade104941892 91de4e5d32a02fb5 book/es/learn/10-harmony.md block 3, book/pt/learn/10-harmony.md block 3
+ab9034cc1d535495 d2bc9efd6dd133e8 book/en/learn/14-motifs.md block 6
+ab93b95e52044107 a0e479533429146f book/pt/learn/16-expression.md block 8
+abfd82a9dcb289d2 e65c1118172aca89 book/es/manual.md block 10
+ac0eac9f941e5c2e 46d416dc6f14d2fe book/en/learn/01-bars.md block 4, book/es/learn/01-bars.md block 4, book/pt/learn/01-bars.md block 4
+ac2bf2157c4cc864 965f189b488acd5a book/es/manual.md block 22
+ac3439546300f6db 9297c2d211b1c71e book/es/learn/14-motifs.md block 6
+ac970cf4d4c92fb8 a56aecb1a7db6fef book/es/learn/20-sound.md block 17
+ad56abf5eed7925c 9e3748b5536cccc0 book/es/learn/10-harmony.md block 17, book/pt/learn/10-harmony.md block 17
+ad96fb8b228b4df7 b17874c90df04161 book/pt/learn/21-motion.md block 7
+addac3f039e06d86 5cfb194c0242324b book/en/learn/02-dividing.md block 7, book/es/learn/02-dividing.md block 7, book/pt/learn/02-dividing.md block 7
+ae10eafd96c7c34f fe3d1ffeb5c50189 book/es/learn/22-mix.md block 16
+ae2744f6475e0782 5ed0ebeec52e2b4f book/pt/learn/07-notes.md block 2
+ae9f89ef00b8e7a7 f1ac063362798009 book/en/learn/14-motifs.md block 14
+aed6adef8614ee44 d7e99a34aa6d92aa book/en/learn/09-chords.md block 2, book/es/learn/09-chords.md block 2, book/pt/learn/09-chords.md block 2
+aef3f3e4e7fb0afd ae912fbf0fd5b38e book/pt/learn/14-motifs.md block 5
+afdba8ecfb3fa23f dc8b1b86323cd3ab book/en/learn/17-live.md block 23
+b0208917f229341d 3651fa1baade274b book/en/learn/16-expression.md block 1, book/es/learn/16-expression.md block 1, book/pt/learn/16-expression.md block 1
+b0945f3ca6d0f6e9 a5ced294be22c952 book/pt/learn/21-motion.md block 4
+b1a41cf04e65e561 cbf29ce484222325 book/en/learn/05-meters.md block 6, book/es/learn/05-meters.md block 6, book/pt/learn/05-meters.md block 6
+b2cb38cf4809d843 5564b4f47dc7c335 book/en/learn/17-live.md block 1, book/es/learn/17-live.md block 1, book/pt/learn/17-live.md block 1
+b305725002940ec8 07628eac03f80f03 book/en/learn/05-meters.md block 3, book/es/learn/05-meters.md block 3, book/pt/learn/05-meters.md block 3
+b33fe9876920c524 9d569c19f1f1d6df book/en/learn/06-percussion.md block 1
+b435727c9929258a 81be3f1329c422c7 book/es/learn/15-tempo.md block 12
+b457e2066b71953b 964f76fe7b88996a book/en/learn/13-form.md block 2
+b4748114b3f3c177 46520ad603c204a3 book/pt/learn/23-project.md block 4, book/pt/learn/23-project.md block 5
+b4e5cddbb1992545 a7b279c700e477fb examples/sweeps.aratu
+b5b0594b09a50d71 57c8b20cfec85dc3 book/en/learn/07-notes.md block 3
+b6119fde309959e6 ccffa5159155a9f3 book/en/learn/23-project.md block 2, book/es/learn/23-project.md block 2, book/pt/learn/23-project.md block 2
+b6ad5d59f57c7996 3ff4600b95a0a939 book/en/learn/11-dynamics.md block 7
+b6d0c946a2f60c11 00cc8804336af61e book/es/learn/07-notes.md block 2
+b6fe2297b2041a5c b304ee9d216cb983 book/en/learn/07-notes.md block 8
+b703ec36f3aa6f21 0ac7b362bab26d57 book/en/learn/20-sound.md block 16
+b733ef24b03cd95b 40c1e71dbe0e6dcb book/en/learn/10-harmony.md block 13, book/es/learn/10-harmony.md block 13, book/pt/learn/10-harmony.md block 13
+b7c7f2560bdbf616 2493928af5fc5750 book/es/learn/17-live.md block 7
+b840ef12fe72e517 3a4fc98a8b5a8d49 book/pt/manual.md block 36
+b8d7b44fd6644ca5 9aaf1c1b1b8b0787 book/en/learn/08-melody-rhythm.md block 4
+b8e4c95c02fb46b4 a4de5242914f5c7e book/en/learn/08-melody-rhythm.md block 12
+b931299fde45076d 7b151ea28ebfec4d book/en/learn/12-repeats.md block 2, book/es/learn/12-repeats.md block 2, book/pt/learn/12-repeats.md block 2
+b95302712cb5a42d 8c37cc4ea84eafd7 book/pt/learn/13-form.md block 2
+b96d0edf25795186 53b8a4660e2f4c62 book/pt/learn/13-form.md block 7
+b977420064a1dc74 830f07adfbc50518 book/es/learn/22-mix.md block 3
+b98e80ea2737e576 e05ebd48b61efeb2 book/en/learn/08-melody-rhythm.md block 9
+b9d5e5ccc64ea860 06977e0045856080 examples/chance.aratu
+b9f3b9660dfeb588 58c15a600585524f book/en/learn/14-motifs.md block 1
+ba1071aa9f922246 0a609932520e0db5 book/en/manual.md block 16, book/es/manual.md block 16, book/pt/manual.md block 16
+bab4fcc9376ecc4b 9b054f4ec3f45259 book/pt/learn/17-live.md block 8
+bb574baaa9207555 e4bc1853677f1ceb book/en/learn/12-repeats.md block 6
+bc34d8e09d6f732b cbf29ce484222325 book/en/manual.md block 35
+bcab4b314bdfbe6e 4f582a6d13c74d4c book/en/learn/12-repeats.md block 4
+bcbfd3b5648669f7 d09ebee239e8840f book/en/learn/18-timeline.md block 12
+bcf50ac3e94b1ebc bcf1173515e1512b book/pt/learn/22-mix.md block 1
+bd2e4a7eaeeed5ed 93cd300aacd18835 book/es/manual.md block 32
+bd40bc979adfb775 01a644eedbac7290 book/en/learn/10-harmony.md block 22
+bd8e1ee50c2e6a2e d73de031a4e25981 book/en/manual.md block 15
+bda5ca7e4f93ceee 8cf023eed0d97a3e book/en/learn/08-melody-rhythm.md block 7
+be7bad51174fd9ab 7707fc9f06e232ac book/es/learn/21-motion.md block 4
+be9452c16d3d9502 5982e52a4785e7a2 book/en/learn/01-bars.md block 2, book/es/learn/01-bars.md block 2, book/pt/learn/01-bars.md block 2
+bec965508defcc7a 70714a76e86f59ac book/en/learn/07-notes.md block 6
+bf3a0bdab27b3931 53e199095a1cc879 book/pt/learn/10-harmony.md block 11
+bffaedf62ab47dd7 4d1ceb80fc50b357 book/en/learn/21-motion.md block 7
+c015fd31e4645380 27f3a54b8bb93826 book/es/learn/20-sound.md block 7, book/es/manual.md block 33
+c07f2e606f5c5557 3753fa95c99ffa22 book/es/learn/08-melody-rhythm.md block 8
+c09362cc06e4da54 cbf29ce484222325 book/es/learn/06-percussion.md block 7
+c0a4605e98ff2dae 67d24eef0aff6094 book/es/learn/18-timeline.md block 12
+c15b2bab375a5ca5 232e508a18cbd320 book/es/manual.md block 12
+c1647176a6bde83f f88bf5727f1ac10b book/pt/learn/08-melody-rhythm.md block 12
+c16e2654378d54f1 cbf29ce484222325 book/en/learn/00-welcome.md block 3, book/es/learn/00-welcome.md block 3, book/pt/learn/00-welcome.md block 3
+c1f15fe9216f2f2e 2af84abba6a474c3 book/pt/learn/17-live.md block 5
+c222df235dd4af8b b2d3bfecc462374e book/en/learn/14-motifs.md block 5
+c25fe7629c9f4717 6d5188358aec5e73 book/en/manual.md block 26
+c292988f964db7f1 72413194b647f261 book/es/learn/08-melody-rhythm.md block 11
+c2e39506f9beb4b4 fb69e22c4ee26623 book/en/learn/10-harmony.md block 11
+c2ed490b49c6753b 61d64742f2ff3810 book/en/learn/20-sound.md block 20
+c34fb3465548658b 6dc49c53927884df book/en/learn/15-tempo.md block 1, book/es/learn/15-tempo.md block 1, book/pt/learn/15-tempo.md block 1
+c3ccc8c75842337a 8ae297a704c1fe49 book/es/learn/18-timeline.md block 14
+c3d9f4b0cd05da5c 6ba4d9e1dfc7b503 book/en/learn/02-dividing.md block 9, book/es/learn/02-dividing.md block 9, book/pt/learn/02-dividing.md block 9
+c3d9fb40f65f89bc ebf404462be4887c book/es/learn/20-sound.md block 20, book/pt/learn/20-sound.md block 20
+c3f74634f3f31c5c 088f01c872f6ec3d book/en/learn/06-percussion.md block 11, book/es/learn/06-percussion.md block 11, book/pt/learn/06-percussion.md block 11
+c3f8cd7d62e5d506 c40875fd85f3eda4 book/en/learn/06-percussion.md block 6
+c49de4d8556387c2 547d1ba7d49f9ed9 book/pt/learn/18-timeline.md block 6
+c4f23a8908794aa1 a8dd3bc6b5e3485f book/pt/learn/11-dynamics.md block 7
+c4f3f0939ade8693 e356e0591be3d2af book/en/learn/13-form.md block 1
+c652f90b9de9b87c 89100b8f088a7da1 book/es/learn/08-melody-rhythm.md block 10
+c6de7f6ca7e55938 8ae2e421c7bfecfb book/es/learn/13-form.md block 9
+c72765a030ec99f4 330c64ff7787ceab examples/setlist.aratu
+c72fe7b217be3cda 01d38ee3b28f1e7a book/es/learn/17-live.md block 13, book/es/learn/18-timeline.md block 11
+c77b65cc1ecb74ba 3cd034ac40b47d4c book/en/learn/10-harmony.md block 23
+c77f2a1149a15ffe cae4e199e341c1e9 book/es/inside.md block 1
+c89f649c13391c14 1c0263034ac7053b book/en/learn/08-melody-rhythm.md block 1
+c8e5ec04364914e2 ece92660b7642d7d book/en/learn/09-chords.md block 10
+c90b1cea342c4092 ae966458cfa4b618 book/es/learn/21-motion.md block 8
+c94b0cc2856cb153 915c49460f28709d book/pt/learn/09-chords.md block 9
+c975462f4bb8501d 1aa0e061d609a547 book/es/learn/14-motifs.md block 13
+c98af8ac1dcdef5e 732782b7f1b08f90 book/en/learn/16-expression.md block 8
+c98e73adeece13d5 281440030045c960 book/pt/manual.md block 12
+c9d070d9b6da45fe 1930ad0b82af7036 book/en/learn/16-expression.md block 9
+ca11d633962c7163 475f108e2fef5c5f book/es/learn/09-chords.md block 9
+ca2072fe360b3dfe d8c6ce064fb4d559 book/pt/learn/18-timeline.md block 4
+ca5e73b0df44d343 d1be125864cde502 book/pt/learn/22-mix.md block 6
+ca68294b38250f29 498eb181ee433f67 examples/drum-and-bass.aratu
+ca746551f22dd440 ff136f83ba42c5c9 book/en/learn/06-percussion.md block 8
+cb9324ba91678fed 59366822422a511d book/pt/learn/11-dynamics.md block 1
+cbb345bd5085895a 9069d5d2fac34673 book/es/learn/17-live.md block 14
+cc9bd0d8eee7dc6e f1070f35030945c7 book/en/learn/06-percussion.md block 5
+cc9e6847e6621c63 53115e6ac0e4ca3d book/en/learn/17-live.md block 24
+ccb789a06c7fea4a 9b3385354415009f book/en/manual.md block 13, book/es/manual.md block 13, book/pt/manual.md block 13
+cd4644c66b593e19 24a12756421f633b book/en/learn/11-dynamics.md block 1
+cd50d4e6e2336324 0b89f56c9039f5e3 book/en/learn/20-sound.md block 15
+cd95511973396489 7a5cb357b1831f08 book/es/learn/22-mix.md block 14
+ce1914c771b982bc 0e90caf60826e245 book/en/learn/22-mix.md block 4
+ce1aafbc99596bee 47d860709e08de5d book/en/learn/22-mix.md block 18
+cee80987fe98e624 139d6f7a35b24012 book/en/learn/18-timeline.md block 14
+cfe459d95d6b1e58 b2519d960a561503 book/en/learn/08-melody-rhythm.md block 10
+d059227ecc107600 414f5e8d55ccefd1 book/es/learn/11-dynamics.md block 7
+d0a6ebeea38ae9cd bf77e22cef74d67e book/pt/manual.md block 24
+d0fdb15a9a26d64c 50e96f2b9b5f60ee book/en/learn/17-live.md block 22, book/es/learn/17-live.md block 22, book/pt/learn/17-live.md block 22
+d15b22342f826fec 0cf0ef73ac79e14d book/es/learn/14-motifs.md block 1
+d2ca7936addc6d98 42c2e037620a3dcb book/en/learn/14-motifs.md block 13
+d2e1b181180b69a0 a6238d7c7f2b2ca0 book/es/learn/14-motifs.md block 18
+d2f12690691e2ad2 3caf5e04c83470ae book/en/learn/04-rests.md block 5, book/es/learn/04-rests.md block 5, book/pt/learn/04-rests.md block 5
+d2f6327d60ec25aa 5d37f68e3dd8b905 book/es/learn/14-motifs.md block 17, book/pt/learn/14-motifs.md block 17
+d3d1a948139841ee 4446990ca3374267 book/en/learn/11-dynamics.md block 8
+d3e0c8317668fa16 2990062d21e5f9b1 book/en/manual.md block 1
+d413683cba609734 cbf29ce484222325 book/en/learn/06-percussion.md block 7
+d4380564f5a9e805 1bc88d49644bd25d book/en/learn/17-live.md block 15
+d46a3b156773afa7 a147cc072dd55a95 book/es/learn/20-sound.md block 14
+d4c40e34d879605e 06ae8f0708698b2b book/en/inside.md block 2
+d51b9dc68ea36a76 3954d948627b9813 book/pt/learn/22-mix.md block 17
+d56e8913af75884a f9ab5c9a449b00e5 book/en/learn/04-rests.md block 2, book/es/learn/04-rests.md block 2, book/pt/learn/04-rests.md block 2
+d5b9cbc790a7646e f77105a91d3dddf4 book/en/manual.md block 12
+d6578167e5ca671a 72d09145096e355a book/es/learn/21-motion.md block 6
+d668566cd1e946cc 82686c44de5ded62 book/es/learn/21-motion.md block 3
+d67e66e9cfcf090d a67ba272ed5a78bd book/es/learn/20-sound.md block 1
+d6b3f0e05bf80e00 0b47bb9c6da9a1c0 book/es/learn/17-live.md block 10
+d7637ec527417270 de5434d060c4e65b examples/form.aratu
+d77897865f8cee9a e10f3adfdce79ddc book/pt/learn/23-project.md block 8
+d79f7cf18b92dd3c 154cc22e60121174 book/es/learn/10-harmony.md block 10
+d7a0dac40bc634f2 5f131c82a95df70f book/en/learn/08-melody-rhythm.md block 2
+d8824303011ea5f1 ec9e73b1c04f2e21 book/en/learn/14-motifs.md block 10
+d8f6a82ed50ba59b 0113f423653199fd book/en/inside.md block 3, book/es/inside.md block 3, book/pt/inside.md block 3
+d9ee051786ebdfda b5d0f94467612dfc book/en/learn/10-harmony.md block 9
+da0535fc05ebb50b e043a08d5dfc35eb book/en/learn/08-melody-rhythm.md block 8
+da51b2cb01771a4e f332b8c244afd797 book/en/learn/17-live.md block 18
+dade294b2059abeb f90107538f4cfe1a book/en/learn/14-motifs.md block 18
+db12d3a35f39e46f 41dd7b8419d2569a book/es/learn/11-dynamics.md block 9
+db3c21a1e553b34d 56c5dc1d8ac1b448 book/en/learn/00-welcome.md block 2, book/es/learn/00-welcome.md block 2, book/pt/learn/00-welcome.md block 2
+dbfcec6497eaa8b9 1d93d3bbc4769d39 book/es/learn/22-mix.md block 11
+dd2e9c7cda1c530c cbf29ce484222325 book/en/learn/03-drums.md block 14, book/es/learn/03-drums.md block 14, book/pt/learn/03-drums.md block 14
+dd974e3836818507 b508f4703866ca34 book/en/learn/04-rests.md block 6, book/es/learn/04-rests.md block 6, book/pt/learn/04-rests.md block 6
+ddac969ece2e067b 4b2862a0b93c352e book/pt/learn/08-melody-rhythm.md block 11
+de5e72f3e3b5d64b 21916507fef30a92 book/en/learn/03-drums.md block 6
+deb0c5fc7c76f07b b8d9fa4efebead2f book/pt/learn/14-motifs.md block 14
+decf5b9dddf434ef 1a4b4173f57ba137 book/pt/learn/14-motifs.md block 18
+df0cc0a8968b1766 34ad2a5d23a0db8e book/en/learn/18-timeline.md block 13
+df38807a2656c90d 22ba93adf2af2277 book/en/learn/21-motion.md block 2
+dfa454512817261c d0a562094e7f630e book/en/learn/13-form.md block 9
+dfeb01cf6ea5222d 804abee41351652c book/pt/learn/06-percussion.md block 1
+e1b39d815c2d4347 69fed679cf756931 book/pt/learn/14-motifs.md block 15
+e20f0cfb9513d026 4c743b6ef522587c book/es/learn/14-motifs.md block 5
+e221eb34a0dbfba5 cfa7d7477f13b320 book/en/learn/06-percussion.md block 3
+e2df5318a4485d2d cd16e55c20a0ce61 book/es/learn/09-chords.md block 10
+e3a3073475b6236c 808a23b764931d2e book/en/learn/14-motifs.md block 11
+e3f186e4b893c9b2 59f411ace028a92c book/en/learn/21-motion.md block 5
+e4375465689c3b2f 30e119d822c40aa7 book/en/manual.md block 20, book/es/manual.md block 20, book/pt/manual.md block 20
+e4b2aed638710239 5302dd84995ede9a book/en/learn/06-percussion.md block 10, book/es/learn/06-percussion.md block 10, book/pt/learn/06-percussion.md block 10
+e4b5e47d6b188154 e2802218bc14bd75 book/es/learn/14-motifs.md block 16, book/pt/learn/14-motifs.md block 16
+e504f83f40ce3e9f 5ea9f33dec94dad5 book/en/learn/20-sound.md block 12
+e552d7cd5cbad38e 33141716227a0677 book/es/learn/17-live.md block 24
+e5e29b25da94bc86 140c10fcd83ded1e book/pt/learn/11-dynamics.md block 4
+e6a9762cc91ab4c4 000b8195a3d6e77f book/es/learn/13-form.md block 8
+e6e453785b2131ca 04aae8d47ca2a2c9 book/pt/learn/16-expression.md block 9
+e6ec0c64c62039f4 30e861460dde2ac9 book/pt/learn/11-dynamics.md block 10
+e787baed7939c28c c3f3eaa64eacb9f5 book/pt/learn/07-notes.md block 4, book/pt/learn/07-notes.md block 5
+e7fbb02b1ccc05db 22466538e799cfd4 book/en/learn/12-repeats.md block 3, book/en/learn/12-repeats.md block 8, book/es/learn/12-repeats.md block 3, book/es/learn/12-repeats.md block 8, book/pt/learn/12-repeats.md block 3, book/pt/learn/12-repeats.md block 8
+e8a0052cdd0044e7 ddb5cd2c9b503edf book/pt/learn/09-chords.md block 3
+e90a7950bfb719d1 67961f4a32809770 examples/chamber.aratu
+e95ad2321411ee76 a5cc837b27d8759f book/pt/learn/13-form.md block 5
+e97e4e2d8fb2fcf1 0dacd57fc2852f50 book/en/learn/03-drums.md block 4, book/es/learn/03-drums.md block 4, book/pt/learn/03-drums.md block 4
+e9857d132d6422d0 770f0297c61e4e64 book/es/learn/21-motion.md block 2
+e9fd7ca13a19a491 3e30d7a7d0a29872 book/en/learn/17-live.md block 12, book/es/learn/17-live.md block 12, book/pt/learn/17-live.md block 12
+ea261debbcef779f 6c6b368eb5b5513d book/en/learn/13-form.md block 6
+eaa739a97e6ad082 ef9627989da62bfd book/en/learn/22-mix.md block 15
+eb10de8bff887850 01e74cf5930b7c10 book/pt/learn/14-motifs.md block 10
+eba53f26cfc9d51d d29aee4aac021dbe book/es/learn/13-form.md block 3
+ebd771bac9999177 926feeccb94d779c book/es/learn/23-project.md block 8
+ec8871ec4f10346e 35941ccf1998ac21 book/en/manual.md block 7
+eccfbc660e15e708 d00a1ecbe565076e book/es/learn/05-meters.md block 12
+ed6677f298bf875d 6d6774e0b8052caf book/pt/learn/09-chords.md block 10
+ee33aad2c43fcd16 aa9f5aca5aaf62c2 book/pt/learn/20-sound.md block 18
+ef0ab57ac5fc1566 d6aa79f3a05a525a book/es/learn/13-form.md block 1
+ef575fa2505a9b69 4e53fd1a367c3a51 book/es/learn/11-dynamics.md block 6
+efb1eb23e7e0f978 1239320728813d37 book/pt/learn/20-sound.md block 2
+efda5d88c0437cef a39345972a3db5bb book/en/learn/14-motifs.md block 2
+efe7a4288a95dc48 2be30206fb6ee338 book/en/learn/10-harmony.md block 4, book/es/learn/10-harmony.md block 4, book/pt/learn/10-harmony.md block 4
+f12690099d0ea8e4 cbf29ce484222325 book/en/learn/05-meters.md block 10, book/es/learn/05-meters.md block 10, book/pt/learn/05-meters.md block 10
+f1a32dc5448c8a1a da58da66dcee6da0 book/pt/learn/17-live.md block 4
+f1bf0c40d8aa7747 63158c3dca106807 book/pt/learn/14-motifs.md block 6
+f352509e90e67dc5 ed954dc2f4251b66 book/en/manual.md block 25, book/es/manual.md block 25, book/pt/manual.md block 25
+f3de42954c0ab34f 2cecab6fd171fb45 book/es/learn/14-motifs.md block 2
+f3ed094a7228b396 f9d4807882987040 book/en/learn/07-notes.md block 2
+f4fa6e52e18e184c 2f4f25e69acaff30 book/en/learn/17-live.md block 4
+f5c0d0802575c0fd 38784b03bdf1591e book/es/learn/22-mix.md block 9
+f5c0df3c01d113a6 9c78e093352ab474 book/pt/learn/20-sound.md block 12
+f63fd22cb32ac560 3820e853a54ddc6a book/en/learn/15-tempo.md block 8
+f6423a1d757ca063 ec85398e4fbacd11 book/pt/learn/21-motion.md block 8
+f74e286fbe5dbcbd b760975a8c4d936c book/es/learn/18-timeline.md block 6
+f7e6d266b51b7bf9 685f33269df54582 book/es/manual.md block 5
+f8013ecedbcfb5d0 a6b89a4d7e6c4a97 book/en/learn/16-expression.md block 3, book/es/learn/16-expression.md block 3, book/pt/learn/16-expression.md block 3
+f89a3082ba7b3778 60d75518d77bbc09 book/es/learn/17-live.md block 4
+f8a5592330035111 6afb06cf793ad56d book/en/manual.md block 10
+f8ad490be6a31050 2134ea1679405263 book/es/learn/23-project.md block 4, book/es/learn/23-project.md block 5
+f8dccb99e4a283b2 43d5aa4ddefc535d book/es/learn/14-motifs.md block 12
+f8fc8eb18c853990 b685f30789a997a1 book/en/learn/19-chance.md block 4, book/es/learn/19-chance.md block 4, book/pt/learn/19-chance.md block 4
+f91c77b9099251bc cbf29ce484222325 book/en/learn/06-percussion.md block 13, book/es/learn/06-percussion.md block 13, book/pt/learn/06-percussion.md block 13
+f9366c3a96608d85 6fd9adf92b51bdc2 book/pt/learn/08-melody-rhythm.md block 14
+f937ced0b196a0cd 659eeb24cfb8984c book/es/learn/22-mix.md block 4
+f9cf8804a3f9e8ce 728d409df4840497 book/en/learn/11-dynamics.md block 6
+f9f055ed78d4d920 5419d3362e36988c book/es/manual.md block 9
+fa42b58068553441 e43a1a8685c6bec3 book/es/learn/12-repeats.md block 1
+fab5824cf7af14fa e316d5599f5a5cc6 book/es/learn/23-project.md block 3
+fadaa2dd75ed1854 269ccedb3563ac39 book/es/learn/12-repeats.md block 5
+fcaaaa56c743cf91 fc6237bc72c15863 book/en/learn/22-mix.md block 17
+fcade1dda2bd4c1d 8ee206904affaacf book/en/learn/22-mix.md block 3
+fd504a43ad4f0fc7 a2563cac87d2f7eb book/en/learn/14-motifs.md block 9
+fd9f984e3779baae c1b8cfd8abaec88b book/pt/learn/17-live.md block 23
+fddd7c5495cea84c 2a6dd859ca53d9bb book/en/learn/09-chords.md block 9
+fe7a1355474d2a69 03af284b0e5e90cb book/en/learn/17-live.md block 16
+febabfef521b75e3 747476ef95d9f122 book/en/learn/13-form.md block 4
+fee4f2715330cd0d 852150d1c9af0c7b book/es/learn/20-sound.md block 11
+ff4105820048fd7f 52b72b82d5032207 book/en/learn/09-chords.md block 7

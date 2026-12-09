@@ -2115,3 +2115,50 @@ errors; `every … play a x2, b` and `once`; `| temas.random |`; `density
 0.5`, `transpose -1.5`, `rotate 1.5`); then phase 1 itself, with a book
 chapter "Valores e contas" in the three languages and the golden events
 proving that every example and book block plays bit for bit as before.
+
+## The key of chance, and the bugs of the review (9 December 2026)
+
+The first of the three pull requests agreed above.
+
+**Chance keyed by place, not by text.** A chance draw (`?`, `?30%`,
+`{a|b}`, `density`) was keyed by the seed, the line, the bar and the
+symbol's byte offset in the whole text, so a comment, a longer line above
+or a space changed an improvisation. It is now keyed by the seed, the line
+(its name, as before), the bar, the bar's place in the line's round and the
+symbol's place in the bar (its beat and fraction, and how deep in groups and
+choices it sits). Comments, spaces, other lines and where `seed` is written
+no longer change anything; a different seed still does
+(`tests/review.rs`). A side effect: a line played twice in one bar
+(`fast 2`) now draws each half apart, where both halves drew alike.
+
+**What changed, once.** Every piece with chance improvises differently from
+before, with the same seed. The record of events (`tests/golden.rs`, all
+examples and every book block, bars 0 to 64) changed for these and no
+others: `examples/chance.aratu`; manual chapter 16 (blocks 30 and 31) and
+lesson 19 (blocks 1 to 4), in Portuguese, Spanish and English. A list drawn
+with `temas.random` chooses as before (its draw was already keyed by the
+round).
+
+**The silent bugs, decided:**
+
+- `every N bars: play a x2, b` plays the whole phrase, ending at the end of
+  each group (or starting at its start with `first`); before, only `a`
+  played, once. `once` after `every` is an error, since `every` plays it
+  once each time already.
+- A motif, row or list named like a note (`e`, `sol`, `sib`, `dó4`) is an
+  error: it hid the note wherever the name was written.
+- Two patterns, or two sections, with the same name are an error; they
+  were merged in silence.
+- `| temas.random |` alone between bar lines is the same as
+  `temas.random`. With other bars or beats it is an error that says why
+  (a draw takes the whole line) and how (`| temas.2 |`), and `temas.all`
+  sharing a bar gets its own message; the message that refused `.random`
+  while offering it is gone.
+- `transpose` and `rotate` take whole numbers: `transpose -1.5` was cut to
+  `-1` in silence and is now an error that offers `-1` and `-2`.
+  `density` keeps counting percent with or without `%`; a number between 0
+  and 1 without `%` is an error, since `density 0.5` kept half a percent
+  of the hits; `density 0.5%` says it on purpose.
+
+The manual says each of these in its three languages (chapters 13, 14 and
+16).

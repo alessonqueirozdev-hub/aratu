@@ -610,7 +610,11 @@ now: add crash once          // un platillo encima, una vez
 
 El patrón que estaba sonando sigue contando sus compases mientras tanto, así
 que `play groove x3, fill` no pierde su lugar en la frase. Con `every`, el
-patrón ya suena una vez en cada vuelta.
+patrón ya suena una vez en cada vuelta, por eso `once` no va con `every`; y
+también vale una frase entera: `every 8 bars: play fill x2, crash` toca los
+dos redobles y el platillo en los tres últimos compases de cada ocho (con
+patrones de un compás).
+Dos patrones, o dos secciones, con el mismo nombre son un error.
 
 ## 14. Motivos, series, listas y transformaciones
 
@@ -641,6 +645,9 @@ melodia = | riff riff+1 riff.inv riff.retro |
 
 Una nota fuera de la escala, transpuesta por grados, guarda la distancia a
 la nota de la escala que tiene debajo: do# un grado arriba es re#.
+
+Un motivo, una serie o una lista no puede llamarse como una nota (`mi`,
+`e`, `sol4`, `sib`): la nota dejaría de sonar donde aparece el nombre.
 
 ### Series dodecafónicas
 
@@ -686,7 +693,9 @@ cursor.
 Cada compás de una línea también puede ser una melodía de la lista:
 `bajo = | temas.1 | temas.3 | temas.2 |`, mezclada con compases escritos si
 quieres, y `temas.all` en lugar de un compás pone todas, en orden. Una lista
-que se nombra a sí misma se detiene, con un mensaje.
+que se nombra a sí misma se detiene, con un mensaje. `| temas.random |` es
+lo mismo que `temas.random`: como sortea la línea entera, no la comparte
+con otros compases.
 
 ### Transformaciones
 
@@ -712,7 +721,10 @@ Los nombres son los mismos de los motivos y las series: `.inv` o
 acepta escribir `3st`, como en los motivos. `fast` y `slow` llevan números
 enteros y se multiplican: `augment` es `slow 2`, `diminish` es `fast 2`, y
 `fast 2` con `slow 2` toca la línea como se escribió. `echo` lleva una
-duración, como `over`.
+duración, como `over`. `rotate` y `transpose` llevan números enteros.
+`density` cuenta por ciento, con o sin `%` (`density 50`); un número menor
+que 1 necesita el `%` (`density 0.5%`), porque casi siempre se quiso decir
+`50%`.
 
 ```aratu
 melodia = | do4 re mi sol | la sol mi re |
@@ -884,7 +896,8 @@ hh   = {cc|co} cc cc cc
 pero a partir de una semilla fija, así que la misma pieza improvisa igual
 cada vez que se toca desde el principio. `seed 7` elige otra improvisación;
 `seed random` hace cada presentación distinta. Cambiar una línea no cambia
-la improvisación de las otras.
+la improvisación de las otras, ni tampoco un comentario, un espacio o el
+lugar del `seed`.
 
 ## 17. Sonidos y efectos
 

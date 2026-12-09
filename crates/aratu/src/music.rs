@@ -822,7 +822,16 @@ fn unknown_pick(word: &str, s: Span, cx: Cx, diags: &mut Vec<Diagnostic>) -> boo
         return false;
     };
     let pick = rest.split(['+', '-']).next().unwrap_or(rest).to_string();
-    let message = if cx.lib.motifs.contains_key(name) {
+    let whole = crate::words::is(&pick, "random") || crate::words::is(&pick, "all");
+    let message = if cx.lib.lists.contains_key(name) && whole {
+        // `temas.all` fills whole bars and `temas.random` the whole line;
+        // neither shares a bar with other beats.
+        Message::ListMelodyInBeat {
+            name: name.to_string(),
+            pick: pick.clone(),
+            random: crate::words::is(&pick, "random"),
+        }
+    } else if cx.lib.motifs.contains_key(name) {
         Message::UnknownMotifForm {
             name: name.to_string(),
             form: pick,

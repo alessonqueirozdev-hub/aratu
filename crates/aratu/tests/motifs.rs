@@ -96,12 +96,15 @@ fn inversion_retrograde_and_retrograde_inversion() {
 
 #[test]
 fn motifs_tell_their_mistakes_where_they_are_written() {
-    let (_, m) = notes("motif a = b\nmotif b = a\nmelodia = | a a a a |", 1);
+    let (_, m) = notes(
+        "motif ida = volta\nmotif volta = ida\nmelodia = | ida ida ida ida |",
+        1,
+    );
     assert!(
         m.iter().any(|m| matches!(m, Message::MotifLoop { .. })),
         "{m:?}"
     );
-    let (_, m) = notes("motif a = | c4 d4 |\nmelodia = | c4 d4 e4 f4 |", 1);
+    let (_, m) = notes("motif ida = | c4 d4 |\nmelodia = | c4 d4 e4 f4 |", 1);
     assert!(m.contains(&Message::MotifWithBars), "{m:?}");
     // A drum motif reads as drums.
     let c = compile("motif fill = ssss\nsd = | s s s fill |");

@@ -590,7 +590,11 @@ now: add crash once          // a crash on top, once
 
 The pattern that was playing keeps counting its bars meanwhile, so
 `play groove x3, fill` does not lose its place in the phrase. With
-`every`, a pattern already plays once each time round.
+`every`, a pattern already plays once each time round, so `once` does not
+go with `every`; a whole phrase works too: `every 8 bars: play fill x2,
+crash` plays both fills and the crash in the last three bars of each eight
+(with one-bar patterns).
+Two patterns, or two sections, with the same name are an error.
 
 ## 14. Motifs, rows, lists and transformations
 
@@ -621,6 +625,9 @@ melody = | riff riff+1 riff.inv riff.retro |
 
 A note outside the scale, moved by degrees, keeps its distance from the
 scale note below it: C# one degree up is D#.
+
+A motif, a row or a list may not be named like a note (`mi`, `e`, `sol4`,
+`sib`): the note would stop playing wherever the name is written.
 
 ### Twelve-tone rows
 
@@ -664,7 +671,9 @@ Alt+1 to Alt+9 choose it for the line where the cursor is.
 Each bar of a line can be a melody from the list too:
 `bass = | temas.1 | temas.3 | temas.2 |`, mixed with written bars if you
 like, and `temas.all` in place of a bar puts them all, in order. A list that
-names itself stops, with a message.
+names itself stops, with a message. `| temas.random |` is the same as
+`temas.random`: since it draws the whole line, it does not share the line
+with other bars.
 
 ### Transformations
 
@@ -690,6 +699,9 @@ The names are the ones motifs and rows take: `.inv` or `.invert`,
 so with `3st`, as motifs do. `fast` and `slow` take whole numbers and
 multiply: `augment` is `slow 2`, `diminish` is `fast 2`, and `fast 2` with
 `slow 2` plays the line as written. `echo` takes a length as `over` does.
+`rotate` and `transpose` take whole numbers. `density` counts percent, with
+or without `%` (`density 50`); a number below 1 needs the `%`
+(`density 0.5%`), since `50%` is almost always what was meant.
 
 ```aratu
 melody = | c4 d e g | a g e d |
@@ -856,7 +868,8 @@ hh   = {cc|co} cc cc cc
 from a fixed seed, so the same piece improvises the same way each time it is
 played from the start. `seed 7` picks another improvisation; `seed random`
 makes every performance different. Changing one line does not change how
-the others improvise.
+the others improvise, and neither does a comment, a space or where `seed`
+is written.
 
 ## 17. Sound and effects
 

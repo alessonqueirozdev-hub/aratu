@@ -791,6 +791,16 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
             diags.push(Diagnostic::error(s.span, Message::FrameAtBeat));
             continue;
         }
+        // `every 4 bars: play fill once`: once is what `every` does already.
+        if matches!(s.when, When::Every { .. })
+            && matches!(
+                s.kind,
+                StmtKind::Play { once: true, .. } | StmtKind::Add { once: true, .. }
+            )
+        {
+            diags.push(Diagnostic::error(s.span, Message::EveryOnce));
+            continue;
+        }
         let action = match &s.kind {
             StmtKind::Show { target, visual } => {
                 if !names_a_line(&piece, &target.text) {
