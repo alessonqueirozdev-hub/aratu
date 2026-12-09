@@ -84,6 +84,7 @@ pub fn parse(src: &str) -> (Ast, Vec<Diagnostic>) {
         instances: Vec::new(),
         rounds: 0,
         in_loop: 0,
+        conds: Vec::new(),
     };
     p.nodes(&nodes, &Scope::Top, None);
     let mut lists: Vec<(String, usize)> = p
@@ -304,6 +305,51 @@ fn definition<'a>(c: &mut Cursor<'a>) -> Option<Definition<'a>> {
     }
 }
 
+/// Whether a block's header is `senão`/`else`/`sino` alone.
+fn is_else(header: &str) -> bool {
+    let h = header.trim();
+    !h.contains(char::is_whitespace) && crate::words::is(h, "else")
+}
+
+/// Splits a condition's statement at its `senão:` (`else:`, `sino:`), when
+/// it has one.
+fn split_else(rest: Line<'_>) -> (Line<'_>, Option<Line<'_>>) {
+    let text = rest.text;
+    let mut at = 0;
+    for word in text.split_whitespace() {
+        let i = text[at..].find(word).map_or(at, |i| at + i);
+        at = i + word.len();
+        if let Some(w) = word.strip_suffix(':') {
+            if crate::words::is(w, "else") {
+                let then = text[..i].trim_end();
+                let other = text[at..].trim_start();
+                let other_at = rest.span.start + (text.len() - other.len());
+                return (
+                    Line {
+                        text: then,
+                        span: Span::new(rest.span.start, rest.span.start + then.len()),
+                    },
+                    Some(Line {
+                        text: other,
+                        span: Span::new(other_at, other_at + other.len()),
+                    }),
+                );
+            }
+        }
+    }
+    (rest, None)
+}
+
+/// A hash of a text, for keying chance by what is written.
+fn fnv(text: &str) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in text.bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    h
+}
+
 /// The patterns with parameters, wherever they are written, by name.
 fn templates<'a>(nodes: &[Node<'a>]) -> HashMap<String, (Vec<String>, Block<'a>)> {
     let mut out = HashMap::new();
@@ -388,6 +434,8 @@ struct Parser<'a> {
     /// loops the parser is.
     rounds: usize,
     in_loop: usize,
+    /// The conditions the statements being read hold under (`se …`).
+    conds: Vec<crate::cond::Cond>,
 }
 
 /// Whether a name is spelt like a note (`e`, `sol`, `sib`, `dó4`, `bb`),
@@ -430,15 +478,98 @@ fn name(text: &str, span: Span) -> Name {
 
 impl<'a> Parser<'a> {
     fn nodes(&mut self, nodes: &[Node<'a>], scope: &Scope, part: Option<&Name>) {
+        // The condition of the `se { }` block just read, for a `senão { }`
+        // right after it.
+        let mut last_if: Option<crate::cond::Cond> = None;
         for node in nodes {
             match node {
-                Node::Line(l) => self.line(*l, scope, part),
-                Node::Block(b) => self.block(b, scope, part),
+                Node::Line(l) => {
+                    last_if = None;
+                    self.line(*l, scope, part);
+                }
+                Node::Block(b) if is_else(b.header.text) => match last_if.take() {
+                    Some(c) => {
+                        self.conds.push(c.negate());
+                        self.lib.active.push(b.span.start);
+                        self.nodes(&b.body, scope, part);
+                        self.lib.active.pop();
+                        self.conds.pop();
+                    }
+                    None => self
+                        .diags
+                        .push(Diagnostic::error(b.header.span, Message::ElseWithoutIf)),
+                },
+                Node::Block(b) => last_if = self.block(b, scope, part),
             }
         }
     }
 
-    fn block(&mut self, b: &Block<'a>, scope: &Scope, part: Option<&Name>) {
+    /// A condition after `se`/`if`/`si`, up to its `:` or `{`, checked.
+    fn condition(&mut self, c: &mut Cursor) -> Option<crate::cond::Cond> {
+        let start = c.offset();
+        let text: String = c
+            .clone()
+            .rest()
+            .text
+            .split(':')
+            .next()
+            .unwrap_or("")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        let key = fnv(&text);
+        let cond = match crate::cond::parse(c, &self.lib, key) {
+            Ok(cond) => cond,
+            Err((s, m)) => {
+                self.diags.push(Diagnostic::error(s, m));
+                return None;
+            }
+        };
+        // At the start of a statement there is no round and no beat.
+        for (b, s) in cond.builtins() {
+            let m = match b {
+                crate::expr::Builtin::Loop => Message::LoopWithoutRound,
+                crate::expr::Builtin::Beat => Message::BeatOutsideBar,
+                _ => continue,
+            };
+            self.diags.push(Diagnostic::error(s, m));
+            return None;
+        }
+        if let Err((s, m)) = crate::cond::check(&cond, &self.lib) {
+            self.diags.push(Diagnostic::error(s, m));
+            return None;
+        }
+        let _ = start;
+        Some(cond)
+    }
+
+    fn block(
+        &mut self,
+        b: &Block<'a>,
+        scope: &Scope,
+        part: Option<&Name>,
+    ) -> Option<crate::cond::Cond> {
+        // `se volta == 4 { … }`: the block's statements under the condition.
+        let mut c = Cursor::new(b.header);
+        if c.keyword("if") {
+            let cond = self.condition(&mut c)?;
+            if !c.at_end() {
+                let r = c.rest();
+                self.diags.push(Diagnostic::error(
+                    r.span,
+                    Message::Unexpected {
+                        text: r.text.to_string(),
+                    },
+                ));
+                return None;
+            }
+            self.conds.push(cond.clone());
+            self.lib.active.push(b.span.start);
+            self.nodes(&b.body, scope, part);
+            self.lib.active.pop();
+            self.conds.pop();
+            return Some(cond);
+        }
         // The values written in the block are seen only inside it.
         self.lib.active.push(b.span.start);
         // `para i de 1 a 4 { … }`: the block's statements, once a round.
@@ -459,10 +590,11 @@ impl<'a> Parser<'a> {
                 }
             }
             self.lib.active.pop();
-            return;
+            return None;
         }
         self.block_in(b, scope, part);
         self.lib.active.pop();
+        None
     }
 
     /// A loop's header, after its `para`/`for`, told when wrong.
@@ -631,6 +763,55 @@ impl<'a> Parser<'a> {
     }
 
     fn line(&mut self, line: Line<'a>, scope: &Scope, part: Option<&Name>) {
+        // `se volta == 4: toque virada senão: toque base`: the statement
+        // after `:` under the condition, and the one after `senão:` under
+        // its opposite. Not `se = | … |` nor `se: out`.
+        let mut c = Cursor::new(line);
+        if c.keyword("if") && !c.looking_at("=") && !c.looking_at(":") && !c.looking_at(".") {
+            if c.at_end() {
+                self.diags
+                    .push(Diagnostic::error(line.span, Message::NotACondition));
+                return;
+            }
+            let Some(cond) = self.condition(&mut c) else {
+                return;
+            };
+            if !c.eat(":") {
+                self.diags.push(Diagnostic::error(
+                    c.clone().rest().span,
+                    Message::NotACondition,
+                ));
+                return;
+            }
+            let rest = c.rest();
+            let (then, otherwise) = split_else(rest);
+            if then.text.is_empty() {
+                self.diags
+                    .push(Diagnostic::error(line.span, Message::IfEmpty));
+                return;
+            }
+            self.conds.push(cond.clone());
+            self.line(then, scope, part);
+            self.conds.pop();
+            if let Some(o) = otherwise {
+                if o.text.is_empty() {
+                    self.diags
+                        .push(Diagnostic::error(line.span, Message::IfEmpty));
+                    return;
+                }
+                self.conds.push(cond.negate());
+                self.line(o, scope, part);
+                self.conds.pop();
+            }
+            return;
+        }
+        // `senão: …` alone: no `se` before it.
+        let mut c = Cursor::new(line);
+        if c.keyword("else") && (c.eat(":") || c.looking_at("{")) {
+            self.diags
+                .push(Diagnostic::error(line.span, Message::ElseWithoutIf));
+            return;
+        }
         // `para i de 1 a 4: no compasso i * 4: toque virada`: the statement
         // after `:`, once a round. Not `para = | … |` nor `para: out`.
         let mut c = Cursor::new(line);
@@ -719,13 +900,43 @@ impl<'a> Parser<'a> {
             return;
         }
         match self.statement(&mut c, scope, part) {
-            Ok((when, kind)) => self.stmts.push(Stmt {
-                scope: scope.clone(),
-                part: part.cloned(),
-                when,
-                kind,
-                span: line.span,
-            }),
+            Ok((when, kind)) => {
+                let cond = self.conds.iter().cloned().reduce(|a, b| a.and(b));
+                if cond.is_some() {
+                    if when != When::Bare {
+                        self.diags
+                            .push(Diagnostic::error(line.span, Message::CondWithTime));
+                        return;
+                    }
+                    let fits = match &kind {
+                        StmtKind::Play { .. }
+                        | StmtKind::Add { .. }
+                        | StmtKind::Mute { .. }
+                        | StmtKind::Level { .. }
+                        | StmtKind::Transform { .. }
+                        | StmtKind::Solo(_)
+                        | StmtKind::Breakdown
+                        | StmtKind::Drop => true,
+                        StmtKind::Param { sweep, value, .. } => {
+                            sweep.is_none() && value.each.is_none()
+                        }
+                        _ => false,
+                    };
+                    if !fits {
+                        self.diags
+                            .push(Diagnostic::error(line.span, Message::CondKind));
+                        return;
+                    }
+                }
+                self.stmts.push(Stmt {
+                    scope: scope.clone(),
+                    part: part.cloned(),
+                    when,
+                    kind,
+                    span: line.span,
+                    cond,
+                })
+            }
             Err((span, msg)) => self.diags.push(Diagnostic::error(span, msg)),
         }
     }

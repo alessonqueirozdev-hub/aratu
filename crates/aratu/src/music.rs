@@ -268,6 +268,7 @@ fn lead_into(beats: &mut [Beat], graces: &mut Vec<(Sound, Span)>) {
                 Slot::Hit(h) => Some(h),
                 Slot::Group(inner, _) => first(inner),
                 Slot::Choice(options, _) => options.first_mut().and_then(|o| first(o)),
+                Slot::If(i, _) => first(&mut i.then),
                 Slot::Hold(_) | Slot::Rest(_) => None,
             };
             if found.is_some() {
@@ -744,13 +745,29 @@ fn read_bar(
     let mut beats = Vec::new();
     // `| dó4 para i de 1 a 3: dó4+i |`: a loop writes beats, to the end of
     // the bar.
+    // `| se par(volta): riff senão: riff.inv |`: a condition chooses the
+    // beats to the end of the bar.
+    let chosen = words
+        .iter()
+        .position(|(w, _)| crate::words::is(w, "if"))
+        .filter(|&k| words[k + 1..].iter().any(|(w, _)| w.ends_with(':')))
+        .filter(|&k| {
+            !words[k + 1..]
+                .iter()
+                .any(|(w, _)| crate::words::is(w, "for"))
+        });
     let looped = words.iter().position(|(w, _)| crate::words::is(w, "for"));
-    let (plain, looping) = words.split_at(looped.unwrap_or(words.len()));
+    let cut = chosen.or(looped).unwrap_or(words.len());
+    let (plain, rest) = words.split_at(cut);
     for &(w, s) in plain {
         beats.extend(word_beats(w, s, kind, octave, graces, diags, cx));
     }
-    if let Some((&(_, fs), rest)) = looping.split_first() {
-        beats.extend(loop_beats(fs, rest, kind, octave, graces, diags, cx));
+    if let Some((&(_, fs), rest)) = rest.split_first() {
+        if chosen.is_some() {
+            beats.extend(if_beats(fs, rest, kind, octave, graces, diags, cx));
+        } else {
+            beats.extend(loop_beats(fs, rest, kind, octave, graces, diags, cx));
+        }
     }
     // A Euclidean rhythm fills the bar only alone in it, as a rest does.
     let alone = beats.len() == 1;
@@ -759,6 +776,109 @@ fn read_bar(
     }
     bar.content = BarContent::Beats(beats);
     bar
+}
+
+/// The beats a condition in a bar chooses between: its condition up to the
+/// word ending in `:`, the beats after it, and those after `senão:`, the
+/// same number of beats each (rests when there is no `senão`).
+fn if_beats(
+    at: Span,
+    words: &[(&str, Span)],
+    kind: LineKind,
+    octave: &mut Option<i32>,
+    graces: &mut Vec<(Sound, Span)>,
+    diags: &mut Vec<Diagnostic>,
+    cx: Cx,
+) -> Vec<Beat> {
+    let Some(colon) = words.iter().position(|(w, _)| w.ends_with(':')) else {
+        diags.push(Diagnostic::error(at, Message::NotACondition));
+        return Vec::new();
+    };
+    let head: Vec<&str> = words[..=colon].iter().map(|(w, _)| *w).collect();
+    let text = head.join(" ");
+    let text = text.trim_end_matches(':');
+    let base = words.first().map_or(at.end, |(_, s)| s.start);
+    let mut c = crate::lex::Cursor::from_str(text, base);
+    let key = {
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        for b in text.bytes() {
+            h ^= u64::from(b);
+            h = h.wrapping_mul(0x0100_0000_01b3);
+        }
+        h
+    };
+    let cond = match crate::cond::parse(&mut c, cx.lib, key) {
+        Ok(cond) if c.at_end() => cond,
+        Ok(_) => {
+            diags.push(Diagnostic::error(at, Message::NotACondition));
+            return Vec::new();
+        }
+        Err((s, m)) => {
+            diags.push(Diagnostic::error(s, m));
+            return Vec::new();
+        }
+    };
+    if let Err((s, m)) = crate::cond::check(&cond, cx.lib) {
+        diags.push(Diagnostic::error(s, m));
+        return Vec::new();
+    }
+    let body = &words[colon + 1..];
+    let split = body.iter().position(|(w, _)| {
+        w.strip_suffix(':')
+            .is_some_and(|w| crate::words::is(w, "else"))
+    });
+    let (then_words, else_words) = match split {
+        Some(k) => (&body[..k], &body[k + 1..]),
+        None => (body, &body[body.len()..]),
+    };
+    if then_words.is_empty() {
+        diags.push(Diagnostic::error(at, Message::IfEmpty));
+        return Vec::new();
+    }
+    let mut then = Vec::new();
+    for &(w, s) in then_words {
+        then.extend(word_beats(w, s, kind, octave, graces, diags, cx));
+    }
+    let mut otherwise = Vec::new();
+    for &(w, s) in else_words {
+        otherwise.extend(word_beats(w, s, kind, octave, graces, diags, cx));
+    }
+    if split.is_none() {
+        otherwise = then
+            .iter()
+            .map(|b| Beat {
+                slots: vec![Slot::Rest(b.span)],
+                ..b.clone()
+            })
+            .collect();
+    }
+    let lens = |bs: &[Beat]| bs.iter().map(|b| b.len).collect::<Vec<_>>();
+    if lens(&then) != lens(&otherwise) {
+        diags.push(Diagnostic::error(
+            at,
+            Message::IfBeats {
+                then: then.iter().map(|b| b.len as usize).sum(),
+                otherwise: otherwise.iter().map(|b| b.len as usize).sum(),
+            },
+        ));
+        return then;
+    }
+    then.into_iter()
+        .zip(otherwise)
+        .map(|(a, b)| Beat {
+            slots: vec![Slot::If(
+                Box::new(crate::ast::IfSlot {
+                    cond: cond.clone(),
+                    then: a.slots,
+                    otherwise: b.slots,
+                }),
+                a.span,
+            )],
+            span: a.span,
+            len: a.len,
+            fill: false,
+        })
+        .collect()
 }
 
 /// The beats a loop in a bar writes: its header up to the word ending in
@@ -2266,6 +2386,7 @@ mod tests {
                     "{{{}}}",
                     o.iter().map(|x| shape(x)).collect::<Vec<_>>().join("|")
                 ),
+                Slot::If(i, _) => format!("<{}|{}>", shape(&i.then), shape(&i.otherwise)),
             })
             .collect()
     }

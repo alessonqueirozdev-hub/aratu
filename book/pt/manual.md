@@ -589,6 +589,11 @@ padrões em sequência e a repete. `every 4 bars: play fill` toca a virada no
 quarto compasso de cada quatro, no lugar do groove; `add` toca um padrão por
 cima do que está soando.
 
+`a cada 4 compassos: toque fill` é um atalho para uma condição sobre o
+compasso, `se compasso mod 4 == 0: toque fill`, e `a cada 4 compassos,
+primeiro:` para `se compasso mod 4 == 1:` (com padrões de um compasso): as
+duas formas tocam igual. A lição *Decisões* ensina o `se`.
+
 Um `play` vale até outro: `at bar 8: play fill` toca a virada do
 compasso 8 em diante. `once` (uma vez) toca o padrão uma vez e volta:
 
@@ -1203,6 +1208,11 @@ pad: duck by kick 60% over 3 sixteenths
 | `\| para i de 0 a 3: dó4+i \|` | um laço no compasso: escreve tempos até o fim do compasso |
 | `para cada nota em [dó4 mi4 sol4]: nota` | um laço pelos itens de uma lista |
 | `para i de 1 a 3: no compasso i * 4: toque virada uma vez`, `para … { }` | um laço de declarações, numa linha ou num bloco |
+| `se volta == 4: toque virada senão: toque base` | uma decisão a cada compasso; `se … { } senão { }` em blocos |
+| `==`, `!=`, `<`, `>`, `<=`, `>=`, `e`, `ou`, `não` | comparações e a lógica das condições |
+| `par(volta)`, `ímpar(compasso)`, `acaso 50%`, `seção == refrão` | volta par, compasso ímpar, metade das vezes, a seção que toca |
+| `\| dó4 _ se ímpar(volta): mi4 sol4 senão: sol4 mi4 \|` | uma decisão dentro do compasso, até o fim dele |
+| `a cada 4 compassos:` | atalho para `se compasso mod 4 == 0:` |
 
 ## 21. Em português, espanhol e inglês
 
@@ -1246,6 +1256,8 @@ da mesma peça tocam exatamente igual.
 | `bar`, `loop`, `beat` (numa conta) | `compasso`, `volta`, `tempo` | `compás`, `vuelta`, `tiempo` |
 | `degrees` | `graus` | `grados` |
 | `for i in 1 to 4`, `for each x in [ ]` | `para i de 1 a 4`, `para cada x em [ ]` | `para i de 1 a 4`, `para cada x en [ ]` |
+| `if`, `else`, `and`, `or`, `not` | `se`, `senão`, `e`, `ou`, `não` | `si`, `sino`, `y`, `o`, `no` |
+| `even(x)`, `odd(x)`, `chance 50%`, `section` | `par(x)`, `ímpar(x)`, `acaso 50%`, `seção` | `par(x)`, `impar(x)`, `azar 50%`, `sección` |
 
 Os nomes das dinâmicas (`mf`, `cresc`), do andamento (`rit`, `a tempo`) e
 dos sinais (`D.S. al coda`) são italianos, como na partitura, e valem nas

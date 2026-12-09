@@ -68,6 +68,8 @@ pub struct Stmt {
     pub when: When,
     pub kind: StmtKind,
     pub span: Span,
+    /// `se volta == 4: …`: the bars it holds in (phase 3).
+    pub cond: Option<crate::cond::Cond>,
 }
 
 /// A name with where it is written.
@@ -442,13 +444,28 @@ pub enum Slot {
     Group(Vec<Slot>, Span),
     /// `{a|b}`: one of these, chosen each time round.
     Choice(Vec<Vec<Slot>>, Span),
+    /// `| se par(volta): riff senão: riff.inv |`: one of two, chosen by a
+    /// condition where it sounds (phase 3).
+    If(Box<IfSlot>, Span),
+}
+
+/// The two ways of a beat written under a condition in a bar.
+#[derive(Clone, Debug, PartialEq)]
+pub struct IfSlot {
+    pub cond: crate::cond::Cond,
+    pub then: Vec<Slot>,
+    pub otherwise: Vec<Slot>,
 }
 
 impl Slot {
     pub fn span(&self) -> Span {
         match self {
             Slot::Hit(h) => h.span,
-            Slot::Hold(s) | Slot::Rest(s) | Slot::Group(_, s) | Slot::Choice(_, s) => *s,
+            Slot::Hold(s)
+            | Slot::Rest(s)
+            | Slot::Group(_, s)
+            | Slot::Choice(_, s)
+            | Slot::If(_, s) => *s,
         }
     }
 }

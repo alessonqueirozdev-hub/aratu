@@ -377,6 +377,8 @@ struct Instance<'p> {
 struct Scheduler<'p> {
     piece: &'p Piece,
     seed: u64,
+    /// The round of the line being laid out, for a condition in a bar.
+    round: std::cell::Cell<i64>,
     /// Commands with the bar they take effect at.
     timed: Vec<(i64, &'p Command)>,
     every: Vec<&'p Command>,
@@ -419,6 +421,7 @@ impl<'p> Scheduler<'p> {
         Scheduler {
             piece,
             seed,
+            round: std::cell::Cell::new(1),
             timed,
             every,
             tempo: Tempo::new(piece.tempo),
@@ -638,7 +641,7 @@ impl<'p> Scheduler<'p> {
                 // Computed at each bar line: set where it starts, where
                 // rendering starts, and wherever it changes.
                 if let Action::ParamEach { id, expr, .. } = &c.action {
-                    if c.in_bar(*b, g) {
+                    if c.in_bar(*b, g) && self.holds(c, g) {
                         let now = self.each_value(id, expr, g);
                         let before = (g > *b && g > from).then(|| self.each_value(id, expr, g - 1));
                         if let (Some(v), true) = (now, before.is_none_or(|x| x != now)) {
@@ -651,6 +654,22 @@ impl<'p> Scheduler<'p> {
                 let Action::Param { value, motion, .. } = &c.action else {
                     continue;
                 };
+                // `se …: baixo.volume = 0.5`: set in the bars where the
+                // condition comes to hold, and what was before comes back
+                // where it stops holding.
+                if c.cond.is_some() {
+                    let now = c.in_bar(*b, g) && self.holds(c, g);
+                    let before = g > *b && c.in_bar(*b, g - 1) && self.holds(c, g - 1);
+                    let beat = if g == from { from_beat } else { Ratio::ZERO };
+                    if now && (!before || g == from) {
+                        sets.push((beat, c, *value, false));
+                    } else if !now && before {
+                        if let Some((v, reset)) = self.restored(c, g) {
+                            sets.push((beat, c, v, reset));
+                        }
+                    }
+                    continue;
+                }
                 if *b == g && motion.is_none() {
                     let beat = if g == from {
                         from_beat.max(c.beat)
@@ -983,7 +1002,7 @@ impl<'p> Scheduler<'p> {
                 ..
             } = &c.action
             {
-                if p == part && id == "volume" && c.in_force(*b, g, x) {
+                if p == part && id == "volume" && (c.in_force(*b, g, x) && self.holds(c, g)) {
                     set = Some(*value);
                 }
             }
@@ -1137,7 +1156,7 @@ impl<'p> Scheduler<'p> {
         }
         let mut moving: Vec<Moving<'p>> = Vec::new();
         for (b, c) in &self.timed {
-            if c.in_bar(*b, g) {
+            if c.in_bar(*b, g) && self.holds(c, g) {
                 moving.push((*b, None, *c));
             }
         }
@@ -1240,7 +1259,10 @@ impl<'p> Scheduler<'p> {
                 if p < -1e-9 {
                     continue;
                 }
-                if rivals.iter().any(|(b, o)| o.in_force(*b, g, x)) {
+                if rivals
+                    .iter()
+                    .any(|(b, o)| o.in_force(*b, g, x) && self.holds(o, g))
+                {
                     self.last_point.remove(&key);
                     continue;
                 }
@@ -1318,7 +1340,11 @@ impl<'p> Scheduler<'p> {
             else {
                 continue;
             };
-            if !std::ptr::eq(*o, c) && p2 == part && i2 == id && o.in_force(*b, g, Ratio::ZERO) {
+            if !std::ptr::eq(*o, c)
+                && p2 == part
+                && i2 == id
+                && (o.in_force(*b, g, Ratio::ZERO) && self.holds(o, g))
+            {
                 last = Some(&o.action);
             }
         }
@@ -1429,7 +1455,7 @@ impl<'p> Scheduler<'p> {
             if *b > g {
                 break;
             }
-            if !c.in_force(*b, g, x) {
+            if !(c.in_force(*b, g, x) && self.holds(c, g)) {
                 continue;
             }
             if let Action::Play { list, once } = &c.action {
@@ -1499,7 +1525,7 @@ impl<'p> Scheduler<'p> {
             if *b > g {
                 break;
             }
-            if !c.in_force(*b, g, x) {
+            if !(c.in_force(*b, g, x) && self.holds(c, g)) {
                 continue;
             }
             if let Action::Add { pattern: i, once } = c.action {
@@ -1528,7 +1554,7 @@ impl<'p> Scheduler<'p> {
     fn transforms(&self, inst: &Instance, g: i64, x: Ratio) -> Vec<Transform> {
         self.timed
             .iter()
-            .filter(|(b, c)| c.in_force(*b, g, x))
+            .filter(|(b, c)| c.in_force(*b, g, x) && self.holds(c, g))
             .filter_map(|(_, c)| match &c.action {
                 Action::Transform { target, transform } => {
                     let t = target.as_str();
@@ -1642,6 +1668,7 @@ impl<'p> Scheduler<'p> {
             }
             for beat in written.iter().filter(|_| line.kind != LineKind::Arp) {
                 let len = share * Ratio::int(beat.len as i64);
+                self.round.set(inst.round);
                 self.flatten(&beat.slots, at, len, line.seed_key, g, base, 0, &mut flats);
                 at += len;
             }
@@ -1801,6 +1828,30 @@ impl<'p> Scheduler<'p> {
                     let pick = ((r * options.len() as f64) as usize).min(options.len() - 1);
                     self.flatten(&options[pick], at, part, line_key, g, base, depth + 1, out);
                 }
+                // `| se par(volta): … senão: … |`: chosen by its condition
+                // here, at this bar, round and beat.
+                Slot::If(i, _) => {
+                    let draw = |key: u64| chance(self.seed, line_key ^ key, g, 0x1f);
+                    let here = crate::cond::Here {
+                        x: crate::expr::Ctx {
+                            bar: Some(g),
+                            round: Some(self.round.get()),
+                            beat: Some(at.floor() + 1),
+                            ..crate::expr::Ctx::fixed(self.piece.key.unwrap_or(Key {
+                                tonic: 0,
+                                minor: false,
+                            }))
+                        },
+                        section: Some(self.section_at(g).unwrap_or("")),
+                        draw: &draw,
+                    };
+                    let way = if crate::cond::eval(&i.cond, &here).unwrap_or(false) {
+                        &i.then
+                    } else {
+                        &i.otherwise
+                    };
+                    self.flatten(way, at, part, line_key, g, base, depth + 1, out);
+                }
             }
         }
     }
@@ -1816,7 +1867,7 @@ impl<'p> Scheduler<'p> {
             if *b > g {
                 break;
             }
-            if !c.in_force(*b, g, x) {
+            if !(c.in_force(*b, g, x) && self.holds(c, g)) {
                 continue;
             }
             match &c.action {
@@ -1916,7 +1967,7 @@ impl<'p> Scheduler<'p> {
                 let Action::Feel { target, feel } = &c.action else {
                     continue;
                 };
-                if !c.in_bar(*b, g) {
+                if !(c.in_bar(*b, g) && self.holds(c, g)) {
                     continue;
                 }
                 let applies = match (pass, target.as_deref()) {
@@ -2394,6 +2445,52 @@ impl Scheduler<'_> {
                 .map(|x| x.clamp(info.min, info.max)),
             None => Some(n),
         }
+    }
+}
+
+impl Scheduler<'_> {
+    /// Whether a command written under `se …` holds at bar `g`; one with no
+    /// condition always does.
+    fn holds(&self, c: &Command, g: i64) -> bool {
+        let Some(cond) = &c.cond else {
+            return true;
+        };
+        let draw = |key: u64| chance(self.seed, key, g, 0x1f);
+        let here = crate::cond::Here {
+            x: crate::expr::Ctx {
+                bar: Some(g),
+                ..crate::expr::Ctx::fixed(self.piece.key.unwrap_or(Key {
+                    tonic: 0,
+                    minor: false,
+                }))
+            },
+            section: Some(self.section_at(g).unwrap_or("")),
+            draw: &draw,
+        };
+        crate::cond::eval(cond, &here).unwrap_or(false)
+    }
+
+    /// The name of the form's section playing at bar `g`.
+    fn section_at(&self, g: i64) -> Option<&str> {
+        let piece = self.piece;
+        let sec_len = |i: usize| group_len(&piece.sections[i].parts);
+        let total: i64 = piece
+            .form
+            .iter()
+            .map(|(i, t)| sec_len(*i) * *t as i64)
+            .sum();
+        if total <= 0 || g < 1 {
+            return None;
+        }
+        let mut pos = (g - 1).rem_euclid(total);
+        for (i, times) in &piece.form {
+            let len = sec_len(*i) * *times as i64;
+            if pos < len {
+                return Some(&piece.sections[*i].name);
+            }
+            pos -= len;
+        }
+        None
     }
 }
 

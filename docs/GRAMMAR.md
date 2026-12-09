@@ -81,13 +81,34 @@ only `}`: `}` at the end of a line of music is read as music.
 statement    = definition
              | header
              | [ when ] action
-             | loop_head ":" statement ;          (* phase 2: once a round *)
+             | loop_head ":" statement            (* phase 2: once a round *)
+             | if_head ":" statement [ else_word ":" statement ] ;   (* phase 3 *)
+if_block     = if_head "{" { item } "}" [ else_block ] ;
+else_block   = KW(else) "{" { item } "}" ;        (* also `} senão {` on one line *)
+if_head      = KW(if) cond ;
+else_word    = KW(else) ;
+cond         = cond_and { KW(or) cond_and } ;
+cond_and     = cond_not { KW(and) cond_not } ;
+cond_not     = KW(not) cond_not | "(" cond ")" | cond_atom ;
+cond_atom    = expr cmp expr
+             | BUILTIN(section) ( "==" | "!=" ) name   (* a section of the form *)
+             | ( KW(even) | KW(odd) ) "(" expr ")"
+             | KW(chance) expr ;                  (* a percentage *)
+cmp          = "==" | "!=" | "<=" | ">=" | "<" | ">" ;
 loop_block   = KW(for) loop_spec "{" { item } "}" ;
 loop_head    = KW(for) loop_spec ;
 loop_spec    = name ( KW(from) | member ) plain_expr KW(to) plain_expr
              | KW(each) name member "[" expr { [ "," ] expr } "]" ;
 member       = WORD(in) | WORD(em) | WORD(en) ;   (* words::MEMBER *)
 ```
+
+A condition is computed at each bar line (in a bar, at each beat). At the
+start of a statement it may read `compasso`, `seção`, `acaso` and values;
+in a bar `volta` and `tempo` too. Under `se` go `play`, `add`, a number
+without a motion, `out`/`in`, a dynamic, a verb, `solo`, `breakdown` and
+`drop`; the statement takes no time of its own (`se` chooses the bars). A
+line called `se`/`si` (`si = | … |`, `se: out`) keeps its meaning, and `si`
+in a bar is the note unless a word ending in `:` follows it.
 
 A loop's bounds and items are fixed (`seja` values allowed, built-ins not);
 it counts up or down by one. A loop has at most 256 rounds, and all the
@@ -350,7 +371,7 @@ bar_line     = "|" | "||" | "|]" | "|:" | ":|" [ repeat ] | ":|:"
              | ":|" integer ;                   (* :|2 *)
 repeat       = ( "x" | "×" ) integer ;          (* after :| , spaced: :| x4 *)
 
-bar          = { marker } { beat_word } [ bar_loop ] [ jump ]
+bar          = { marker } { beat_word } [ bar_loop | bar_if ] [ jump ]
              | "%" | "%%"                       (* alone in the bar *)
              | "-" [ repeat ]                   (* bars of rest: | - x8 | *)
              | name "." ( integer | KW(all) ) ;   (* a list's melody in its place *)
@@ -363,6 +384,9 @@ jump         = ( "D.S." | "D.S" | "DS" | "D.C." | "D.C" | "DC" )
    Euclidean rhythm's parentheses. *)
 bar_loop     = loop_head ":" beat_word { beat_word } ;   (* to the end of the bar;
                                                     at most 64 rounds *)
+bar_if       = if_head ":" beat_word { beat_word }
+               [ else_word ":" beat_word { beat_word } ] ;  (* to the end of the bar;
+                                                    both ways the same beats *)
 beat_word    = motif_use [ glued_repeat ]
              | value_use                        (* lines of notes only *)
              | integer "[" slots "]"            (* a group across that many beats *)
@@ -640,10 +664,11 @@ the proposal to unify them is in DESIGN-NOTES.md):
 
 ## 7. Size
 
-Sections 1 to 3 hold 132 productions, each name defined once: the 110 of
+Sections 1 to 3 hold 142 productions, each name defined once: the 110 of
 the language as it was on `69a6fdd`, 14 for phase 1 (values, expressions,
-the numbers that take them, the value in a bar) and 8 for phase 2
-(parameters, arguments, calls, loops). Nine rules sit outside EBNF
-(section 4). `words.rs` holds 76 keywords with 197 Portuguese and Spanish
-words for them, four built-ins with eight, and three words for a loop's
-`in`; `words::CONTEXTS` says which keywords each place expects.
+the numbers that take them, the value in a bar), 8 for phase 2
+(parameters, arguments, calls, loops) and 10 for phase 3 (conditions,
+in statements and in bars). Nine rules sit outside EBNF (section 4).
+`words.rs` holds 83 keywords with 208 Portuguese and Spanish words for them,
+four built-ins with eight, and three words for a loop's `in`;
+`words::CONTEXTS` says which keywords each place expects.

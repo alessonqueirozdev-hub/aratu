@@ -126,6 +126,15 @@ pub const SYNONYMS: &[(&str, &[&str])] = &[
     // `para cada x em [..]`, `for each x in [..]`.
     ("for", &["para"]),
     ("each", &["cada"]),
+    // Conditions (phase 3): `se volta == 4:`, `si vuelta == 4:`,
+    // `se acaso 50% e não par(volta):`.
+    ("if", &["se", "si"]),
+    ("else", &["senao", "sino"]),
+    ("or", &["ou", "o"]),
+    ("not", &["nao", "no"]),
+    ("chance", &["acaso", "azar"]),
+    ("even", &["par"]),
+    ("odd", &["impar"]),
 ];
 
 /// The words for "in" in `for each x in [..]`: a list's member, not the
@@ -168,8 +177,26 @@ pub const CONTEXTS: &[(&str, &[&str])] = &[
             "chords",
             "strum",
             "arp",
+            "if",
+            "else",
         ],
     ),
+    (
+        "a condition",
+        &[
+            "and",
+            "or",
+            "not",
+            "chance",
+            "even",
+            "odd",
+            "builtin:bar",
+            "builtin:loop",
+            "builtin:beat",
+            "builtin:section",
+        ],
+    ),
+    ("after a condition's branch", &["else"]),
     ("after `at`", &["bar"]),
     ("after a bar number", &["beat", "beats"]),
     ("a range of bars", &["bar", "bars", "to"]),

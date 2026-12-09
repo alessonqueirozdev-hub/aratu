@@ -692,6 +692,37 @@ pub enum Message {
     LoopEmpty,
     /// `levada = d u`: `levada` is the ready-made groove.
     LevadaLine,
+    // ---- Conditions (phase 3) ----
+    /// `acaso 150%`, `acaso dó4`
+    ChancePercent,
+    /// `se volta:`, `se:`: no comparison.
+    NotACondition,
+    /// `se volta = 2:`
+    SingleEquals,
+    /// `seção == refrao` with no such section.
+    NoSuchSection {
+        name: String,
+        closest: Option<String>,
+    },
+    /// `seção < refrão`
+    SectionOrder,
+    /// `par(1.5)`
+    ParityWhole,
+    /// `dó4 == 2 tempos`
+    CompareKinds,
+    /// `se volta == 2:` with nothing after it.
+    IfEmpty,
+    /// `senão` with no `se` before it.
+    ElseWithoutIf,
+    /// `se …: melodia = | … |`, a motion, a tempo: what `se` cannot hold.
+    CondKind,
+    /// `se …: no compasso 9: …`: `se` chooses the bars already.
+    CondWithTime,
+    /// `| se …: a b senão: c |`: the two ways must take the same beats.
+    IfBeats {
+        then: usize,
+        otherwise: usize,
+    },
 }
 
 /// What a name already names.
@@ -1729,9 +1760,9 @@ impl Message {
             (UnknownValue { name, closest }, Pt) => format!("não conheço o valor `{name}`; um valor se cria com `seja {name} = …`{}", maybe_pt(closest)),
             (UnknownValue { name, closest }, Es) => format!("no conozco el valor `{name}`; un valor se crea con `sea {name} = …`{}", maybe_es(closest)),
             (UnknownValue { name, closest }, En) => format!("I do not know the value `{name}`; a value is made with `let {name} = …`{}", maybe_en(closest)),
-            (SectionNotYet, Pt) => "`seção` só serve para comparar (`se seção == refrão`), o que ainda não existe no Aratu".into(),
-            (SectionNotYet, Es) => "`sección` solo sirve para comparar (`si sección == estribillo`), lo que todavía no existe en Aratu".into(),
-            (SectionNotYet, En) => "`section` is only for comparing (`if section == chorus`), which Aratu does not have yet".into(),
+            (SectionNotYet, Pt) => "`seção` só serve para comparar com o nome de uma seção: `se seção == refrão:`".into(),
+            (SectionNotYet, Es) => "`sección` solo sirve para comparar con el nombre de una sección: `si sección == estribillo:`".into(),
+            (SectionNotYet, En) => "`section` is only for comparing with a section's name: `if section == chorus:`".into(),
             (KindMismatch, Pt) => "esta conta junta coisas que não combinam: números com números, notas com graus (`+2`) ou semitons (`+2 st`), durações com durações".into(),
             (KindMismatch, Es) => "esta cuenta junta cosas que no combinan: números con números, notas con grados (`+2`) o semitonos (`+2 st`), duraciones con duraciones".into(),
             (KindMismatch, En) => "this sum mixes things that do not go together: numbers with numbers, notes with degrees (`+2`) or semitones (`+2 st`), lengths with lengths".into(),
@@ -1849,6 +1880,42 @@ impl Message {
             (LevadaLine, Pt) => "`levada` é uma levada pronta (`levada samba`); para uma linha de batidas, escreva `batida = d u`".into(),
             (LevadaLine, Es) => "`levada` es un ritmo listo (`levada samba`); para una línea de rasgueos, escribe `rasgueo = d u` (o `batida = d u`)".into(),
             (LevadaLine, En) => "`levada` is a ready-made groove (`levada samba`); for a line of strums, write `strum = d u` (or `batida = d u`)".into(),
+            (ChancePercent, Pt) => "`acaso` leva uma porcentagem de 0% a 100%: `acaso 50%`".into(),
+            (ChancePercent, Es) => "`azar` lleva un porcentaje de 0% a 100%: `azar 50%`".into(),
+            (ChancePercent, En) => "`chance` takes a percentage from 0% to 100%: `chance 50%`".into(),
+            (NotACondition, Pt) => "uma condição compara dois valores: `se volta == 2:`, `se compasso mod 4 == 0:`, `se acaso 50%:` ou `se par(volta):`".into(),
+            (NotACondition, Es) => "una condición compara dos valores: `si vuelta == 2:`, `si compás mod 4 == 0:`, `si azar 50%:` o `si par(vuelta):`".into(),
+            (NotACondition, En) => "a condition compares two values: `if loop == 2:`, `if bar mod 4 == 0:`, `if chance 50%:` or `if even(loop):`".into(),
+            (SingleEquals, Pt) => "para comparar, escreva `==` (dois sinais): `se volta == 2:`; um `=` só dá nome ou valor".into(),
+            (SingleEquals, Es) => "para comparar, escribe `==` (dos signos): `si vuelta == 2:`; un solo `=` da nombre o valor".into(),
+            (SingleEquals, En) => "to compare, write `==` (two signs): `if loop == 2:`; a single `=` names or sets".into(),
+            (NoSuchSection { name, closest }, Pt) => format!("não há seção chamada `{name}` na forma{}", maybe_pt(closest)),
+            (NoSuchSection { name, closest }, Es) => format!("no hay ninguna sección llamada `{name}` en la forma{}", maybe_es(closest)),
+            (NoSuchSection { name, closest }, En) => format!("there is no section called `{name}` in the form{}", maybe_en(closest)),
+            (SectionOrder, Pt) => "seções não têm ordem de maior e menor: compare com `==` ou `!=`".into(),
+            (SectionOrder, Es) => "las secciones no tienen orden de mayor y menor: compara con `==` o `!=`".into(),
+            (SectionOrder, En) => "sections are neither greater nor smaller: compare with `==` or `!=`".into(),
+            (ParityWhole, Pt) => "`par` e `ímpar` olham um número inteiro, como `volta` ou `compasso`".into(),
+            (ParityWhole, Es) => "`par` e `impar` miran un número entero, como `vuelta` o `compás`".into(),
+            (ParityWhole, En) => "`even` and `odd` look at a whole number, such as `loop` or `bar`".into(),
+            (CompareKinds, Pt) => "só dá para comparar coisas do mesmo tipo: números com números, notas com notas, durações com durações".into(),
+            (CompareKinds, Es) => "solo se pueden comparar cosas del mismo tipo: números con números, notas con notas, duraciones con duraciones".into(),
+            (CompareKinds, En) => "only things of one kind compare: numbers with numbers, notes with notes, lengths with lengths".into(),
+            (IfEmpty, Pt) => "falta o que acontece se a condição valer, depois de `:`: `se volta == 4: toque virada`".into(),
+            (IfEmpty, Es) => "falta lo que pasa si la condición vale, después de `:`: `si vuelta == 4: toca redoble`".into(),
+            (IfEmpty, En) => "what happens when the condition holds is missing after `:`: `if loop == 4: play fill`".into(),
+            (ElseWithoutIf, Pt) => "`senão` vem logo depois de um `se`: `se volta == 4: toque virada senão: toque base`".into(),
+            (ElseWithoutIf, Es) => "`sino` va justo después de un `si`: `si vuelta == 4: toca redoble sino: toca base`".into(),
+            (ElseWithoutIf, En) => "`else` comes right after an `if`: `if loop == 4: play fill else: play base`".into(),
+            (CondKind, Pt) => "`se` escolhe o que toca em cada compasso: um padrão (`toque`, `adicione`), um número, `fora`/`dentro`, uma dinâmica ou um verbo; uma linha, um movimento ou o andamento mudam com `no compasso` ou `a cada`".into(),
+            (CondKind, Es) => "`si` elige lo que suena en cada compás: un patrón (`toca`, `añade`), un número, `fuera`/`dentro`, una dinámica o un verbo; una línea, un movimiento o el pulso cambian con `en el compás` o `cada`".into(),
+            (CondKind, En) => "`if` chooses what plays in each bar: a pattern (`play`, `add`), a number, `out`/`in`, a dynamic or a verb; a line, a motion or the tempo change with `at bar` or `every`".into(),
+            (CondWithTime, Pt) => "`se` já escolhe os compassos; para um compasso, compare `compasso`: `se compasso == 9: …`".into(),
+            (CondWithTime, Es) => "`si` ya elige los compases; para un compás, compara `compás`: `si compás == 9: …`".into(),
+            (CondWithTime, En) => "`if` chooses the bars already; for one bar, compare `bar`: `if bar == 9: …`".into(),
+            (IfBeats { then, otherwise }, Pt) => format!("os dois caminhos de um `se` no compasso ocupam os mesmos tempos, e aqui são {then} e {otherwise}"),
+            (IfBeats { then, otherwise }, Es) => format!("los dos caminos de un `si` en el compás ocupan los mismos tiempos, y aquí son {then} y {otherwise}"),
+            (IfBeats { then, otherwise }, En) => format!("the two ways of an `if` in a bar take the same beats, and here they take {then} and {otherwise}"),
             (WrongKind { want }, Pt) => format!("aqui vai {}", wanted(*want, Lang::Pt)),
             (WrongKind { want }, Es) => format!("aquí va {}", wanted(*want, Lang::Es)),
             (WrongKind { want }, En) => format!("this place takes {}", wanted(*want, Lang::En)),

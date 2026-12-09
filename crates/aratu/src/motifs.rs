@@ -411,6 +411,10 @@ fn each_hit(beats: &mut [Beat], f: &mut dyn FnMut(&mut Hit)) {
                 Slot::Hit(h) => f(h),
                 Slot::Group(inner, _) => slots(inner, f),
                 Slot::Choice(options, _) => options.iter_mut().for_each(|o| slots(o, f)),
+                Slot::If(i, _) => {
+                    slots(&mut i.then, f);
+                    slots(&mut i.otherwise, f);
+                }
                 Slot::Hold(_) | Slot::Rest(_) => {}
             }
         }

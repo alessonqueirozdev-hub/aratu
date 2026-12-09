@@ -176,6 +176,8 @@ pub struct Command {
     /// The statement's text with spaces collapsed: while playing live, the
     /// editor remembers from which bar each such line has been sounding.
     pub key: String,
+    /// `se …:`: it holds only in the bars where this holds (phase 3).
+    pub cond: Option<crate::cond::Cond>,
 }
 
 impl Command {
@@ -617,7 +619,7 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
                     sweep: None,
                 },
                 When::Bare,
-            ) if value.each.is_none() => match &s.part {
+            ) if value.each.is_none() && s.cond.is_none() => match &s.part {
                 Some(p) => {
                     let id = crate::voices::param_id(
                         path.iter()
@@ -936,7 +938,10 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
             // A parameter that moves is a command even without a time: it
             // starts moving where it is written while playing live.
             StmtKind::Param { path, value, sweep }
-                if s.when != When::Bare || sweep.is_some() || value.each.is_some() =>
+                if s.when != When::Bare
+                    || sweep.is_some()
+                    || value.each.is_some()
+                    || s.cond.is_some() =>
             {
                 // A number computed at each bar line holds from where it is
                 // written, at the top of the piece or in a part, and does
@@ -989,6 +994,7 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
                         },
                         span: s.span,
                         key: collapse(&src[s.span.start..s.span.end]),
+                        cond: s.cond.clone(),
                     });
                     let _ = (v, factor);
                     continue;
@@ -1074,6 +1080,7 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
             action,
             span: s.span,
             key,
+            cond: s.cond.clone(),
         });
     }
 

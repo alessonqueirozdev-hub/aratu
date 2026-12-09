@@ -599,6 +599,11 @@ patrones en orden y la repite. `every 4 bars: play fill` toca el redoble en
 el cuarto compás de cada cuatro, en lugar del groove; `add` toca un patrón
 encima del que está sonando.
 
+`cada 4 compases: toca fill` es un atajo para una condición sobre el
+compás, `si compás mod 4 == 0: toca fill`, y `cada 4 compases, primero:`
+para `si compás mod 4 == 1:` (con patrones de un compás): las dos formas
+suenan igual. La lección *Decisiones* enseña el `si`.
+
 Un `play` vale hasta el siguiente: `at bar 8: play fill` toca el redoble
 del compás 8 en adelante. `once` (una vez) toca el patrón una vez y vuelve:
 
@@ -1231,6 +1236,11 @@ pad: duck by kick 60% over 3 sixteenths
 | `\| para i de 0 a 3: do4+i \|` | un bucle en el compás: escribe tiempos hasta el final del compás |
 | `para cada nota en [do4 mi4 sol4]: nota` | un bucle por los elementos de una lista |
 | `para i de 1 a 3: en el compás i * 4: toca redoble una vez`, `para … { }` | un bucle de declaraciones, en una línea o en un bloque |
+| `si vuelta == 4: toca redoble sino: toca base` | una decisión en cada compás; `si … { } sino { }` en bloques |
+| `==`, `!=`, `<`, `>`, `<=`, `>=`, `y`, `o`, `no` | comparaciones y la lógica de las condiciones |
+| `par(vuelta)`, `impar(compás)`, `azar 50%`, `sección == estribillo` | vuelta par, compás impar, la mitad de las veces, la sección que suena |
+| `\| do4 _ si impar(vuelta): mi4 sol4 sino: sol4 mi4 \|` | una decisión dentro del compás, hasta su final |
+| `cada 4 compases:` | atajo para `si compás mod 4 == 0:` |
 
 ## 21. En español, portugués e inglés
 
@@ -1274,6 +1284,8 @@ de la misma pieza suenan exactamente igual.
 | `bar`, `loop`, `beat` (en una cuenta) | `compasso`, `volta`, `tempo` | `compás`, `vuelta`, `tiempo` |
 | `degrees` | `graus` | `grados` |
 | `for i in 1 to 4`, `for each x in [ ]` | `para i de 1 a 4`, `para cada x em [ ]` | `para i de 1 a 4`, `para cada x en [ ]` |
+| `if`, `else`, `and`, `or`, `not` | `se`, `senão`, `e`, `ou`, `não` | `si`, `sino`, `y`, `o`, `no` |
+| `even(x)`, `odd(x)`, `chance 50%`, `section` | `par(x)`, `ímpar(x)`, `acaso 50%`, `seção` | `par(x)`, `impar(x)`, `azar 50%`, `sección` |
 
 Los nombres de los matices (`mf`, `cresc`), del tempo (`rit`, `a tempo`) y
 de los signos (`D.S. al coda`) son italianos, como en la partitura, y

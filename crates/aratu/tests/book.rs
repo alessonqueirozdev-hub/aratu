@@ -432,6 +432,10 @@ const TAUGHT: &[Taught] = &[
             .any(|l| (l.starts_with("motif") || l.starts_with("motivo")) && l.contains('('))
     }),
     ("loops", |c| c.contains("para i ") || c.contains("for i ")),
+    ("conditions", |c| {
+        c.lines()
+            .any(|l| l.starts_with("se ") || l.starts_with("si ") || l.starts_with("if "))
+    }),
 ];
 
 #[test]

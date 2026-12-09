@@ -44,7 +44,7 @@ const PLAIN = new Set([
 const KEYWORDS = new Set([
   ...WORDS.filter((w) => w.length > 2 && !PLAIN.has(w)),
   "once", "rit", "rall", "accel", "primo", "cresc", "dim", "fade", "swing", "rubato", "fine", "coda",
-  "ms", "hz", "khz", "vez", "uma", "una", "solo", "st",
+  "ms", "hz", "khz", "vez", "uma", "una", "solo", "st", "se",
 ]);
 const fold = (w: string): string =>
   w

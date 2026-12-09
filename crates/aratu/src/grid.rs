@@ -91,6 +91,10 @@ fn lay<'a>(
                 choice = true;
                 lay(&o[0], at, part, out);
             }
+            Slot::If(i, _) => {
+                choice = true;
+                lay(&i.then, at, part, out);
+            }
         }
     }
     choice

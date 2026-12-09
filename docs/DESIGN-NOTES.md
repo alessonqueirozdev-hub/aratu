@@ -2398,3 +2398,81 @@ Alesson decided what the no-collision test found:
   (`, volta em 2 tempos`) and the round in a sum (`dó4 + volta`). The
   places never meet, and the manual (chapter 18) and the lesson
   "Valores e contas" now say so, in the three languages.
+
+## Phase 3: conditions (9 December 2026)
+
+Designed and built in one pull request.
+
+### Design
+
+```text
+se volta == 4: toque virada uma vez          // pt
+si vuelta == 4: toca redoble una vez         // es
+if loop == 4: play fill once                 // en
+
+se par(compasso): adicione prato senão: adicione palmas
+se seção == refrão {
+  baixo.volume = 1
+} senão {
+  baixo.volume = 0.6
+}
+melodia = | dó4 _ se ímpar(volta): mi4 sol4 senão: sol4 mi4 |
+```
+
+- **Where.** At the start of a statement, on one line (`se …: X senão: Y`)
+  or in blocks (`se … { } senão { }`, the `senão` on the line after the
+  `}` or on the same one, `} senão {`), like the loops; and inside a bar,
+  where the condition chooses beats to the end of the bar, in the same
+  shape as a loop there, so a bar reads left to right and needs no new
+  brackets. Both ways in a bar take the same beats (rests when there is no
+  `senão`).
+- **What a condition reads.** Comparisons `== != < > <= >=` over the
+  phase-1 kinds (numbers, notes, lengths of one unit, quantities of one
+  measure); `e`/`ou`/`não` (`and`/`or`/`not`, es `y`/`o`/`no`); brackets;
+  `par(x)` and `ímpar(x)` (`even`, `odd`); `acaso 50%` (`chance`, `azar`);
+  `seção == nome` for the form's section; values; and the built-ins: at the
+  start of a statement `compasso` and `seção` (a statement has no round or
+  beat), in a bar also `volta` and `tempo`.
+- **When.** At each bar line for a statement, at each beat in a bar, from
+  the bar, the round, the section and the seed; no loops, so it always
+  ends. A statement under `se` holds in the bars where the condition holds,
+  as `from bar g to g` would; a number set under `se` comes back to what
+  was before where the condition stops holding.
+- **What `se` may hold.** `play`, `add`, a number without a motion,
+  `out`/`in`, a dynamic, a verb, `solo`, `breakdown`, `drop`. A line, a
+  motion, the tempo, the meter or the key change with `at bar`/`every`, and
+  `se` takes no time of its own: both are told.
+- **Chance** is drawn from the seed, keyed by the condition's text (and in
+  a bar by the line and the bar's place), never by where it is written in
+  the file; `senão` takes the same draw, the other way, so exactly one way
+  plays.
+- **Words, and the collision rule.** `é` cannot be the word for `==`:
+  folded it is `e`, which is `and` in the same place, so the test over
+  `words.rs` refuses it; `é par` reads as `par(…)` instead. `si` is also
+  the note B: in a bar it starts a condition only when a word ending in `:`
+  follows. `no` (`not` in Spanish) is `at` at the start of a statement and
+  `not` only inside a condition; `o` (`or`) only inside one. The test finds
+  no collision.
+
+### `every` as a shortcut
+
+`every N bars: X` is `if bar mod N == 0: X`, and `every N bars, first: X`
+is `if bar mod N == 1: X`, for an `X` of one bar (`play` or `add` of a
+one-bar pattern, `out`, a number): `tests/conditions.rs` renders both and
+compares every event. For a pattern of `L` bars, `every` plays it in the
+last `L` bars of each group, which a condition writes as
+`compasso mod N >= N - L + 1` (or `== 0` with `L = 1`); and a motion under
+`every` ends at the group's end, which a condition does not do. `every`
+keeps its own implementation, so no piece changes; the book teaches it as
+the shortcut and `se` as the rule behind it.
+
+### Built
+
+`crates/aratu/src/cond.rs` (reading and computing conditions),
+`Stmt::cond` and `Command::cond` (a command holds where its condition
+does), `Slot::If` (a beat with two ways, chosen where it sounds), the
+section playing at a bar in the scheduler, the lesson "Decisões"
+(`learn/26-decisions.md`, five exercises), the manual's tables and its
+chapter on patterns, "inside", and GRAMMAR.md (142 productions). Messages
+for every new mistake in the three languages. The record of events passes
+unchanged; the new lesson is added to it after.

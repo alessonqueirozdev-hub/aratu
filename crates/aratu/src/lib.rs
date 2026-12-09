@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 pub mod ast;
+pub mod cond;
 pub mod diag;
 pub mod dynamics;
 pub mod exercise;

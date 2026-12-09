@@ -579,6 +579,11 @@ phrase of patterns in turn and loops it. `every 4 bars: play fill` plays
 the fill in the fourth bar of every four, in place of the groove; `add`
 plays a pattern on top of the one that is sounding.
 
+`every 4 bars: play fill` is a shortcut for a condition on the bar,
+`if bar mod 4 == 0: play fill`, and `every 4 bars, first:` for
+`if bar mod 4 == 1:` (with one-bar patterns): both play the same. The
+lesson *Decisions* teaches `if`.
+
 A `play` stays until another one: `at bar 8: play fill` plays the fill
 from bar 8 on. `once` plays it through one time and goes back:
 
@@ -1196,6 +1201,11 @@ pad: duck by kick 60% over 3 sixteenths
 | `\| for i in 0 to 3: c4+i \|` | a loop in a bar: writes beats to the end of the bar |
 | `for each note in [c4 e4 g4]: note` | a loop through the items of a list |
 | `for i in 1 to 3: at bar i * 4: play fill once`, `for … { }` | a loop of statements, on one line or in a block |
+| `if loop == 4: play fill else: play base` | a decision each bar; `if … { } else { }` in blocks |
+| `==`, `!=`, `<`, `>`, `<=`, `>=`, `and`, `or`, `not` | comparisons and the logic of conditions |
+| `even(loop)`, `odd(bar)`, `chance 50%`, `section == chorus` | an even round, an odd bar, half the time, the section playing |
+| `\| c4 _ if odd(loop): e4 g4 else: g4 e4 \|` | a decision inside a bar, to its end |
+| `every 4 bars:` | a shortcut for `if bar mod 4 == 0:` |
 
 ## 21. In English, Portuguese and Spanish
 
@@ -1239,6 +1249,8 @@ play exactly the same.
 | `bar`, `loop`, `beat` (in a sum) | `compasso`, `volta`, `tempo` | `compás`, `vuelta`, `tiempo` |
 | `degrees` | `graus` | `grados` |
 | `for i in 1 to 4`, `for each x in [ ]` | `para i de 1 a 4`, `para cada x em [ ]` | `para i de 1 a 4`, `para cada x en [ ]` |
+| `if`, `else`, `and`, `or`, `not` | `se`, `senão`, `e`, `ou`, `não` | `si`, `sino`, `y`, `o`, `no` |
+| `even(x)`, `odd(x)`, `chance 50%`, `section` | `par(x)`, `ímpar(x)`, `acaso 50%`, `seção` | `par(x)`, `impar(x)`, `azar 50%`, `sección` |
 
 The names of dynamics (`mf`, `cresc`), tempo changes (`rit`, `a tempo`) and
 signs (`D.S. al coda`) are Italian, as in a score, and work in all three

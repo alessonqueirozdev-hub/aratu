@@ -21,7 +21,7 @@ Algumas consequências:
 - **A ordem das linhas quase não importa.** Um motivo pode ser usado antes de
   ser definido, um padrão pode ser tocado antes de ser escrito. O Aratu lê o
   texto todo antes de tocar (em programação, isso se chama *hoisting*).
-- **Os valores não mudam; os laços são contados, e ainda não há `if`.** `seja raiz = lá2`
+- **Os valores não mudam; os laços são contados; `se` escolhe por uma condição** (`se compasso mod 4 == 0:`, o mesmo que `a cada 4 compassos:`). `seja raiz = lá2`
   é uma **constante**: um nome para um valor, que só muda quando o texto
   muda. O que muda com o tempo são três palavras que a música lê enquanto
   toca, `compasso`, `volta` e `tempo`, calculadas a cada compasso. A

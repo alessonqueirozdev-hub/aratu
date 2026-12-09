@@ -60,6 +60,10 @@ fn is_block_header(text: &str) -> bool {
     if crate::words::is(first, "for") && !rest.trim().is_empty() && !text.contains(['|', '=']) {
         return true;
     }
+    // `se volta == 4 {`: a condition's header.
+    if crate::words::is(first, "if") && !rest.trim().is_empty() && !text.contains(['|', ':']) {
+        return true;
+    }
     let rest = rest.trim();
     if rest.is_empty() || is_name(rest) {
         return true;
@@ -151,6 +155,26 @@ pub fn layout<'a>(src: &'a str, diags: &mut Vec<Diagnostic>) -> Vec<Node<'a>> {
                     continue;
                 }
             }
+        }
+        // `} senão {`: a block closed and the next opened on one line.
+        let mut line = line;
+        let closes_and_opens = line.text.len() > 1
+            && line.text.starts_with('}')
+            && line.text[1..].trim_end().ends_with('{')
+            && is_block_header(line.text[1..].trim_end().trim_end_matches('{'));
+        if closes_and_opens && stack.len() > 1 {
+            let close = Line {
+                text: "}",
+                span: Span::new(line.span.start, line.span.start + 1),
+            };
+            let (header, items) = stack.pop().expect("stack has an open block");
+            let header = header.expect("open blocks have a header");
+            stack.last_mut().unwrap().1.push(Node::Block(Block {
+                span: header.span.join(close.span),
+                header,
+                body: items,
+            }));
+            line = trimmed(&line.text[1..], line.span.start + 1);
         }
         if line.text == "}" {
             if stack.len() > 1 {

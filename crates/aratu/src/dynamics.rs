@@ -41,6 +41,10 @@ pub fn visit<'a>(
                     visit(o, at, part, f);
                 }
             }
+            Slot::If(i, _) => {
+                visit(&i.then, at, part, f);
+                visit(&i.otherwise, at, part, f);
+            }
             Slot::Hold(_) | Slot::Rest(_) => {}
         }
     }
