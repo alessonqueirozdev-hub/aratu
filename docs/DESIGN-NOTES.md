@@ -1721,9 +1721,10 @@ silently accepted gets a warning, and a warning plays nothing different):
 2. **Moving notes: `+n` is degrees, `st` is semitones, everywhere.** After a
    motif, a value or a degree, `+2` is two steps of the key and `+2st` two
    semitones. The verb `.transpose` keeps counting semitones when no unit is
-   written (its meaning in every DAW, and today's), and accepts the unit
-   either way: `.transpose +2 st`, `.transpose +2 graus` (`degrees`,
-   `grados`). The manual shows both units side by side.
+   written (today's meaning, so no piece changes), but warns and suggests
+   writing the unit: *"`.transpose 2` sobe 2 semitons; escreva `+2 st` para
+   deixar claro (sem `st`, `+2` são graus)"*. With the unit it is quiet:
+   `.transpose +2 st`, and `.transpose +2 graus` (`degrees`, `grados`).
 3. **Transformations of a motif in any order, applied left to right.**
    `riff+2.inv` becomes valid and means "two steps up, then inverted";
    `riff.inv+2` keeps meaning "inverted, then two steps up" (they differ).
@@ -1743,10 +1744,13 @@ silently accepted gets a warning, and a warning plays nothing different):
 6. **Whole numbers stay whole, with a word.** Where a whole number is
    needed (`rotate`, `transpose` in semitones, `fast`, `slow`, counts), a
    fraction keeps being cut as today, with a warning saying to what.
-7. **Nothing accepted in silence.** `every …: play a x2, b` and
-   `every …: play a once` warn that only `a` plays once each time; a motif,
-   row or list named like a note warns that it hides the note; two patterns
-   with the same name warn, as two lines do.
+7. **Nothing accepted in silence.** A motif, row or list named like a
+   note, and two patterns with the same name, become errors with a message
+   (decided 9 December: they were bugs, not spellings). `every …: play a
+   x2, b` and `every …: play a once` are either honoured or told as an
+   error; `density 0.5`, `transpose -1.5` and `rotate 1.5` get either an
+   explicit meaning or an error. Which one is decided, tested and documented
+   in the pull request that fixes the key of chance, before phase 1.
 8. **`| temas.random |` in a bar** is accepted, as `temas.random` for a
    whole line is, and the self-contradicting message goes.
 9. **Headers keep their colon.** `tempo: 120` is the frame, `tempo 120` a
@@ -1811,7 +1815,7 @@ Words that already mean something, and how the places tell them apart:
 | `volta`, `vuelta` | `back` in a motion (`, volta em 2 tempos`) | the round | `back` follows `,` after a motion and is followed by `over`; the built-in appears only in an expression |
 | `loop` | `loop` in a motion (`, loop`) | the round, in English | the same |
 | `compasso`, `compás` | `meter:` before `:`, `bar` after `no`/`at` | the bar number | the built-in appears only in an expression |
-| `tempo` | `tempo:`/`tempo 120` at the start of a statement; the beat after a bar number | the beat | only in an expression inside a bar; an English speaker's `tempo` there is the beat, not the bpm (open question 4) |
+| `tempo` | `tempo:`/`tempo 120` at the start of a statement; the beat after a bar number | the beat | only in an expression inside a bar; the bpm stays the header `tempo:` (`andamento:`), and the English built-in is `beat` |
 | `seção`, `sección` | `section name {` | the current section | a block header is a name followed by a name and `{` |
 | `seja`, `sea` | nothing; `seja = \| … \|` is a line called `seja` today | `let` | a value needs a name between `seja` and `=`, so that line keeps its meaning |
 
@@ -1839,8 +1843,9 @@ constant expressions, at most 256 rounds in all. `para`, `de` and `a` are
 already `to`, `from` and `to` (and `a` is a note), but at the start of a
 statement and in these positions nothing else can be meant. A motif with
 parameters is called with parentheses; since a motif may not be named like
-a note, `b(3,8)` stays a Euclidean rhythm. Whether a loop may also write
-beats inside a bar (`| para i de 0 a 3: dó4+i |`) is open.
+a note, `b(3,8)` stays a Euclidean rhythm. A loop may also write beats
+inside a bar, bounded the same way: `| para i de 0 a 3: dó4+i |` is four
+beats, `dó4 ré4 mi4 fá4` in C major.
 
 **Phase 3: conditions.**
 
@@ -1879,8 +1884,8 @@ mistake. Teaching levels switch features on step by step: level 1, music
 only; level 2, values and expressions; level 3, parameters, motifs with
 parameters and loops; level 4, conditions. A word from a later level gets
 *"`para` ainda não apareceu: ele chega no nível 3"* instead of "I do not
-understand this line". Whether the level is written in the piece or set in
-the editor is open.
+understand this line". The level is chosen in the editor, never written in
+the piece, so the same piece plays the same at every level.
 
 ### Migration: no piece changes meaning
 
@@ -1898,9 +1903,14 @@ list above). Why it holds:
   clashes above).
 - Values cannot be named like anything that exists, and in a bar the
   lookup of today comes first.
-- The fixes of the inconsistencies only add spellings and warnings.
+- The fixes of the inconsistencies only add spellings and warnings, with
+  two exceptions decided on 9 December, both in the pull request before
+  phase 1: definitions named like a note and patterns defined twice become
+  errors (such a piece did not play what it said).
 - The one change of events, the key of chance, goes before phase 1 in its
   own pull request, and is the only one allowed to regenerate the goldens.
+  The pieces with `?` or `{a|b}` whose improvisation changes are listed
+  there.
 
 How it will be tested:
 
@@ -2056,6 +2066,9 @@ changing one number.
 
 ### Open questions for Alesson
 
+All ten were answered the same day; see "Decisions" below.
+
+
 1. In class, are the Portuguese words taught first (`seja`, `volta`,
    `compasso`), with English as synonyms, or English first?
 2. Does `volta` count from 1 (proposed, like `compasso`)? And in
@@ -2073,3 +2086,32 @@ changing one number.
 9. Teaching levels: written in the piece (`nível: 2`) or chosen in the
    editor?
 10. Phase 2: may a loop write beats inside a bar, or only statements?
+
+### Decisions (9 December 2026)
+
+Alesson approved the proposal for phase 1 and answered the questions:
+
+1. **Keywords**: Portuguese and English are equals (Spanish too); the
+   Portuguese book and editor teach `seja` and `volta`.
+2. **`volta` counts from 1**, and `verso x2` is two rounds of the section.
+3. **One rule everywhere**: `+n` is degrees, `+n st` semitones.
+   `.transpose n` keeps counting semitones but warns, suggesting `+n st`.
+4. **`tempo` in an expression is the beat of the bar**; the bpm stays the
+   header `andamento:`/`tempo:`. The English built-in is `beat`.
+5. **The remainder is `mod`.**
+6. **A `seja` number gets a knob** that changes every use.
+7. **No reading of parameters in expressions** in phase 1.
+8. **The key of chance is fixed before phase 1.** Pieces with a `seed`
+   and chance (`?`, `{a|b}`, `temas.random`) will improvise differently
+   once, the day the fix lands; that pull request lists which examples and
+   book blocks changed, and this file and the manual say so.
+9. **Teaching levels are chosen in the editor**, not written in the piece.
+10. **Phase-2 loops may write beats inside a bar too**, always bounded.
+
+The work goes in three pull requests, each merged before the next is
+stacked on it: this design; then the key of chance with the clear bugs of
+the review (definitions named like notes and patterns defined twice as
+errors; `every … play a x2, b` and `once`; `| temas.random |`; `density
+0.5`, `transpose -1.5`, `rotate 1.5`); then phase 1 itself, with a book
+chapter "Valores e contas" in the three languages and the golden events
+proving that every example and book block plays bit for bit as before.
