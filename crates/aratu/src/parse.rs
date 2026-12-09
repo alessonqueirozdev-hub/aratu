@@ -82,6 +82,8 @@ pub fn parse(src: &str) -> (Ast, Vec<Diagnostic>) {
         knobs: Vec::new(),
         templates: templates(&nodes),
         instances: Vec::new(),
+        rounds: 0,
+        in_loop: 0,
     };
     p.nodes(&nodes, &Scope::Top, None);
     let mut lists: Vec<(String, usize)> = p
@@ -183,6 +185,8 @@ fn collect(nodes: &[Node], lib: &mut Library, scope: Option<usize>) {
                     let first = h.name();
                     let second = h.name();
                     match (first, second) {
+                        // A loop's header names no pattern or part.
+                        (Some((k, _)), _) if crate::words::is(k, "for") => {}
                         (Some((k, _)), Some((n, _))) => {
                             let used = if crate::words::is(k, "section") {
                                 crate::diag::Used::Section
@@ -380,6 +384,10 @@ struct Parser<'a> {
     templates: HashMap<String, (Vec<String>, Block<'a>)>,
     /// The patterns made from them so far: `virada(0.8)`.
     instances: Vec<String>,
+    /// The rounds of every loop of statements so far, and how deep in
+    /// loops the parser is.
+    rounds: usize,
+    in_loop: usize,
 }
 
 /// Whether a name is spelt like a note (`e`, `sol`, `sib`, `dó4`, `bb`),
@@ -433,7 +441,74 @@ impl<'a> Parser<'a> {
     fn block(&mut self, b: &Block<'a>, scope: &Scope, part: Option<&Name>) {
         // The values written in the block are seen only inside it.
         self.lib.active.push(b.span.start);
+        // `para i de 1 a 4 { … }`: the block's statements, once a round.
+        let mut c = Cursor::new(b.header);
+        if c.keyword("for") {
+            if let Some(h) = self.loop_header(&mut c, b.header.span) {
+                if !c.at_end() {
+                    let r = c.rest();
+                    self.diags.push(Diagnostic::error(
+                        r.span,
+                        Message::Unexpected {
+                            text: r.text.to_string(),
+                        },
+                    ));
+                } else {
+                    let body = b.body.clone();
+                    self.rounds_of(&h, &mut |p: &mut Parser<'a>| p.nodes(&body, scope, part));
+                }
+            }
+            self.lib.active.pop();
+            return;
+        }
         self.block_in(b, scope, part);
+        self.lib.active.pop();
+    }
+
+    /// A loop's header, after its `para`/`for`, told when wrong.
+    fn loop_header(&mut self, c: &mut Cursor, whole: Span) -> Option<crate::loops::Header> {
+        match crate::loops::header(c, &self.lib, crate::loops::MAX_ROUNDS) {
+            Ok(h) => {
+                if !crate::loops::good_name(&h.name, &self.lib) {
+                    self.diags.push(Diagnostic::error(
+                        h.span,
+                        Message::BadParam { name: h.name },
+                    ));
+                    return None;
+                }
+                self.rounds += h.values.len();
+                if self.rounds > crate::loops::MAX_TOTAL {
+                    self.diags.push(Diagnostic::error(
+                        whole,
+                        Message::LoopsTooLong {
+                            most: crate::loops::MAX_TOTAL,
+                        },
+                    ));
+                    return None;
+                }
+                Some(h)
+            }
+            Err((s, m)) => {
+                self.diags.push(Diagnostic::error(s, m));
+                None
+            }
+        }
+    }
+
+    /// Does `body` once for each of the loop's values, its name bound to
+    /// the value.
+    fn rounds_of(&mut self, h: &crate::loops::Header, body: &mut dyn FnMut(&mut Parser<'a>)) {
+        let scope = usize::MAX - 4096 - self.in_loop;
+        self.lib.active.push(scope);
+        self.in_loop += 1;
+        for (v, s) in &h.values {
+            self.lib
+                .values
+                .insert(h.name.clone(), (crate::expr::as_expr(*v, *s), Some(scope)));
+            body(self);
+        }
+        self.lib.values.remove(&h.name);
+        self.in_loop -= 1;
         self.lib.active.pop();
     }
 
@@ -555,7 +630,27 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn line(&mut self, line: Line, scope: &Scope, part: Option<&Name>) {
+    fn line(&mut self, line: Line<'a>, scope: &Scope, part: Option<&Name>) {
+        // `para i de 1 a 4: no compasso i * 4: toque virada`: the statement
+        // after `:`, once a round. Not `para = | … |` nor `para: out`.
+        let mut c = Cursor::new(line);
+        if c.keyword("for") && !c.looking_at("=") && !c.looking_at(":") && !c.at_end() {
+            if let Some(h) = self.loop_header(&mut c, line.span) {
+                if !c.eat(":") {
+                    self.diags
+                        .push(Diagnostic::error(c.clone().rest().span, Message::LoopShape));
+                    return;
+                }
+                let rest = c.rest();
+                if rest.text.is_empty() {
+                    self.diags
+                        .push(Diagnostic::error(line.span, Message::LoopEmpty));
+                    return;
+                }
+                self.rounds_of(&h, &mut |p: &mut Parser<'a>| p.line(rest, scope, part));
+            }
+            return;
+        }
         let mut c = Cursor::new(line);
         if let Some((name, value)) = let_parts(&mut c) {
             match value {
@@ -705,6 +800,10 @@ impl<'a> Parser<'a> {
     /// `seja raiz = lá2`: checks the name and the value where they are
     /// written. The value itself was collected before reading.
     fn let_value(&mut self, name: &str, c: &mut Cursor, line: Span, scope: &Scope) {
+        if self.in_loop > 0 {
+            self.diags.push(Diagnostic::error(line, Message::LetInLoop));
+            return;
+        }
         let name_span = {
             let at = line.start + c.text_of(line).find(name).unwrap_or(0);
             Span::new(at, at + name.len())

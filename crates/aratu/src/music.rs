@@ -742,8 +742,15 @@ fn read_bar(
         }
     }
     let mut beats = Vec::new();
-    for &(w, s) in words.iter() {
+    // `| dó4 para i de 1 a 3: dó4+i |`: a loop writes beats, to the end of
+    // the bar.
+    let looped = words.iter().position(|(w, _)| crate::words::is(w, "for"));
+    let (plain, looping) = words.split_at(looped.unwrap_or(words.len()));
+    for &(w, s) in plain {
         beats.extend(word_beats(w, s, kind, octave, graces, diags, cx));
+    }
+    if let Some((&(_, fs), rest)) = looping.split_first() {
+        beats.extend(loop_beats(fs, rest, kind, octave, graces, diags, cx));
     }
     // A Euclidean rhythm fills the bar only alone in it, as a rest does.
     let alone = beats.len() == 1;
@@ -752,6 +759,64 @@ fn read_bar(
     }
     bar.content = BarContent::Beats(beats);
     bar
+}
+
+/// The beats a loop in a bar writes: its header up to the word ending in
+/// `:`, and the words after it once a round, each round its own beats.
+fn loop_beats(
+    at: Span,
+    words: &[(&str, Span)],
+    kind: LineKind,
+    octave: &mut Option<i32>,
+    graces: &mut Vec<(Sound, Span)>,
+    diags: &mut Vec<Diagnostic>,
+    cx: Cx,
+) -> Vec<Beat> {
+    let Some(colon) = words.iter().position(|(w, _)| w.ends_with(':')) else {
+        diags.push(Diagnostic::error(at, Message::LoopShape));
+        return Vec::new();
+    };
+    let head: Vec<&str> = words[..=colon].iter().map(|(w, _)| *w).collect();
+    let text = head.join(" ");
+    let text = text.trim_end_matches(':');
+    let base = words.first().map_or(at.end, |(_, s)| s.start);
+    let mut c = crate::lex::Cursor::from_str(text, base);
+    let h = match crate::loops::header(&mut c, cx.lib, crate::loops::MAX_IN_BAR) {
+        Ok(h) if c.at_end() => h,
+        Ok(_) => {
+            diags.push(Diagnostic::error(at, Message::LoopShape));
+            return Vec::new();
+        }
+        Err((s, m)) => {
+            diags.push(Diagnostic::error(s, m));
+            return Vec::new();
+        }
+    };
+    if !crate::loops::good_name(&h.name, cx.lib) {
+        diags.push(Diagnostic::error(
+            h.span,
+            Message::BadParam { name: h.name },
+        ));
+        return Vec::new();
+    }
+    let body = &words[colon + 1..];
+    if body.is_empty() {
+        diags.push(Diagnostic::error(at, Message::LoopEmpty));
+        return Vec::new();
+    }
+    let mut lib = cx.lib.clone();
+    let scope = usize::MAX - 8192 - usize::from(cx.depth);
+    lib.active.push(scope);
+    let mut beats = Vec::new();
+    for (v, s) in &h.values {
+        lib.values
+            .insert(h.name.clone(), (crate::expr::as_expr(*v, *s), Some(scope)));
+        let inner = Cx { lib: &lib, ..cx };
+        for &(w, ws) in body {
+            beats.extend(word_beats(w, ws, kind, octave, graces, diags, inner));
+        }
+    }
+    beats
 }
 
 /// The beats one word makes: usually one, more for a motif or a repeat
@@ -1364,6 +1429,64 @@ pub fn euclid(hits: usize, steps: usize) -> Vec<bool> {
 }
 
 impl SlotParser<'_, '_> {
+    /// `dó4+i` after the written notes: `Some(Some(sound))` when the value
+    /// moves them as the music plays, `Some(None)` when it moved or joined
+    /// them now, `None` when it is told as a mistake.
+    fn note_plus_value(
+        &mut self,
+        notes: &mut Vec<i32>,
+        word: &str,
+        span: Span,
+    ) -> Option<Option<Sound>> {
+        use crate::expr::{self, Ctx, Val, Why};
+        let key = self.lib.key_or_c();
+        let mut c = crate::lex::Cursor::from_str(word, span.start);
+        let e = match expr::parse(&mut c).and_then(|e| self.lib.resolve(&e)) {
+            Ok(e) => e,
+            Err((s, m)) => {
+                self.diags.push(Diagnostic::error(s, m));
+                return None;
+            }
+        };
+        let wrong = |this: &mut Self| {
+            this.diags.push(Diagnostic::error(
+                span,
+                Message::WrongKind {
+                    want: crate::diag::Wanted::Note,
+                },
+            ));
+            None
+        };
+        match expr::eval(&e, &Ctx::fixed(key)) {
+            Ok(Val::Note(m)) => {
+                notes.push(m);
+                Some(None)
+            }
+            Ok(v) => match crate::motifs::shift_of(v) {
+                Some(op) => {
+                    for n in notes.iter_mut() {
+                        *n = match op {
+                            crate::motifs::Op::Degrees(k) => crate::motifs::by_degrees(*n, key, k),
+                            crate::motifs::Op::Semitones(k) => *n + k,
+                            _ => *n,
+                        };
+                    }
+                    Some(None)
+                }
+                None => wrong(self),
+            },
+            Err(Why::Needs(..)) => Some(Some(Sound::Value(Box::new(crate::ast::BarValue {
+                expr: e,
+                key,
+                base: notes.clone(),
+            })))),
+            Err(Why::Fail(s, m)) => {
+                self.diags.push(Diagnostic::error(s, m));
+                None
+            }
+        }
+    }
+
     /// How long the value written here is (`n`, `n+1`, `raiz-2st`), when a
     /// value's name starts here.
     fn value_len(&self) -> Option<usize> {
@@ -1808,11 +1931,28 @@ impl SlotParser<'_, '_> {
                     }
                     if self.peek() == Some('+') {
                         self.bump();
+                        // `dó4+i`: a value after a written note moves it
+                        // (a number of degrees, `n st`), or joins it when
+                        // it holds a note.
+                        if let Some(len) = self.value_len() {
+                            let word = &self.s[self.pos..self.pos + len];
+                            let span = Span::new(self.base + self.pos, self.base + self.pos + len);
+                            self.pos += len;
+                            match self.note_plus_value(&mut notes, word, span) {
+                                Some(Some(sound)) => break (sound, accent),
+                                Some(None) => {}
+                                None => return Some(Slot::Rest(self.at(start))),
+                            }
+                            if self.peek() == Some('+') {
+                                self.bump();
+                                continue;
+                            }
+                            break (Sound::Notes(notes), accent);
+                        }
                         continue;
                     }
-                    break;
+                    break (Sound::Notes(notes), accent);
                 }
-                (Sound::Notes(notes), accent)
             }
             LineKind::Chords => unreachable!("chord lines are read word by word"),
             LineKind::Arp => unreachable!("an arpeggiator is read by its words"),

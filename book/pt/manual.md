@@ -1194,6 +1194,9 @@ pad: duck by kick 60% over 3 sixteenths
 | `padrão virada(alvo) { … }`, `toque virada(sol4)` | um padrão com parâmetro: cada chamada é um padrão |
 | `riff+2.inv`, `riff+volta` | movimentos da esquerda para a direita; um que sobe a cada volta |
 | `a cada 2 tempos: pad.lowpass.cutoff = 300 Hz -> 3000 Hz em 1 tempo` | um parâmetro que recomeça a cada dois tempos |
+| `\| para i de 0 a 3: dó4+i \|` | um laço no compasso: escreve tempos até o fim do compasso |
+| `para cada nota em [dó4 mi4 sol4]: nota` | um laço pelos itens de uma lista |
+| `para i de 1 a 3: no compasso i * 4: toque virada uma vez`, `para … { }` | um laço de declarações, numa linha ou num bloco |
 
 ## 21. Em português, espanhol e inglês
 
@@ -1236,6 +1239,7 @@ da mesma peça tocam exatamente igual.
 | `let` | `seja` | `sea` |
 | `bar`, `loop`, `beat` (numa conta) | `compasso`, `volta`, `tempo` | `compás`, `vuelta`, `tiempo` |
 | `degrees` | `graus` | `grados` |
+| `for i in 1 to 4`, `for each x in [ ]` | `para i de 1 a 4`, `para cada x em [ ]` | `para i de 1 a 4`, `para cada x en [ ]` |
 
 Os nomes das dinâmicas (`mf`, `cresc`), do andamento (`rit`, `a tempo`) e
 dos sinais (`D.S. al coda`) são italianos, como na partitura, e valem nas

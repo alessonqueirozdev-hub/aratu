@@ -38,7 +38,7 @@ import { WORDS } from "./words";
 // The names a line takes for what its symbols are (`chords`, `strum`,
 // `arp`) stay names, as before, so such a line is drawn as a definition.
 const PLAIN = new Set([
-  "dos", "del", "para", "por", "tom", "tono", "chords", "acordes", "cifra", "cifras", "strum", "batida",
+  "dos", "del", "por", "tom", "tono", "chords", "acordes", "cifra", "cifras", "strum", "batida",
   "rasgueo", "rasgueado", "arp", "arpejo", "arpegio", "arpeggio",
 ]);
 const KEYWORDS = new Set([

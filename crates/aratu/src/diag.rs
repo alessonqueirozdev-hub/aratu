@@ -676,6 +676,20 @@ pub enum Message {
     EveryBeatsTooShort {
         beats: i64,
     },
+    /// A loop's header written wrong.
+    LoopShape,
+    /// A loop with more rounds than may be.
+    LoopTooLong {
+        most: usize,
+    },
+    /// All the loops of a piece together go too far.
+    LoopsTooLong {
+        most: usize,
+    },
+    /// `seja` inside a loop.
+    LetInLoop,
+    /// `para i de 1 a 4:` with nothing after it.
+    LoopEmpty,
 }
 
 /// What a name already names.
@@ -1815,6 +1829,21 @@ impl Message {
             (EveryBeatsTooShort { beats }, Pt) => format!("o movimento precisa caber nos {beats} tempos, em tempos, colcheias ou semicolcheias, para começar de novo a cada {beats}"),
             (EveryBeatsTooShort { beats }, Es) => format!("el movimiento tiene que caber en los {beats} tiempos, en tiempos, corcheas o semicorcheas, para empezar de nuevo cada {beats}"),
             (EveryBeatsTooShort { beats }, En) => format!("the motion must fit in the {beats} beats, in beats, eighths or sixteenths, to start again every {beats}"),
+            (LoopShape, Pt) => "um laço se escreve `para i de 1 a 4:` ou `para cada nota em [dó4 mi4 sol4]:`, e depois o que ele repete".into(),
+            (LoopShape, Es) => "un bucle se escribe `para i de 1 a 4:` o `para cada nota en [do4 mi4 sol4]:`, y después lo que repite".into(),
+            (LoopShape, En) => "a loop is written `for i in 1 to 4:` or `for each note in [c4 e4 g4]:`, and then what it repeats".into(),
+            (LoopTooLong { most }, Pt) => format!("um laço aqui dá no máximo {most} voltas, para a peça nunca travar; use números menores"),
+            (LoopTooLong { most }, Es) => format!("un bucle aquí da como mucho {most} vueltas, para que la pieza nunca se trabe; usa números más pequeños"),
+            (LoopTooLong { most }, En) => format!("a loop here goes round {most} times at most, so the piece never hangs; use smaller numbers"),
+            (LoopsTooLong { most }, Pt) => format!("os laços desta peça, juntos, passam de {most} voltas; para a peça nunca travar, use menos voltas"),
+            (LoopsTooLong { most }, Es) => format!("los bucles de esta pieza, juntos, pasan de {most} vueltas; para que la pieza nunca se trabe, usa menos vueltas"),
+            (LoopsTooLong { most }, En) => format!("this piece's loops together go round more than {most} times; so the piece never hangs, use fewer rounds"),
+            (LetInLoop, Pt) => "um valor tem um valor só, então `seja` não vai dentro de um laço; escreva-o antes do laço, ou use o nome do laço".into(),
+            (LetInLoop, Es) => "un valor tiene un solo valor, así que `sea` no va dentro de un bucle; escríbelo antes del bucle, o usa el nombre del bucle".into(),
+            (LetInLoop, En) => "a value holds one value, so `let` does not go inside a loop; write it before the loop, or use the loop's name".into(),
+            (LoopEmpty, Pt) => "falta o que o laço repete, depois de `:`: `para i de 1 a 4: no compasso i * 4: toque virada`".into(),
+            (LoopEmpty, Es) => "falta lo que el bucle repite, después de `:`: `para i de 1 a 4: en el compás i * 4: toca redoble`".into(),
+            (LoopEmpty, En) => "what the loop repeats is missing after `:`: `for i in 1 to 4: at bar i * 4: play fill`".into(),
             (WrongKind { want }, Pt) => format!("aqui vai {}", wanted(*want, Lang::Pt)),
             (WrongKind { want }, Es) => format!("aquí va {}", wanted(*want, Lang::Es)),
             (WrongKind { want }, En) => format!("this place takes {}", wanted(*want, Lang::En)),

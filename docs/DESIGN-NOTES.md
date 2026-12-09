@@ -2359,3 +2359,28 @@ tempo, a beat after a bar number, the beat in an expression), `compasso`
 `em`/`en` (`at`, `over`, a loop's `in`), `de`/`do`/`a` (keywords and
 notes).
 
+### Phase 2 built (9 December 2026)
+
+Functions in one pull request, loops in the next, as designed above. What
+building them decided:
+
+- A value or a parameter stands for a note inside brackets too
+  (`[n n+1 n+2]`), and after a written note `+` with a value moves the
+  note by that value (`dó4+i`), or joins it when the value is a note;
+  `dó4+mi4` and `c4+4` stay chords.
+- A loop in a bar is written inline and takes the rest of the bar
+  (`| sol4 para i de 3 a 1: dó4+i |`), which keeps bars readable and
+  needs no new brackets.
+- A pattern called with arguments is made once for each set of values
+  and named by them (`subida(c4)`); a call with the same values reuses it.
+  A verb inside a pattern (`caixa.velocity forca`) still reaches every line
+  of that name, as verbs do.
+- `every N beats` restarts a moving parameter; everything else keeps
+  counting bars.
+- Limits: 64 rounds for a loop in a bar, 256 for a loop of statements,
+  1024 for all the loops of a piece's statements; expressions keep their
+  phase-1 bounds; motifs their depth.
+- Migration: the record of events (`tests/golden.rs`) passed unchanged
+  with both pull requests; the new lesson, "Funções e laços"
+  (`learn/25-functions.md`), is added to it after.
+

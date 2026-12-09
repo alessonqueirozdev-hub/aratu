@@ -427,6 +427,11 @@ const TAUGHT: &[Taught] = &[
     ("values that read the round", |c| {
         c.contains("volta") || c.contains("vuelta") || c.contains("(loop")
     }),
+    ("motifs with parameters", |c| {
+        c.lines()
+            .any(|l| (l.starts_with("motif") || l.starts_with("motivo")) && l.contains('('))
+    }),
+    ("loops", |c| c.contains("para i ") || c.contains("for i ")),
 ];
 
 #[test]

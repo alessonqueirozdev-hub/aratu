@@ -80,8 +80,19 @@ only `}`: `}` at the end of a line of music is read as music.
 ```ebnf
 statement    = definition
              | header
-             | [ when ] action ;
+             | [ when ] action
+             | loop_head ":" statement ;          (* phase 2: once a round *)
+loop_block   = KW(for) loop_spec "{" { item } "}" ;
+loop_head    = KW(for) loop_spec ;
+loop_spec    = name ( KW(from) | member ) plain_expr KW(to) plain_expr
+             | KW(each) name member "[" expr { [ "," ] expr } "]" ;
+member       = WORD(in) | WORD(em) | WORD(en) ;   (* words::MEMBER *)
 ```
+
+A loop's bounds and items are fixed (`seja` values allowed, built-ins not);
+it counts up or down by one. A loop has at most 256 rounds, and all the
+loops of a piece's statements together at most 1024; a `seja` inside a
+loop is told.
 
 A header cannot follow a `when`: `at bar 9: tempo: 120` is an error (a number
 is missing after `tempo`); the change is `at bar 9: tempo 120`.
@@ -339,7 +350,7 @@ bar_line     = "|" | "||" | "|]" | "|:" | ":|" [ repeat ] | ":|:"
              | ":|" integer ;                   (* :|2 *)
 repeat       = ( "x" | "×" ) integer ;          (* after :| , spaced: :| x4 *)
 
-bar          = { marker } beat_word { beat_word } [ jump ]
+bar          = { marker } { beat_word } [ bar_loop ] [ jump ]
              | "%" | "%%"                       (* alone in the bar *)
              | "-" [ repeat ]                   (* bars of rest: | - x8 | *)
              | name "." ( integer | KW(all) ) ;   (* a list's melody in its place *)
@@ -350,6 +361,8 @@ jump         = ( "D.S." | "D.S" | "DS" | "D.C." | "D.C" | "DC" )
 
 (* One word, no spaces inside except within brackets, braces and a
    Euclidean rhythm's parentheses. *)
+bar_loop     = loop_head ":" beat_word { beat_word } ;   (* to the end of the bar;
+                                                    at most 64 rounds *)
 beat_word    = motif_use [ glued_repeat ]
              | value_use                        (* lines of notes only *)
              | integer "[" slots "]"            (* a group across that many beats *)
@@ -627,10 +640,10 @@ the proposal to unify them is in DESIGN-NOTES.md):
 
 ## 7. Size
 
-Sections 1 to 3 hold 127 productions, each name defined once: the 110 of
+Sections 1 to 3 hold 132 productions, each name defined once: the 110 of
 the language as it was on `69a6fdd`, 14 for phase 1 (values, expressions,
-the numbers that take them, the value in a bar) and 3 for phase 2's
-functions (parameters, arguments, calls). Nine rules sit outside EBNF
+the numbers that take them, the value in a bar) and 8 for phase 2
+(parameters, arguments, calls, loops). Nine rules sit outside EBNF
 (section 4). `words.rs` holds 76 keywords with 197 Portuguese and Spanish
 words for them, four built-ins with eight, and three words for a loop's
 `in`; `words::CONTEXTS` says which keywords each place expects.

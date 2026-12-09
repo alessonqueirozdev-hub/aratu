@@ -15,6 +15,7 @@ pub mod expr;
 pub mod grid;
 pub mod grooves;
 pub mod lex;
+pub mod loops;
 pub mod model;
 pub mod motifs;
 pub mod music;

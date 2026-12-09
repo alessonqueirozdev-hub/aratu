@@ -56,6 +56,10 @@ fn is_block_header(text: &str) -> bool {
     if !is_name(first) {
         return false;
     }
+    // `para i de 1 a 4 {`, `for each x in [c4 e4] {`: a loop's header.
+    if crate::words::is(first, "for") && !rest.trim().is_empty() && !text.contains(['|', '=']) {
+        return true;
+    }
     let rest = rest.trim();
     if rest.is_empty() || is_name(rest) {
         return true;

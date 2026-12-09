@@ -1187,6 +1187,9 @@ pad: duck by kick 60% over 3 sixteenths
 | `pattern fill(target) { … }`, `play fill(g4)` | a pattern with a parameter: each call is a pattern |
 | `riff+2.inv`, `riff+loop` | moves from left to right; one that climbs each time round |
 | `every 2 beats: pad.lowpass.cutoff = 300 Hz -> 3000 Hz over 1 beat` | a parameter that starts again every two beats |
+| `\| for i in 0 to 3: c4+i \|` | a loop in a bar: writes beats to the end of the bar |
+| `for each note in [c4 e4 g4]: note` | a loop through the items of a list |
+| `for i in 1 to 3: at bar i * 4: play fill once`, `for … { }` | a loop of statements, on one line or in a block |
 
 ## 21. In English, Portuguese and Spanish
 
@@ -1229,6 +1232,7 @@ play exactly the same.
 | `let` | `seja` | `sea` |
 | `bar`, `loop`, `beat` (in a sum) | `compasso`, `volta`, `tempo` | `compás`, `vuelta`, `tiempo` |
 | `degrees` | `graus` | `grados` |
+| `for i in 1 to 4`, `for each x in [ ]` | `para i de 1 a 4`, `para cada x em [ ]` | `para i de 1 a 4`, `para cada x en [ ]` |
 
 The names of dynamics (`mf`, `cresc`), tempo changes (`rit`, `a tempo`) and
 signs (`D.S. al coda`) are Italian, as in a score, and work in all three

@@ -22,7 +22,7 @@ Algunas consecuencias:
 - **El orden de las líneas casi no importa.** Un motivo se puede usar antes
   de definirlo, un patrón se puede tocar antes de escribirlo. Aratu lee todo
   el texto antes de tocar (en programación, eso se llama *hoisting*).
-- **Los valores no cambian, y todavía no hay bucles ni `if`.**
+- **Los valores no cambian; los bucles son contados, y todavía no hay `if`.**
   `sea raíz = la2` es una **constante**: un nombre para un valor, que solo
   cambia cuando cambia el texto. Lo que cambia con el tiempo son tres
   palabras que la música lee mientras suena, `compás`, `vuelta` y `tiempo`,

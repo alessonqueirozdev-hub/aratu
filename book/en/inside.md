@@ -20,7 +20,7 @@ Some consequences:
 - **The order of lines hardly matters.** A motif may be used before it is
   defined, a pattern played before it is written. Aratu reads the whole text
   before playing (in programming, this is called *hoisting*).
-- **Values do not change, and there are no loops or `if`s yet.**
+- **Values do not change; loops are counted, and there are no `if`s yet.**
   `let root = a2` is a **constant**: a name for a value, which changes only
   when the text does. What changes with time are three words the music
   reads as it plays, `bar`, `loop` and `beat`, computed at each bar.
