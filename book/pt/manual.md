@@ -1221,3 +1221,28 @@ Os nomes das dinâmicas (`mf`, `cresc`), do andamento (`rit`, `a tempo`) e
 dos sinais (`D.S. al coda`) são italianos, como na partitura, e valem nas
 três línguas. Os sons e os efeitos (`piano.grand`, `lowpass.cutoff`) têm
 um nome só.
+
+## 22. Conta e ecossistema MusiMind
+
+O Aratu faz parte do ecossistema do **MusiMind** (musimind.com.br), uma
+plataforma de educação musical. As duas casas usam **a mesma conta**: a
+conta que você abre no aratu.live é uma conta MusiMind, com o mesmo e-mail
+e a mesma senha, e ela vale nos dois sites. Por isso os **termos de uso** e a
+**política de privacidade** que você aceita ao criar a conta são os do
+MusiMind, e cobrem também o Aratu.
+
+**Entrar com o Google.** Ao tocar em **Entrar no Aratu com o Google**, o
+navegador passa pelo serviço de entrada do MusiMind (api.musimind.com.br) e
+a tela do Google menciona “Prosseguir para musimind.com.br”. É assim mesmo: o
+Google mostra o nome do serviço que confirma a sua conta, e depois da
+confirmação você volta ao aratu.live, já dentro dele. A primeira entrada pede
+a data de nascimento e, para quem tem menos de 18 anos, o nome e o e-mail de
+um responsável, como o MusiMind pede a todos.
+
+**O que fica guardado, e onde.** Na conta MusiMind ficam o seu nome, o seu
+e-mail e as **peças** que você guardar (o código de cada uma, o título e as
+**versões** numeradas). Quem não entra não guarda nada na conta: o que você
+escreve fica só neste navegador. As peças da conta aparecem também no Aratu
+de dentro do MusiMind. Para apagar uma peça, use **Minhas peças**; para
+excluir a conta e os dados, use a página de exclusão do MusiMind
+(musimind.com.br/excluir-conta).

@@ -212,6 +212,9 @@ function footer(lang) {
         ·
         <a href="https://github.com/alessonqueirozdev-hub/aratu">${escape(tr("source", lang))}</a>
       </span>
+      <span class="links eco">
+        <a href="https://musimind.com.br" rel="noopener">${escape(tr("musimindEco", lang))}</a>
+      </span>
       <span class="links legal">
         © 2026 Alesson Lucas Oliveira de Queiroz ·
         <a href="https://github.com/alessonqueirozdev-hub/aratu/blob/main/NOTICE.md">${escape(tr("legal", lang))}</a>

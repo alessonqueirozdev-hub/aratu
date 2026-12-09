@@ -43,18 +43,24 @@ const words = {
   // The account (a MusiMind account) and its pieces.
   acctSignIn: { pt: "Entrar", es: "Entrar", en: "Sign in" },
   acctSignInHint: {
-    pt: "Entrar com a sua conta MusiMind e guardar as suas peças",
-    es: "Entrar con tu cuenta MusiMind y guardar tus piezas",
-    en: "Sign in with your MusiMind account and keep your pieces",
+    pt: "Entrar no Aratu com a sua conta MusiMind e guardar as suas peças",
+    es: "Entrar en Aratu con tu cuenta MusiMind y guardar tus piezas",
+    en: "Sign in to Aratu with your MusiMind account and keep your pieces",
   },
   acctSignUp: { pt: "Criar conta", es: "Crear cuenta", en: "Sign up" },
   acctTitle: { pt: "Sua conta", es: "Tu cuenta", en: "Your account" },
-  acctAbout: {
-    pt: "A conta do Aratu é a do MusiMind: o mesmo e-mail e a mesma senha abrem os dois, e as peças guardadas aqui aparecem lá.",
-    es: "La cuenta de Aratu es la de MusiMind: el mismo correo y la misma contraseña abren los dos, y las piezas guardadas aquí aparecen allí.",
-    en: "Your Aratu account is your MusiMind account: the same e-mail and password open both, and the pieces kept here show up there.",
+  acctSignInTitle: {
+    pt: "Entrar no Aratu com a conta MusiMind",
+    es: "Entrar en Aratu con la cuenta MusiMind",
+    en: "Sign in to Aratu with your MusiMind account",
   },
-  acctGoogle: { pt: "Continuar com o Google", es: "Continuar con Google", en: "Continue with Google" },
+  acctMore: { pt: "Saiba mais", es: "Saber más", en: "Learn more" },
+  acctAbout: {
+    pt: "O Aratu faz parte do ecossistema MusiMind (musimind.com.br, plataforma de educação musical). Sua conta do Aratu é a sua conta MusiMind e vale nos dois. Ao continuar com o Google, a tela do Google mostra “musimind.com.br”: é assim mesmo, e você volta aqui, ao aratu.live, já dentro. Suas peças ficam guardadas nessa conta.",
+    es: "Aratu forma parte del ecosistema MusiMind (musimind.com.br, plataforma de educación musical). Tu cuenta de Aratu es tu cuenta MusiMind y vale en los dos. Al continuar con Google, la pantalla de Google muestra “musimind.com.br”: es lo esperado, y vuelves aquí, a aratu.live, ya dentro. Tus piezas quedan guardadas en esa cuenta.",
+    en: "Aratu is part of the MusiMind ecosystem (musimind.com.br, a music education platform). Your Aratu account is your MusiMind account and works on both. When you continue with Google, Google's screen shows “musimind.com.br”: that is expected, and you come back here, to aratu.live, signed in. Your pieces are kept in that account.",
+  },
+  acctGoogle: { pt: "Entrar no Aratu com o Google", es: "Entrar en Aratu con Google", en: "Sign in to Aratu with Google" },
   acctOr: { pt: "ou com e-mail e senha", es: "o con correo y contraseña", en: "or with e-mail and password" },
   acctGoogleFailed: {
     pt: "Não deu para entrar com o Google. Tente de novo ou use e-mail e senha.",
@@ -63,9 +69,9 @@ const words = {
   },
   acctFinishTitle: { pt: "Falta pouco", es: "Falta poco", en: "Almost there" },
   acctFinishAbout: {
-    pt: "O Google confirmou {email}. Para criar a sua conta, o MusiMind pede a data de nascimento e o aceite dos termos.",
-    es: "Google confirmó {email}. Para crear tu cuenta, MusiMind pide la fecha de nacimiento y la aceptación de los términos.",
-    en: "Google confirmed {email}. To make your account, MusiMind asks for your date of birth and your acceptance of the terms.",
+    pt: "O Google confirmou {email}. Para criar a sua conta, o MusiMind pede a data de nascimento e o aceite dos termos e da política de privacidade do MusiMind, que também valem para o Aratu.",
+    es: "Google confirmó {email}. Para crear tu cuenta, MusiMind pide la fecha de nacimiento y la aceptación de los términos y de la política de privacidad de MusiMind, que también valen para Aratu.",
+    en: "Google confirmed {email}. To make your account, MusiMind asks for your date of birth and your acceptance of MusiMind's terms and privacy policy, which also cover Aratu.",
   },
   acctFinish: { pt: "Criar a conta", es: "Crear la cuenta", en: "Create the account" },
   acctCancel: { pt: "Cancelar", es: "Cancelar", en: "Cancel" },
@@ -83,9 +89,9 @@ const words = {
   acctGuardianName: { pt: "Nome do responsável", es: "Nombre del responsable", en: "Their name" },
   acctGuardianEmail: { pt: "E-mail do responsável", es: "Correo del responsable", en: "Their e-mail" },
   acctTerms: {
-    pt: "Li e aceito os {terms} e a {privacy} do MusiMind.",
-    es: "Leí y acepto los {terms} y la {privacy} de MusiMind.",
-    en: "I have read and accept MusiMind's {terms} and {privacy}.",
+    pt: "Li e aceito os {terms} e a {privacy} do MusiMind, que valem também para o Aratu.",
+    es: "Leí y acepto los {terms} y la {privacy} de MusiMind, que valen también para Aratu.",
+    en: "I have read and accept MusiMind's {terms} and {privacy}, which also cover Aratu.",
   },
   acctTermsLink: { pt: "Termos de uso", es: "Términos de uso", en: "Terms of use" },
   acctPrivacyLink: { pt: "Política de privacidade", es: "Política de privacidad", en: "Privacy policy" },
@@ -304,6 +310,7 @@ const words = {
     en: "Ctrl+Enter plays or updates · Ctrl+. stops · change the text while it plays: the change comes in at the next bar line · Stage (Ctrl+Shift+F): only the code, full screen; Esc leaves",
   },
   ecosystem: { pt: "Parte do ecossistema", es: "Parte del ecosistema", en: "Part of the ecosystem" },
+  musimindEco: { pt: "Aratu · parte do ecossistema MusiMind", es: "Aratu · parte del ecosistema MusiMind", en: "Aratu · part of the MusiMind ecosystem" },
   source: { pt: "Código-fonte", es: "Código fuente", en: "Source code" },
   loading: { pt: "Carregando…", es: "Cargando…", en: "Loading…" },
 

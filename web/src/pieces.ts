@@ -258,9 +258,15 @@ export class Pieces {
       };
       tabs.append(t);
     }
-    const about = el("p", "acct-about", this.t("acctAbout"));
+    const about = el("p", "acct-about", `${this.t("acctAbout")} `);
+    const more = el("a", "acct-link", this.t("acctMore"));
+    more.href = "#/manual/22";
+    more.onclick = () => {
+      this.panel.hidden = true;
+    };
+    about.append(more);
     return [
-      el("h3", "", this.t("acctTitle")),
+      el("h3", "", this.t("acctSignInTitle")),
       about,
       ...this.googleButton(),
       tabs,

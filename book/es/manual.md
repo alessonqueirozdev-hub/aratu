@@ -1247,3 +1247,28 @@ Los nombres de los matices (`mf`, `cresc`), del tempo (`rit`, `a tempo`) y
 de los signos (`D.S. al coda`) son italianos, como en la partitura, y
 valen en los tres idiomas. Los sonidos y los efectos (`piano.grand`,
 `lowpass.cutoff`) tienen un solo nombre.
+
+## 22. Cuenta y ecosistema MusiMind
+
+Aratu forma parte del ecosistema de **MusiMind** (musimind.com.br), una
+plataforma de educación musical. Las dos casas usan **la misma cuenta**: la
+cuenta que abres en aratu.live es una cuenta MusiMind, con el mismo correo y
+la misma contraseña, y vale en los dos sitios. Por eso los **términos de uso**
+y la **política de privacidad** que aceptas al crear la cuenta son los de
+MusiMind, y cubren también a Aratu.
+
+**Entrar con Google.** Al tocar **Entrar en Aratu con Google**, el navegador
+pasa por el servicio de acceso de MusiMind (api.musimind.com.br) y la
+pantalla de Google menciona “musimind.com.br”. Es lo esperado:
+Google muestra el nombre del servicio que confirma tu cuenta y, tras la
+confirmación, vuelves a aratu.live, ya dentro. El primer acceso pide la fecha
+de nacimiento y, a quien tiene menos de 18 años, el nombre y el correo de un
+responsable, como MusiMind pide a todos.
+
+**Qué se guarda y dónde.** En la cuenta MusiMind quedan tu nombre, tu correo
+y las **piezas** que guardes (el código de cada una, el título y las
+**versiones** numeradas). Quien no entra no guarda nada en la cuenta: lo que
+escribes queda solo en este navegador. Las piezas de la cuenta aparecen
+también en el Aratu dentro de MusiMind. Para borrar una pieza usa **Mis
+piezas**; para eliminar la cuenta y los datos, usa la página de eliminación de
+MusiMind (musimind.com.br/excluir-conta).

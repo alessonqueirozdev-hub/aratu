@@ -1212,3 +1212,27 @@ The names of dynamics (`mf`, `cresc`), tempo changes (`rit`, `a tempo`) and
 signs (`D.S. al coda`) are Italian, as in a score, and work in all three
 languages. Sounds and effects (`piano.grand`, `lowpass.cutoff`) have one
 name.
+
+## 22. Account and the MusiMind ecosystem
+
+Aratu is part of the **MusiMind** ecosystem (musimind.com.br), a music
+education platform. Both share **one account**: the account you make at
+aratu.live is a MusiMind account, with the same e-mail and password, and it
+works on both sites. That is why the **terms of use** and **privacy policy**
+you accept when you make the account are MusiMind's, and they cover Aratu too.
+
+**Signing in with Google.** When you press **Sign in to Aratu with Google**,
+the browser goes through MusiMind's sign-in service (api.musimind.com.br) and
+Google's screen mentions “musimind.com.br”. That is expected: Google
+shows the name of the service that confirms your account, and after you
+confirm you come back to aratu.live, signed in. The first sign-in asks for
+your date of birth and, under 18, a parent or guardian's name and e-mail, as
+MusiMind asks of everyone.
+
+**What is kept, and where.** The MusiMind account keeps your name, your
+e-mail and the **pieces** you save (each one's code, title and numbered
+**versions**). If you do not sign in, nothing is kept in the account: what you
+write stays in this browser only. The account's pieces also show up in
+Aratu inside MusiMind. To delete a piece, use **My pieces**; to delete the
+account and its data, use MusiMind's deletion page
+(musimind.com.br/excluir-conta).
