@@ -28,6 +28,8 @@ pub struct Piece {
     pub sections: Vec<Group>,
     /// Sections in order, by index into `sections`, with how many times.
     pub form: Vec<(usize, u32)>,
+    /// `form: … once`: the piece ends when the form has played through.
+    pub ends: bool,
     pub commands: Vec<Command>,
     /// Parameters set outside any part, for the whole mix.
     pub params: Vec<ParamSet>,
@@ -384,6 +386,26 @@ impl Piece {
     }
 
     /// All lines of the piece with the part they belong to.
+    /// The last bar of a piece whose form is played once
+    /// (`form: intro verse chorus once`); `None` for a piece that goes on.
+    pub fn end(&self) -> Option<i64> {
+        if !self.ends {
+            return None;
+        }
+        let len = |i: usize| {
+            self.sections[i]
+                .parts
+                .iter()
+                .flat_map(|p| p.lines.iter())
+                .map(|l| l.order.len() as i64)
+                .max()
+                .unwrap_or(1)
+                .max(1)
+        };
+        let total: i64 = self.form.iter().map(|(i, t)| len(*i) * i64::from(*t)).sum();
+        (total > 0).then_some(total)
+    }
+
     pub fn all_parts(&self) -> impl Iterator<Item = &Part> {
         self.parts
             .iter()
@@ -405,6 +427,7 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
         patterns: Vec::new(),
         sections: Vec::new(),
         form: Vec::new(),
+        ends: false,
         commands: Vec::new(),
         params: Vec::new(),
         tempo_span: None,
@@ -418,6 +441,7 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
     let mut seen: HashMap<&'static str, Span> = HashMap::new();
     let mut pickup_beat: Option<(i64, Span)> = None;
     let mut form: Option<&Vec<FormEntry>> = None;
+    let mut ends = false;
     for s in &ast.stmts {
         let word = match &s.kind {
             StmtKind::Meter(m) => {
@@ -456,8 +480,9 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
                 piece.seed = *seed;
                 "seed"
             }
-            StmtKind::Form(f) => {
+            StmtKind::Form(f, once) => {
                 form = Some(f);
+                ends = *once;
                 "form"
             }
             _ => continue,
@@ -1143,6 +1168,7 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
         }
     }
 
+    piece.ends = ends;
     if let Some(entries) = form {
         for e in entries {
             match piece.sections.iter().position(|g| g.name == e.section.text) {

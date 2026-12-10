@@ -1329,7 +1329,11 @@ impl<'a> Parser<'a> {
                 lang,
             });
         }
+        c.skip_ws();
+        let from = c.offset();
         let e = crate::expr::parse(c)?;
+        // What is written, parentheses and all: `200 Hz * (compasso mod 4 + 1)`.
+        let written = Span::new(from, c.offset().max(from));
         self.end(c)?;
         if let Expr::Builtin(Builtin::Section, _) = e {
             return Ok(StmtKind::Print {
@@ -1380,7 +1384,7 @@ impl<'a> Parser<'a> {
             }
         }
         let label = c
-            .text_of(e.span())
+            .text_of(written)
             .split_whitespace()
             .collect::<Vec<_>>()
             .join(" ");
@@ -1439,7 +1443,17 @@ impl<'a> Parser<'a> {
             }
             "form" => {
                 let mut entries = Vec::new();
-                while let Some((n, s)) = c.name() {
+                let mut ends = false;
+                loop {
+                    // `form: intro verse chorus once`: played through, the
+                    // piece ends.
+                    if !entries.is_empty() && once(c) {
+                        ends = true;
+                        break;
+                    }
+                    let Some((n, s)) = c.name() else {
+                        break;
+                    };
                     let mut times = 1;
                     if let Some(t) = times_suffix(c) {
                         times = t;
@@ -1452,7 +1466,7 @@ impl<'a> Parser<'a> {
                 if entries.is_empty() {
                     return Err(expected(c, Thing::Name, "form:"));
                 }
-                StmtKind::Form(entries)
+                StmtKind::Form(entries, ends)
             }
             _ => {
                 *c = save;
@@ -2868,11 +2882,18 @@ mod tests {
         assert_eq!(one("seed 7").kind, StmtKind::Seed(Seed::Fixed(7)));
         assert_eq!(one("seed: 7").kind, StmtKind::Seed(Seed::Fixed(7)));
         assert_eq!(one("seed random").kind, StmtKind::Seed(Seed::Random));
-        let StmtKind::Form(f) = one("form: intro verse x2 chorus").kind else {
+        let StmtKind::Form(f, false) = one("form: intro verse x2 chorus").kind else {
             panic!()
         };
         assert_eq!(f.len(), 3);
         assert_eq!(f[1].times, 2);
+        for once in ["once", "uma vez", "una vez"] {
+            let StmtKind::Form(f, true) = one(&format!("form: intro verse x2 chorus {once}")).kind
+            else {
+                panic!("{once}")
+            };
+            assert_eq!(f.len(), 3);
+        }
         assert_eq!(
             fails("meter: 4/5"),
             Message::BadMeter { text: "4/5".into() }

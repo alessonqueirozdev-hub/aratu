@@ -571,7 +571,9 @@ form: intro verso x2 refrao verso refrao x2 final
 
 Uma seção guarda partes e linhas como a peça inteira, e dura o tanto da sua
 linha mais longa. A forma toca as seções em ordem (`x2` toca uma duas vezes)
-e então recomeça. Um bloco pode ficar numa linha só, com `;` entre as linhas.
+e então recomeça; com `uma vez` no fim (`forma: intro verso refrão uma vez`)
+ela toca uma vez só e a peça acaba, com as últimas notas soando até o fim.
+Um bloco pode ficar numa linha só, com `;` entre as linhas.
 
 ### Variar um loop
 

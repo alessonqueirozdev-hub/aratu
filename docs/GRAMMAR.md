@@ -149,7 +149,8 @@ tempo_h      = KW(tempo) ":" number [ WORD(bpm) ] ;   (* 10 to 400 *)
 key_h        = KW(key) ":" key_name ;
 tuning_h     = KW(tuning) ":" tuning ;
 pickup_h     = KW(pickup) ":" KW(beat) integer ;      (* from 1 *)
-form_h       = KW(form) ":" name [ times ] { name [ times ] } ;
+form_h       = KW(form) ":" name [ times ] { name [ times ] } [ once ] ;
+               (* with `once` the form plays through once and the piece ends *)
 
 meter_sig    = integer "/" integer [ "=" integer { "+" integer } ] ;
                (* no spaces: 7/8 = 2+2+3; top 1 to 64; bottom 1, 2, 4, 8, 16 or 32;
@@ -515,6 +516,7 @@ with `aratu::schedule::render` (bars 0 to 5) by a throwaway test, run with
 | `seed` | `seed 7`, `seed: 7`, `semente 7`, `seed random` | ok |
 | `form_h`, `times` | `form: intro verse x2`, `… 2x` | ok, 4 ev |
 | `form_h` | `form: intro ×2` | error: `×2` does not belong here |
+| `form_h`, `once` | `form: intro verse x2 once`, `forma: intro verso uma vez`, `forma: intro estrofa una vez` | ok: the piece ends after the form |
 | `line_def`, `continuation` | `bass = \| a2 _ e2 _ \|` then `  \| f2 _ c3 _ \|` | ok, 8 ev |
 | `part_block` | `bateria { chimbal = cc cc cc cc; bumbo = b - b - }` | ok, 40 ev |
 | `chord_word` | `\| Dó \| Rém \| Sol7 \| N.C. \|`, `\| I \| vi \| IV \| V7/V \|`, `\| C6/9 \| G7alt \| Am7b5 \| Cmaj7/E \|` | ok |

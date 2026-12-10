@@ -112,3 +112,28 @@ section estrofa    { bajo = | la2 _ _ _ | }
 section estribillo { bajo = | fa2 _ sol2 _ | }
 form: estrofa estribillo
 ```
+
+## El final de la pieza
+
+Una forma vuelve a empezar cuando llega al final. Para que la pieza
+termine, escribe `una vez` al final de la línea de la forma: la forma suena
+una vez, las últimas notas suenan hasta el final, y la pieza se detiene.
+
+```aratu
+pulso: 100
+sección intro { bajo = | la2 _ _ _ | mi2 _ _ _ | }
+sección estrofa {
+  bajo = | la2 _ mi2 _ | fa2 _ do3 _ |
+  drums { hh = cc cc co cc; bd = b - b -; sd = - s - s }
+}
+sección final {
+  bajo = | la2 _ _ _ |
+  drums { cr = x - - -; bd = b - - - }
+}
+
+forma: intro estrofa x2 final una vez
+```
+
+Intro, estrofa dos veces, y el final: un último golpe de platillo y bombo
+con el la del bajo, y silencio. Tocar otra vez empieza desde el principio.
+En portugués es `uma vez`; en inglés, `once`.

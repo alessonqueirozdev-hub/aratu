@@ -60,6 +60,14 @@ fn a_value_that_moves_is_written_at_each_bar() {
             "5: compasso mod 4 = 1",
         ]
     );
+    let src = format!("{GROOVE}mostrar 200 Hz * (compasso mod 2 + 1)");
+    assert_eq!(
+        console(&src, 2),
+        [
+            "1: 200 Hz * (compasso mod 2 + 1) = 400 Hz",
+            "2: 200 Hz * (compasso mod 2 + 1) = 200 Hz",
+        ]
+    );
     let src = "pattern base { hh = c c c c }\nplay base\nshow bar * 2";
     assert_eq!(console(src, 2), ["1: bar * 2 = 2", "2: bar * 2 = 4"]);
     let src = "patrón base { hh = c c c c }\ntoca base\nmuestra compás";

@@ -560,7 +560,9 @@ form: intro verse x2 chorus verse chorus x2 outro
 
 A section holds parts and lines the way the whole piece does, and lasts as
 long as its longest line. The form plays the sections in order (`x2` plays
-one twice) and then starts again. A block can sit on one line, with `;`
+one twice) and then starts again; with `once` at its end (`form: intro
+verse chorus once`) it plays through once and the piece ends, its last notes
+ringing out. A block can sit on one line, with `;`
 between its lines.
 
 ### Varying a loop

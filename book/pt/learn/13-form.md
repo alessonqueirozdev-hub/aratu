@@ -108,3 +108,28 @@ section verso  { baixo = | lá2 _ _ _ | }
 section refrao { baixo = | fá2 _ sol2 _ | }
 form: verso refrao
 ```
+
+## O fim da peça
+
+Uma forma recomeça quando chega ao fim. Para a peça acabar, escreva `uma
+vez` no fim da linha da forma: a forma toca uma vez, as últimas notas soam
+até o fim, e a peça para.
+
+```aratu
+andamento: 100
+seção intro { baixo = | lá2 _ _ _ | mi2 _ _ _ | }
+seção verso {
+  baixo = | lá2 _ mi2 _ | fá2 _ dó3 _ |
+  drums { hh = cc cc co cc; bd = b - b -; sd = - s - s }
+}
+seção final {
+  baixo = | lá2 _ _ _ |
+  drums { cr = x - - -; bd = b - - - }
+}
+
+forma: intro verso x2 final uma vez
+```
+
+Intro, verso duas vezes, e o final: um último golpe de prato e bumbo com o
+lá do baixo, e silêncio. Tocar de novo começa do início. Em espanhol é
+`una vez`; em inglês, `once`.

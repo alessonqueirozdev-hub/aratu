@@ -183,6 +183,10 @@ fn describe(handle: u32, program: &Program, src: &str, lang: Lang) -> String {
         .unwrap_or(1)
         .max(1);
     j.key("length").num(length as f64);
+    // `form: … once`: the last bar; the player stops after it.
+    if let Some(end) = piece.end() {
+        j.key("end").num(end as f64);
+    }
 
     // Melody lists, for the stage's buttons, and rows, for the matrix.
     j.key("lists").open_arr();

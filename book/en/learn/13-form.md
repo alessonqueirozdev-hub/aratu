@@ -109,3 +109,28 @@ section verse  { bass = | a2 _ _ _ | }
 section chorus { bass = | f2 _ g2 _ | }
 form: verse chorus
 ```
+
+## The end of the piece
+
+A form starts again when it reaches its end. For the piece to end, write
+`once` at the end of the form line: the form plays through once, the last
+notes ring out, and the piece stops.
+
+```aratu
+tempo: 100
+section intro { bass = | a2 _ _ _ | e2 _ _ _ | }
+section verse {
+  bass = | a2 _ e2 _ | f2 _ c3 _ |
+  drums { hh = cc cc co cc; bd = b - b -; sd = - s - s }
+}
+section outro {
+  bass = | a2 _ _ _ |
+  drums { cr = x - - -; bd = b - - - }
+}
+
+form: intro verse x2 outro once
+```
+
+Intro, verse twice, and the outro: a last crash and kick with the bass's A,
+and silence. Playing again starts from the top. In Portuguese it is `uma
+vez`; in Spanish, `una vez`.

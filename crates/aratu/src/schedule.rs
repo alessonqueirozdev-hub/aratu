@@ -247,7 +247,11 @@ pub struct Print {
 /// Renders bars `from..to` of the piece.
 pub fn render(piece: &Piece, opts: &Options, from: i64, to: i64) -> Rendered {
     let mut s = Scheduler::new(piece, opts);
-    s.run(from.max(0), to.max(from), opts.from_beat)
+    // A piece whose form is played once has no bars after its last: what
+    // sounds in it rings out to its own end.
+    let from = from.max(0);
+    let to = piece.end().map_or(to, |end| to.min(end + 1));
+    s.run(from, to.max(from), opts.from_beat)
 }
 
 fn mix(mut z: u64) -> u64 {

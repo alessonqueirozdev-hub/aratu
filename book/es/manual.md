@@ -580,7 +580,9 @@ form: intro verso x2 estribillo verso estribillo x2 final
 
 Una sección guarda partes y líneas como la pieza entera, y dura lo que su
 línea más larga. La forma toca las secciones en orden (`x2` toca una dos
-veces) y luego vuelve a empezar. Un bloque puede ir en una sola línea, con
+veces) y luego vuelve a empezar; con `una vez` al final (`forma: intro
+estrofa estribillo una vez`) suena una sola vez y la pieza termina, con sus
+últimas notas sonando hasta el final. Un bloque puede ir en una sola línea, con
 `;` entre las líneas.
 
 ### Variar un loop

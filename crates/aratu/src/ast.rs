@@ -94,7 +94,9 @@ pub enum StmtKind {
     /// `pickup: beat 4`: the piece starts on that beat of an incomplete bar.
     Pickup(i64),
     Seed(Seed),
-    Form(Vec<FormEntry>),
+    /// `form: intro verse x2 chorus`; with `once` (`uma vez`, `una vez`)
+    /// at its end, the form plays through once and the piece ends.
+    Form(Vec<FormEntry>, bool),
 
     /// `hh = cc cc co cc`
     Line(LineDef),
