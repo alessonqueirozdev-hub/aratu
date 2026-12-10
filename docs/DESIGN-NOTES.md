@@ -2536,3 +2536,93 @@ checks that each plays the same events as the original over 16 bars, and
 that going from any language to any other and back gives the same text,
 word for word. The record of events (`tests/golden.rs`) is unchanged, and
 the no-collision test over `words.rs` still finds none.
+
+## Phase 4, second part: teaching (10 December 2026)
+
+The second pull request of phase 4: `mostrar`, teaching levels, the audit
+of kind mistakes and `docs/BNCC.md`.
+
+### `mostrar`
+
+- **`mostrar x`, `muestra x`, `show x`** writes a value in the editor's
+  console (a new side tab, *Console*) as the piece plays. It changes no
+  sound: a test renders a piece with and without three `mostrar` and
+  compares every event. `mostrar` alone writes the bar, and the section
+  when the piece has a form; `mostrar seção` the section.
+- **When it writes.** A `mostrar` is a command like the others: at the
+  top of the piece it holds from where it is written, and `no compasso 9:`,
+  `do compasso 9 ao 16:`, `a cada 4 compassos:`, `se …:` and the loops all
+  work. At each bar where it holds, the scheduler computes its line
+  (`Rendered::printed`), marked *changed* when the bar before had none or
+  had another one. The console writes the changed lines, so a value that
+  stays (`passo = 3`) is written once and `compasso = 5` at every bar; the
+  editor writes a line again when an edit while playing changes it.
+- **In the piece's words.** Values are written as the language of the
+  `mostrar` word writes them: `raiz + 2 = dó3`, `passo * 2 = 4 tempos`,
+  `root + 2 = c3` (`expr::say`).
+- **Mistakes.** A motif, a line or a pattern is not a value (`mostrar riff`
+  says what `riff` is); `volta` and `tempo` have no value at the top of a
+  piece and are told as in a sum; `mostrar` inside a pattern or a section
+  is told (it would have no bar of its own there).
+- The book's lesson 24 gets a last section, *Ver os valores enquanto
+  toca*, in the three languages, after the exercises, so the blocks before
+  it keep their numbers in the record of events.
+
+### Teaching levels
+
+Chosen by the teacher in the editor (the *Mensagens* tab), kept per viewer
+(`localStorage`, read and written in `try`), never written in the piece:
+the piece plays the same at every level.
+
+| Level | What it brings | Lessons |
+|---|---|---|
+| 1. Notação | everything in lessons 1 to 23 | 0–23 |
+| 2. Nomes e repetição | `seja`, `mostrar`, loops, `a cada N tempos` | 24, 25 |
+| 3. Valores e funções | sums, `compasso`/`volta`/`tempo`/`seção`, parameters | 24, 25 |
+| 4. Decisões | `se`, `senão`, comparisons, `acaso` | 26 |
+
+- **Where each is used** (`level::uses`): the parser notes each use where
+  it reads it (a sum where it builds one, a built-in, a loop's header, a
+  condition, a `seja`, a parameter list), in the statements and inside
+  bars. Noting costs nothing outside `uses`, which reads the piece with the
+  notebook open. The compiler gives the uses with every compilation
+  (`uses` in the program's JSON).
+- **In the editor**, a use above the chosen level gets one gentle line per
+  line of text and feature among the messages (not a warning): *"Um laço
+  (`para`) ainda não apareceu no nível 1: chega no nível 2, na lição 25,
+  Funções e laços"*. The words of later levels stay uncoloured: the
+  highlighting reads a level for each word (`LEVELS` in `words.ts`, written
+  from `level::word_level`), the lowest of the keywords the word stands for,
+  so `cada`, `compasso`, `volta` and `acaso`, which notation uses too, keep
+  their colour at level 1. The editor has no completions, so there is
+  nothing else to hide.
+- **The test** (`tests/teaching.rs`): every block of lessons 0 to 23, in
+  the three languages, uses nothing after level 1; lessons 24 and 25
+  nothing after level 3; and each feature is used in the lesson the editor
+  names for it.
+
+### The audit of kind mistakes
+
+Every message about kinds from phases 1 to 3 now says what it found, with
+the value, in the student's language:
+
+| Before | Now |
+|---|---|
+| `KindMismatch`: "this sum mixes things that do not go together" | `KindsMixed { op, left, right }`: "não dá para somar uma duração (2 tempos) e uma nota (lá2): …", with a hint for each operation |
+| `KindMismatch` for `-raiz` | `NoteNegative`: a note takes no minus sign; to go down, take away degrees or semitones |
+| `KindMismatch` for `lá2 Hz` | `UnitAfter { got }`: a unit goes after a number, and this is a note (lá2) |
+| `UnitsDiffer` | `UnitsDiffer { left, right }`: "`300 Hz` e `20 ms` são medidas diferentes" |
+| `MissingUnit` | `MissingUnit { with }`: one side is a duration (1 tempo) and the other a number with no unit |
+| `CompareKinds` | `CompareKinds { left, right }`: "não dá para comparar um número (1) com uma nota (dó4)" |
+| `ParityWhole` | `ParityWhole { got }`: … and this is a number (1.5) |
+| `WrongKind { want }` | `WrongKind { want, got }`: "aqui vai um número inteiro, e veio uma nota (lá2)" (at every place where the value is known; one place, a note computed for a chord, has none) |
+
+New: `ShowNotValue { name, by }` and `PrintInBlock`, for `mostrar`.
+
+### BNCC
+
+`docs/BNCC.md` maps each Portuguese lesson to the four concepts of
+computational thinking of the BNCC Computação (abstração, decomposição,
+reconhecimento de padrões, algoritmos). The habilidade codes could not be
+checked against the official document, so every one says *código a
+conferir*.
