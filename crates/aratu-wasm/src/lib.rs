@@ -100,6 +100,14 @@ fn describe(handle: u32, program: &Program, src: &str, lang: Lang) -> String {
     j.open_obj();
     j.key("handle").num(handle as f64);
     j.key("ok").bool(!c.has_errors());
+    // Which languages its keywords are written in, to tell a piece that
+    // mixes them.
+    let langs = aratu::translate::languages(src);
+    j.key("languages").open_obj();
+    j.key("en").num(langs.en as f64);
+    j.key("pt").num(langs.pt as f64);
+    j.key("es").num(langs.es as f64);
+    j.close_obj();
     j.key("diagnostics").open_arr();
     for d in &c.diagnostics {
         j.open_obj();
@@ -706,6 +714,23 @@ pub unsafe extern "C" fn aratu_compile(ptr: *const u8, len: usize, lang: u32) ->
     let (handle, text) = compile_json(&src, lang);
     set_out(text);
     handle
+}
+
+/// The piece with its keywords written in another language (0 pt, 1 en,
+/// 2 es), in the output buffer.
+///
+/// # Safety
+/// `ptr` and `len` must describe `len` readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn aratu_translate(ptr: *const u8, len: usize, lang: u32) {
+    // SAFETY: forwarded from the caller.
+    let src = unsafe { read_text(ptr, len) };
+    let lang = match lang {
+        1 => Lang::En,
+        2 => Lang::Es,
+        _ => Lang::Pt,
+    };
+    set_out(aratu::translate::translate(&src, lang));
 }
 
 /// Renders bars `from..to`, bar `from` from its beat `from_beat`; the JSON

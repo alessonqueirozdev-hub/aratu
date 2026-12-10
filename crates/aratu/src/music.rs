@@ -799,14 +799,7 @@ fn if_beats(
     let text = text.trim_end_matches(':');
     let base = words.first().map_or(at.end, |(_, s)| s.start);
     let mut c = crate::lex::Cursor::from_str(text, base);
-    let key = {
-        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-        for b in text.bytes() {
-            h ^= u64::from(b);
-            h = h.wrapping_mul(0x0100_0000_01b3);
-        }
-        h
-    };
+    let key = crate::cond::key(text);
     let cond = match crate::cond::parse(&mut c, cx.lib, key) {
         Ok(cond) if c.at_end() => cond,
         Ok(_) => {

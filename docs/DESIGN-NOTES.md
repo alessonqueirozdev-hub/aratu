@@ -2476,3 +2476,63 @@ section playing at a bar in the scheduler, the lesson "Decisões"
 chapter on patterns, "inside", and GRAMMAR.md (142 productions). Messages
 for every new mistake in the three languages. The record of events passes
 unchanged; the new lesson is added to it after.
+
+## Phase 4, first part: one language per piece (10 December 2026)
+
+The first of the two pull requests of phase 4 (the second is teaching:
+`mostrar`, levels, the audit of kind mistakes, BNCC). Both items were
+approved on 9 December (see the phase-4 sketch).
+
+### Design
+
+- **The parser says where it read each keyword, and as what.** The
+  cursor keeps the keywords it reads (`Cursor::said`), restored with it
+  when a reading is undone, and the parser gathers them for the whole
+  piece (`Ast::said`): `tempo` the tempo, `tempo` the beat after a bar
+  number and `tempo` the beat in a sum are three different entries, and a
+  line called `tempo` is none. Where the same keyword is written apart in
+  one place, it gets a place name: `to@range` (the `to` of
+  `from bar 9 to 16`: `ao`, `hasta el`), `from@loop` and `to@loop`
+  (`para i de 1 a 4`, `for i in 1 to 4`), and the articles that go with
+  a keyword are kept with it (`en el compás`, `a cada`, `uma vez`).
+- **One table of spellings** (`translate::SPELLINGS`): for each keyword,
+  how English, Portuguese and Spanish write it. A piece shown in another
+  language is the same text with each keyword read replaced by the other
+  spelling; names, notes, numbers, comments and spaces are left as they
+  are. Italian words (`a tempo`, `tempo primo`, `cresc`, `D.S.`) and the
+  sound and effect names are the same in every language and are not
+  touched.
+- **Which languages a piece is written in** (`translate::languages`): a
+  keyword counts for a language when only that language writes it so;
+  `tempo`, which English writes for the tempo and Portuguese for the beat,
+  counts for none, so a Portuguese piece that starts `tempo: 96` is not
+  mixed. A piece is mixed when keywords count for two languages or more.
+- **In the editor**, a mixed piece gets a gentle line among the messages
+  (not a warning: it plays the same), which opens a new side tab,
+  *Línguas*: the counts, buttons to write the whole piece in one language
+  (one change, undone with Ctrl+Z), and "ver esta peça em" PT / ES / EN,
+  a read-only view of the same piece in that language with a copy button.
+  The compiler gives the counts with every compilation (`languages` in the
+  program's JSON) and the text on request (`aratu_translate`).
+- **Chance in a condition draws the same in every language.** A
+  condition's chance (`se acaso 30%:`) was keyed by its text as written,
+  so `si azar 30%:` drew differently from `se acaso 30%:`. The key is now
+  the text with each keyword of a condition (`e`, `ou`, `não`, `acaso`,
+  `par`, `ímpar`, the built-ins and units) written the Portuguese way
+  (`cond::key`), so a Portuguese condition keeps the key it had and the
+  same condition in English or Spanish draws the same.
+- **What is not translated yet**: words read inside the music of a line
+  (the arpeggiator's way, a row's `com`/`from`, a list's `.todas`, the
+  words of a loop or a condition written inside a bar), line and part
+  names (`chords`, `bateria`), and a pattern with parameters never
+  called. They stay as written, so the piece plays the same; the test
+  below checks it.
+
+### The tests
+
+`tests/translate.rs` takes every example and every Aratu block of the book
+(in the three languages), shows it in English, Portuguese and Spanish, and
+checks that each plays the same events as the original over 16 bars, and
+that going from any language to any other and back gives the same text,
+word for word. The record of events (`tests/golden.rs`) is unchanged, and
+the no-collision test over `words.rs` still finds none.

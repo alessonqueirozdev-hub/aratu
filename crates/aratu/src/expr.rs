@@ -399,6 +399,7 @@ fn primary(c: &mut Cursor, r: &mut Reading) -> Result<Expr, Fail> {
                 }
             }
             if let Some(b) = Builtin::named(word) {
+                c.heard(span, &format!("builtin:{}", b.name()));
                 return Ok(Expr::Builtin(b, span));
             }
             Ok(Expr::Name(word.to_string(), span))
@@ -471,6 +472,9 @@ fn unit(c: &mut Cursor) -> Option<(Unit, Span)> {
             "degree",
         ],
     );
+    if let Some(k) = time {
+        c.heard(ws, k);
+    }
     let u = match time {
         Some("bar" | "bars") => Unit::Time(TimeUnit::Bars),
         Some("beat" | "beats") => Unit::Time(TimeUnit::Beats),

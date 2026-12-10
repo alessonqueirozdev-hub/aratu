@@ -102,6 +102,60 @@ pub struct Here<'a> {
     pub draw: &'a dyn Fn(u64) -> f64,
 }
 
+/// The key chance is drawn by for a condition: a hash of its text with
+/// each keyword written the Portuguese way, so the same condition in
+/// another language (`azar 30%`, `chance 30%`) draws the same, and a
+/// Portuguese condition keeps the key it always had.
+pub fn key(text: &str) -> u64 {
+    const PLACE: &[&str] = &[
+        "and",
+        "or",
+        "not",
+        "chance",
+        "even",
+        "odd",
+        "bar",
+        "bars",
+        "beat",
+        "beats",
+        "eighth",
+        "eighths",
+        "sixteenth",
+        "sixteenths",
+        "degrees",
+        "degree",
+    ];
+    let mut out = String::with_capacity(text.len());
+    let mut word = String::new();
+    let flush = |word: &mut String, out: &mut String| {
+        if word.is_empty() {
+            return;
+        }
+        let pt = |k: &str| crate::translate::spelling(k, crate::diag::Lang::Pt);
+        let canon = match crate::words::builtin(word) {
+            Some(b) => pt(&format!("builtin:{b}")),
+            None => crate::words::which(word, PLACE).and_then(pt),
+        };
+        out.push_str(canon.unwrap_or(word));
+        word.clear();
+    };
+    for ch in text.chars() {
+        if ch.is_alphanumeric() || ch == '_' {
+            word.push(ch);
+        } else {
+            flush(&mut word, &mut out);
+            out.push(ch);
+        }
+    }
+    flush(&mut word, &mut out);
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in out.bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    h
+}
+
 /// Reads a condition, as far as it goes (up to `:` or `{`).
 pub fn parse(c: &mut Cursor, lib: &Library, key: u64) -> Result<Cond, Fail> {
     let mut chances = 0u64;

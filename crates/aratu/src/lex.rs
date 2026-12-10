@@ -250,6 +250,10 @@ pub struct Cursor<'a> {
     text: &'a str,
     base: usize,
     pos: usize,
+    /// The keywords read so far, where they are written and which: what
+    /// shows a piece in another language (`crate::translate`). Restored
+    /// with the cursor when a reading is undone.
+    pub said: Vec<(Span, String)>,
 }
 
 impl<'a> Cursor<'a> {
@@ -258,11 +262,36 @@ impl<'a> Cursor<'a> {
             text: line.text,
             base: line.span.start,
             pos: 0,
+            said: Vec::new(),
         }
     }
 
     pub fn from_str(text: &'a str, base: usize) -> Cursor<'a> {
-        Cursor { text, base, pos: 0 }
+        Cursor {
+            text,
+            base,
+            pos: 0,
+            said: Vec::new(),
+        }
+    }
+
+    /// Notes that the keyword `kw` is written at `span`.
+    pub fn heard(&mut self, span: Span, kw: &str) {
+        self.said.push((span, kw.to_string()));
+    }
+
+    /// Gives the last keyword read another name (`to` in a range of bars is
+    /// `to@range`), and stretches it to `end` (`en el`, `a cada`).
+    pub fn rename_last(&mut self, kw: &str, from: Option<usize>, end: Option<usize>) {
+        if let Some((s, k)) = self.said.last_mut() {
+            *k = kw.to_string();
+            if let Some(f) = from {
+                s.start = s.start.min(f);
+            }
+            if let Some(e) = end {
+                s.end = s.end.max(e);
+            }
+        }
     }
 
     /// Byte offset in the source of the current position.
@@ -313,7 +342,10 @@ impl<'a> Cursor<'a> {
     pub fn keyword(&mut self, kw: &str) -> bool {
         let save = self.pos;
         match self.name() {
-            Some((w, _)) if crate::words::is(w, kw) => true,
+            Some((w, s)) if crate::words::is(w, kw) => {
+                self.said.push((s, kw.to_string()));
+                true
+            }
             _ => {
                 self.pos = save;
                 false
@@ -324,8 +356,10 @@ impl<'a> Cursor<'a> {
     /// Whether the word `kw` comes next, without consuming it.
     pub fn peek_keyword(&mut self, kw: &str) -> bool {
         let save = self.pos;
+        let heard = self.said.len();
         let found = self.keyword(kw);
         self.pos = save;
+        self.said.truncate(heard);
         found
     }
 

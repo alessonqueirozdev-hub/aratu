@@ -101,6 +101,9 @@ export interface Program {
    * the whole mix). */
   moving: { part: string; id: string }[];
   controls: Control[];
+  /** How many keywords are written only as English, Portuguese and Spanish
+   * write them: more than one above zero is a piece that mixes them. */
+  languages?: { en: number; pt: number; es: number };
 }
 
 export interface AratuEvent {
@@ -211,6 +214,7 @@ interface Exports {
   aratu_grid(handle: number, maxBars: number): void;
   aratu_voices(lang: number): void;
   aratu_release(handle: number): void;
+  aratu_translate(ptr: number, len: number, lang: number): void;
   aratu_out_ptr(): number;
   aratu_out_len(): number;
 }
@@ -297,6 +301,13 @@ export class Aratu {
 
   release(handle: number): void {
     this.x.aratu_release(handle);
+  }
+
+  /** The same piece with its keywords in `lang`; names, notes, numbers and
+   * comments as written. */
+  translate(src: string, lang: Lang): string {
+    this.withText(src, (p, n) => this.x.aratu_translate(p, n, LANG_CODE[lang]));
+    return this.output();
   }
 }
 

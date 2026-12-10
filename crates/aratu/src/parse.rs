@@ -85,6 +85,7 @@ pub fn parse(src: &str) -> (Ast, Vec<Diagnostic>) {
         rounds: 0,
         in_loop: 0,
         conds: Vec::new(),
+        said: Vec::new(),
     };
     p.nodes(&nodes, &Scope::Top, None);
     let mut lists: Vec<(String, usize)> = p
@@ -107,6 +108,12 @@ pub fn parse(src: &str) -> (Ast, Vec<Diagnostic>) {
             lists,
             rows,
             values: p.knobs,
+            said: {
+                let mut s = p.said;
+                s.sort_by_key(|(sp, _)| (sp.start, sp.end));
+                s.dedup_by_key(|(sp, _)| sp.start);
+                s
+            },
         },
         p.diags,
     )
@@ -312,8 +319,9 @@ fn is_else(header: &str) -> bool {
 }
 
 /// Splits a condition's statement at its `senão:` (`else:`, `sino:`), when
-/// it has one.
-fn split_else(rest: Line<'_>) -> (Line<'_>, Option<Line<'_>>) {
+/// it has one, with where the `senão` is written.
+#[allow(clippy::type_complexity)]
+fn split_else(rest: Line<'_>) -> (Line<'_>, Option<(Line<'_>, Span)>) {
     let text = rest.text;
     let mut at = 0;
     for word in text.split_whitespace() {
@@ -324,30 +332,24 @@ fn split_else(rest: Line<'_>) -> (Line<'_>, Option<Line<'_>>) {
                 let then = text[..i].trim_end();
                 let other = text[at..].trim_start();
                 let other_at = rest.span.start + (text.len() - other.len());
+                let said = Span::new(rest.span.start + i, rest.span.start + i + w.len());
                 return (
                     Line {
                         text: then,
                         span: Span::new(rest.span.start, rest.span.start + then.len()),
                     },
-                    Some(Line {
-                        text: other,
-                        span: Span::new(other_at, other_at + other.len()),
-                    }),
+                    Some((
+                        Line {
+                            text: other,
+                            span: Span::new(other_at, other_at + other.len()),
+                        },
+                        said,
+                    )),
                 );
             }
         }
     }
     (rest, None)
-}
-
-/// A hash of a text, for keying chance by what is written.
-fn fnv(text: &str) -> u64 {
-    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in text.bytes() {
-        h ^= u64::from(b);
-        h = h.wrapping_mul(0x0100_0000_01b3);
-    }
-    h
 }
 
 /// The patterns with parameters, wherever they are written, by name.
@@ -436,6 +438,8 @@ struct Parser<'a> {
     in_loop: usize,
     /// The conditions the statements being read hold under (`se …`).
     conds: Vec<crate::cond::Cond>,
+    /// Every keyword read, where it is written (`Cursor::said`).
+    said: Vec<(Span, String)>,
 }
 
 /// Whether a name is spelt like a note (`e`, `sol`, `sib`, `dó4`, `bb`),
@@ -489,6 +493,7 @@ impl<'a> Parser<'a> {
                 }
                 Node::Block(b) if is_else(b.header.text) => match last_if.take() {
                     Some(c) => {
+                        self.said.push((b.header.span, "else".into()));
                         self.conds.push(c.negate());
                         self.lib.active.push(b.span.start);
                         self.nodes(&b.body, scope, part);
@@ -504,6 +509,11 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// Keeps the keywords a cursor read.
+    fn hear(&mut self, c: &Cursor) {
+        self.said.extend(c.said.iter().cloned());
+    }
+
     /// A condition after `se`/`if`/`si`, up to its `:` or `{`, checked.
     fn condition(&mut self, c: &mut Cursor) -> Option<crate::cond::Cond> {
         let start = c.offset();
@@ -517,7 +527,7 @@ impl<'a> Parser<'a> {
             .split_whitespace()
             .collect::<Vec<_>>()
             .join(" ");
-        let key = fnv(&text);
+        let key = crate::cond::key(&text);
         let cond = match crate::cond::parse(c, &self.lib, key) {
             Ok(cond) => cond,
             Err((s, m)) => {
@@ -553,6 +563,7 @@ impl<'a> Parser<'a> {
         let mut c = Cursor::new(b.header);
         if c.keyword("if") {
             let cond = self.condition(&mut c)?;
+            self.hear(&c);
             if !c.at_end() {
                 let r = c.rest();
                 self.diags.push(Diagnostic::error(
@@ -576,6 +587,7 @@ impl<'a> Parser<'a> {
         let mut c = Cursor::new(b.header);
         if c.keyword("for") {
             if let Some(h) = self.loop_header(&mut c, b.header.span) {
+                self.hear(&c);
                 if !c.at_end() {
                     let r = c.rest();
                     self.diags.push(Diagnostic::error(
@@ -649,6 +661,9 @@ impl<'a> Parser<'a> {
         let (first, fspan) = c.name().expect("block headers are names");
         let second = c.name();
         let kind = crate::words::which(first, &["pattern", "section", "list"]).unwrap_or("");
+        if !kind.is_empty() && second.is_some() {
+            self.said.push((fspan, kind.to_string()));
+        }
         // `pattern virada(forca) { … }`: read when it is called.
         if c.peek_here() == Some('(') {
             if kind != "pattern" {
@@ -783,8 +798,13 @@ impl<'a> Parser<'a> {
                 ));
                 return;
             }
+            self.hear(&c);
             let rest = c.rest();
             let (then, otherwise) = split_else(rest);
+            let otherwise = otherwise.map(|(o, said)| {
+                self.said.push((said, "else".into()));
+                o
+            });
             if then.text.is_empty() {
                 self.diags
                     .push(Diagnostic::error(line.span, Message::IfEmpty));
@@ -822,6 +842,7 @@ impl<'a> Parser<'a> {
                         .push(Diagnostic::error(c.clone().rest().span, Message::LoopShape));
                     return;
                 }
+                self.hear(&c);
                 let rest = c.rest();
                 if rest.text.is_empty() {
                     self.diags
@@ -835,13 +856,17 @@ impl<'a> Parser<'a> {
         let mut c = Cursor::new(line);
         if let Some((name, value)) = let_parts(&mut c) {
             match value {
-                Ok(mut v) => self.let_value(name, &mut v, line.span, scope),
+                Ok(mut v) => {
+                    self.let_value(name, &mut v, line.span, scope);
+                    self.hear(&v);
+                }
                 Err((span, m)) => self.diags.push(Diagnostic::error(span, m)),
             }
             return;
         }
         let mut c = Cursor::new(line);
         if let Some((kw, name, params, music)) = definition(&mut c) {
+            self.hear(&c);
             if let Some(circle) = self.lib.motif_cycles.get(name) {
                 let at = line.span.start + line.text.find(name).unwrap_or(0);
                 self.diags.push(Diagnostic::error(
@@ -899,7 +924,9 @@ impl<'a> Parser<'a> {
             }
             return;
         }
-        match self.statement(&mut c, scope, part) {
+        let result = self.statement(&mut c, scope, part);
+        self.hear(&c);
+        match result {
             Ok((when, kind)) => {
                 let cond = self.conds.iter().cloned().reduce(|a, b| a.and(b));
                 if cond.is_some() {
@@ -1114,7 +1141,10 @@ impl<'a> Parser<'a> {
         let literal_at = c.clone().word("at");
         if c.keyword("at") && {
             // `en el compás 9`, `no compasso 9`
-            let _ = c.word("el");
+            if c.word("el") {
+                let e = c.offset();
+                c.rename_last("at", None, Some(e));
+            }
             literal_at || c.peek_keyword("bar")
         } {
             if !c.keyword("bar") {
@@ -1161,7 +1191,11 @@ impl<'a> Parser<'a> {
         {
             let save = c.clone();
             if c.keyword("from") && {
-                let _ = c.word("el");
+                c.rename_last("from@range", None, None);
+                if c.word("el") {
+                    let e = c.offset();
+                    c.rename_last("from@range", None, Some(e));
+                }
                 c.keyword("bar") || c.keyword("bars")
             } {
                 let (a, as_) = bar_number(c, &self.lib)?
@@ -1172,7 +1206,11 @@ impl<'a> Parser<'a> {
                 if !c.keyword("to") {
                     return Err(expected(c, Thing::RangeEnd, &format!("from bar {a}")));
                 }
-                let _ = c.word("el") || c.word("o");
+                c.rename_last("to@range", None, None);
+                if c.word("el") || c.word("o") {
+                    let e = c.offset();
+                    c.rename_last("to@range", None, Some(e));
+                }
                 c.keyword("bar");
                 let (z, zs) = bar_number(c, &self.lib)?
                     .ok_or_else(|| expected(c, Thing::RangeEnd, &format!("from bar {a}")))?;
@@ -1196,8 +1234,13 @@ impl<'a> Parser<'a> {
         }
         let every = c.keyword("every") || {
             let s = c.clone();
+            let mut a = s.clone();
+            a.skip_ws();
+            let a_at = a.offset();
             let found = c.word("a") && c.keyword("every");
-            if !found {
+            if found {
+                c.rename_last("every", Some(a_at), None);
+            } else {
                 *c = s;
             }
             found
@@ -1261,7 +1304,7 @@ impl<'a> Parser<'a> {
     /// `seed 7`, `form: intro verse x2`.
     fn header(&mut self, c: &mut Cursor) -> Result<Option<StmtKind>, Fail> {
         let save = c.clone();
-        let Some((word, _)) = c.name() else {
+        let Some((word, ws)) = c.name() else {
             return Ok(None);
         };
         let word = crate::words::which(
@@ -1269,6 +1312,9 @@ impl<'a> Parser<'a> {
             &["seed", "meter", "tempo", "key", "tuning", "pickup", "form"],
         )
         .map_or_else(|| word.to_lowercase(), String::from);
+        if ["seed", "meter", "tempo", "key", "tuning", "pickup", "form"].contains(&word.as_str()) {
+            c.heard(ws, &word);
+        }
         if word == "seed" {
             c.eat(":");
             if c.keyword("random") {
@@ -1369,6 +1415,9 @@ impl<'a> Parser<'a> {
         if c.eat("=") {
             return self.assignment(c, &words, pspan, scope, part);
         }
+        if words.len() == 1 && ["play", "add", "tempo", "meter", "key"].contains(&first.as_str()) {
+            c.heard(pspan, &first);
+        }
 
         if words.len() == 1 {
             match first.as_str() {
@@ -1404,6 +1453,9 @@ impl<'a> Parser<'a> {
                 }
                 "tempo" => {
                     if c.keyword("primo") {
+                        // `tempo primo` is Italian, as the score writes it.
+                        c.said.retain(|(s, _)| *s != pspan);
+                        c.said.pop();
                         self.end(c)?;
                         return Ok(StmtKind::TempoChange(TempoChange::Primo));
                     }
@@ -1435,6 +1487,8 @@ impl<'a> Parser<'a> {
                     }));
                 }
                 "a" if c.keyword("tempo") => {
+                    // `a tempo` is Italian, as the score writes it.
+                    c.said.pop();
                     self.end(c)?;
                     return Ok(StmtKind::TempoChange(TempoChange::ATempo));
                 }
@@ -1465,6 +1519,9 @@ impl<'a> Parser<'a> {
         let gesture =
             crate::words::which(words[0], &["breakdown", "drop", "build", "solo", "groove"]);
         if let (1, false, Some(g)) = (words.len(), addressed, gesture) {
+            if g != "solo" {
+                c.heard(pspan, g);
+            }
             match g {
                 "breakdown" => {
                     self.end(c)?;
@@ -1517,6 +1574,14 @@ impl<'a> Parser<'a> {
                 None
             };
             if let Some(visual) = visual {
+                c.heard(
+                    Span::new(pspan.end - last.len(), pspan.end),
+                    if visual == Visual::Wave {
+                        "wave"
+                    } else {
+                        "roll"
+                    },
+                );
                 let target = words[..words.len() - 1].join(".");
                 let tspan = Span::new(pspan.start, pspan.start + target.len());
                 self.end(c)?;
@@ -1530,7 +1595,25 @@ impl<'a> Parser<'a> {
         // `hh.rotate 1`
         if words.len() >= 2 {
             let verb = words.last().unwrap().to_lowercase();
+            let vspan = Span::new(pspan.end - words.last().unwrap().len(), pspan.end);
+            let named = crate::words::which(
+                &verb,
+                &[
+                    "rotate",
+                    "density",
+                    "velocity",
+                    "transpose",
+                    "augment",
+                    "diminish",
+                    "fast",
+                    "slow",
+                    "echo",
+                ],
+            );
             if let Some(t) = self.transform(c, &verb)? {
+                if let Some(v) = named {
+                    c.heard(vspan, v);
+                }
                 let tspan = Span::new(
                     pspan.start,
                     pspan.start + words[..words.len() - 1].join(".").len(),
@@ -2238,7 +2321,9 @@ fn meter(c: &mut Cursor) -> Result<Meter, Fail> {
     // Consume the meter's characters.
     let skip = text.len();
     let rest = c.rest();
+    let said = std::mem::take(&mut c.said);
     *c = Cursor::from_str(&rest.text[skip..], rest.span.start + skip);
+    c.said = said;
     // `7/8 = 2+2+3`: how the units group into beats.
     if c.eat("=") {
         let r = c.clone().rest();
@@ -2251,7 +2336,9 @@ fn meter(c: &mut Cursor) -> Result<Meter, Fail> {
             },
         ))?;
         let rest = c.rest();
+        let said = std::mem::take(&mut c.said);
         *c = Cursor::from_str(&rest.text[groups.len()..], rest.span.start + groups.len());
+        c.said = said;
         return Ok(grouped);
     }
     Ok(m)
@@ -2516,7 +2603,12 @@ fn once(c: &mut Cursor) -> bool {
         return true;
     }
     let s = c.clone();
+    let mut a = s.clone();
+    a.skip_ws();
+    let from = a.offset();
     if (c.word("uma") || c.word("una")) && c.word("vez") {
+        let to = c.offset();
+        c.heard(Span::new(from, to), "once");
         return true;
     }
     *c = s;

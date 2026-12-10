@@ -372,6 +372,24 @@ const words = {
 
   // Twelve-tone rows and melody lists.
   rows: { pt: "Séries", es: "Series", en: "Rows" },
+  language: { pt: "Línguas", es: "Lenguas", en: "Languages" },
+  langPt: { pt: "Português", es: "Portugués", en: "Portuguese" },
+  langEs: { pt: "Espanhol", es: "Español", en: "Spanish" },
+  langEn: { pt: "Inglês", es: "Inglés", en: "English" },
+  langMixed: {
+    pt: "Esta peça mistura palavras do Aratu de mais de uma língua. Ela toca do mesmo jeito; numa língua só, fica mais fácil de ler",
+    es: "Esta pieza mezcla palabras de Aratu de más de una lengua. Suena igual; en una sola lengua, se lee mejor",
+    en: "This piece mixes Aratu's words from more than one language. It plays the same; in one language, it reads more easily",
+  },
+  langConvert: { pt: "Escrever tudo em", es: "Escribir todo en", en: "Write it all in" },
+  langView: { pt: "Ver esta peça em", es: "Ver esta pieza en", en: "See this piece in" },
+  langCopy: { pt: "Copiar", es: "Copiar", en: "Copy" },
+  langCopied: { pt: "Copiado", es: "Copiado", en: "Copied" },
+  langHelp: {
+    pt: "Só as palavras do Aratu mudam de língua; nomes, notas, números e comentários ficam como estão, e a música toca igual.",
+    es: "Solo las palabras de Aratu cambian de lengua; nombres, notas, números y comentarios quedan como están, y la música suena igual.",
+    en: "Only Aratu's words change language; names, notes, numbers and comments stay as they are, and the music plays the same.",
+  },
   rowsHelp: {
     pt: "A matriz de cada série da peça. Cada linha é uma forma P, lida da esquerda para a direita, ou R, da direita para a esquerda; cada coluna é uma forma I, de cima para baixo, ou RI, de baixo para cima. Clique num nome para escrevê-lo no código.",
     es: "La matriz de cada serie de la pieza. Cada fila es una forma P, leída de izquierda a derecha, o R, de derecha a izquierda; cada columna es una forma I, de arriba abajo, o RI, de abajo arriba. Haz clic en un nombre para escribirlo en el código.",

@@ -21,6 +21,7 @@ import { Session } from "./session";
 import { codeInAddress, decodePiece, encodePiece, linkFor } from "./share";
 import { SoundsPanel } from "./sounds";
 import { RowMatrix } from "./matrix";
+import { LanguagePanel, mixed } from "./languages";
 import { Scope } from "./scope";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -257,6 +258,8 @@ async function main(): Promise<void> {
     };
   }
   showQuantum();
+  // Opens the side panel's languages tab; set once the panel exists.
+  let showLanguages = (): void => {};
   const messages = (p: Program) => {
     const ul = $("messages");
     ul.innerHTML = "";
@@ -278,6 +281,14 @@ async function main(): Promise<void> {
       };
       ul.append(li);
     }
+    // A piece that mixes keyword languages: a gentle word, not a problem.
+    if (mixed(p)) {
+      const li = document.createElement("li");
+      li.className = "info";
+      li.textContent = tr("langMixed", lang);
+      li.onclick = () => showLanguages();
+      ul.append(li);
+    }
     $("note").textContent = p.ok ? "" : playground?.playing ? tr("keepsPlaying", lang) : tr("fixFirst", lang);
     // On stage the first problem shows over the code, in the musician's words.
     const first = p.diagnostics.find((d) => d.severity === "error") ?? p.diagnostics[0];
@@ -286,6 +297,7 @@ async function main(): Promise<void> {
     msg.textContent = first ? `${tr("line", lang)} ${first.line}: ${first.message}` : "";
     if (p.ok) map.draw(p, playground?.text ?? "");
     if (!$("side-rows").hidden) matrix.render(p);
+    if (!$("side-language").hidden) languages.render(p);
     stageLists();
   };
 
@@ -427,6 +439,14 @@ async function main(): Promise<void> {
   };
 
   // The Sounds panel, beside the messages.
+  const languages = new LanguagePanel($("side-language"), {
+    aratu,
+    text: () => playground.text,
+    replace: (text) => {
+      playground.text = text;
+    },
+    lang: () => lang,
+  });
   const matrix = new RowMatrix($("side-rows"), {
     lang: () => lang,
     insert: (text) => {
@@ -447,20 +467,23 @@ async function main(): Promise<void> {
       view.focus();
     },
   });
-  const sideTab = (which: "messages" | "sounds" | "rows") => {
-    for (const t of ["messages", "sounds", "rows"] as const) {
+  const sideTab = (which: "messages" | "sounds" | "rows" | "language") => {
+    for (const t of ["messages", "sounds", "rows", "language"] as const) {
       $(`side-${t}`).hidden = which !== t;
       $(`tab-${t}`).classList.toggle("on", which === t);
     }
     if (which === "sounds") sounds.render();
     if (which === "rows") matrix.render(playground.latest ?? null);
+    if (which === "language") languages.render(playground.latest ?? null);
     save("aratu.side", which);
   };
+  showLanguages = () => sideTab("language");
   $("tab-messages").onclick = () => sideTab("messages");
   $("tab-sounds").onclick = () => sideTab("sounds");
   $("tab-rows").onclick = () => sideTab("rows");
+  $("tab-language").onclick = () => sideTab("language");
   const savedSide = load("aratu.side");
-  if (savedSide === "sounds" || savedSide === "rows") sideTab(savedSide);
+  if (savedSide === "sounds" || savedSide === "rows" || savedSide === "language") sideTab(savedSide);
 
   $("play").onclick = () => void playground.play();
   $("stop").onclick = () => playground.stop();

@@ -51,9 +51,13 @@ pub fn header(c: &mut Cursor, lib: &Library, most: usize) -> Result<Header, Fail
     };
     if each {
         // `em`, `en`, `in`
-        let member = c
-            .name()
-            .is_some_and(|(w, _)| crate::words::MEMBER.contains(&crate::words::fold(w).as_str()));
+        let member = match c.name() {
+            Some((w, s)) if crate::words::MEMBER.contains(&crate::words::fold(w).as_str()) => {
+                c.heard(s, "member");
+                true
+            }
+            _ => false,
+        };
         if !member || !c.eat("[") {
             return Err(shape(c));
         }
@@ -81,11 +85,20 @@ pub fn header(c: &mut Cursor, lib: &Library, most: usize) -> Result<Header, Fail
             values,
         });
     }
-    let opens = c.keyword("from")
-        || c.clone()
-            .name()
-            .is_some_and(|(w, _)| crate::words::MEMBER.contains(&crate::words::fold(w).as_str()))
-            && c.name().is_some();
+    // `de`, `from`, or `in` (`for i in 1 to 4`): the count's word.
+    let opens = if c.keyword("from") {
+        c.rename_last("from@loop", None, None);
+        true
+    } else {
+        match c.clone().name() {
+            Some((w, s)) if crate::words::MEMBER.contains(&crate::words::fold(w).as_str()) => {
+                c.name();
+                c.heard(s, "from@loop");
+                true
+            }
+            _ => false,
+        }
+    };
     if !opens {
         return Err(shape(c));
     }
@@ -94,6 +107,7 @@ pub fn header(c: &mut Cursor, lib: &Library, most: usize) -> Result<Header, Fail
     if !c.keyword("to") {
         return Err(shape(c));
     }
+    c.rename_last("to@loop", None, None);
     let last = crate::expr::parse_plain(c)?;
     let (b, bs) = whole(&last, lib, c)?;
     let count = (b - a).unsigned_abs() as usize + 1;

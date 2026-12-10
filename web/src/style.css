@@ -1378,6 +1378,50 @@ button:active {
   font-size: 14px;
 }
 
+/* A piece that mixes keyword languages: a word, not a problem. */
+.messages li.info {
+  border-left-color: var(--muted);
+}
+
+/* The Languages panel: the piece in another language, to read or copy. */
+.language {
+  display: grid;
+  gap: 10px;
+}
+
+.lang-mixed {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.lang-convert {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lang-view-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lang-view {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 50vh;
+  overflow: auto;
+  background: var(--panel);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* The Sounds panel. */
 
 .sound-search {

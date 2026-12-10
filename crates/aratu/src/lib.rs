@@ -29,6 +29,7 @@ pub mod span;
 pub mod suggest;
 pub mod theory;
 pub mod time;
+pub mod translate;
 pub mod tuning;
 pub mod unroll;
 pub mod voices;

@@ -16,6 +16,10 @@ pub struct Ast {
     pub rows: Vec<(String, Vec<i32>)>,
     /// The numbers written as values (`seja forca = 0.8`), for their knobs.
     pub values: Vec<ValueKnob>,
+    /// Every keyword read, where it is written and which (`said` names
+    /// what a place reads it as: `to@range` is the `to` of a range of
+    /// bars), sorted: what shows the piece in another language.
+    pub said: Vec<(Span, String)>,
 }
 
 /// A number written as a value, which the editor draws as a knob.
