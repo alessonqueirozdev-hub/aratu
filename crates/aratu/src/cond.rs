@@ -159,7 +159,13 @@ pub fn key(text: &str) -> u64 {
 /// Reads a condition, as far as it goes (up to `:` or `{`).
 pub fn parse(c: &mut Cursor, lib: &Library, key: u64) -> Result<Cond, Fail> {
     let mut chances = 0u64;
+    c.skip_ws();
+    let start = c.offset();
     let cond = or(c, lib, key, &mut chances)?;
+    crate::level::saw(
+        Span::new(start, c.offset().max(start)),
+        crate::level::Feature::Decision,
+    );
     Ok(cond)
 }
 
@@ -323,11 +329,12 @@ pub fn eval(cond: &Cond, here: &Here) -> Result<bool, Why> {
         },
         Cond::Even(even, e, s) => match expr::eval(e, &here.x)? {
             Val::Num(n) if n.is_integer() => (n.num().rem_euclid(2) == 0) == *even,
-            _ => return Err(Why::Fail(*s, Message::ParityWhole)),
+            got => return Err(Why::Fail(*s, Message::ParityWhole { got })),
         },
         Cond::Cmp(op, a, b, s) => {
             let (x, y) = (expr::eval(a, &here.x)?, expr::eval(b, &here.x)?);
-            let order = compare(x, y).ok_or(Why::Fail(*s, Message::CompareKinds))?;
+            let order =
+                compare(x, y).ok_or(Why::Fail(*s, Message::CompareKinds { left: x, right: y }))?;
             use std::cmp::Ordering::*;
             match op {
                 Cmp::Eq => order == Equal,

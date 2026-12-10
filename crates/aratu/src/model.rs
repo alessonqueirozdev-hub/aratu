@@ -265,6 +265,12 @@ pub enum Action {
         target: String,
         transform: Transform,
     },
+    /// `mostrar passo`: a value written in the editor's console at each
+    /// bar it holds in; no sound.
+    Print {
+        what: Printed,
+        lang: crate::diag::Lang,
+    },
     /// `pad: duck by kick`: the part's volume dips at the source's hits.
     Duck {
         target: String,
@@ -842,6 +848,16 @@ pub fn build(ast: &Ast, src: &str, diags: &mut Vec<Diagnostic>) -> Piece {
                     span: s.span,
                 });
                 continue;
+            }
+            StmtKind::Print { what, lang } => {
+                if s.scope != Scope::Top {
+                    diags.push(Diagnostic::error(s.span, Message::PrintInBlock));
+                    continue;
+                }
+                Action::Print {
+                    what: what.clone(),
+                    lang: *lang,
+                }
             }
             StmtKind::TempoChange(t) => Action::Tempo(*t),
             StmtKind::MeterChange(m) => Action::Meter(*m),

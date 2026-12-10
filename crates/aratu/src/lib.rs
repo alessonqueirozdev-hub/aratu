@@ -15,6 +15,7 @@ pub mod exercise;
 pub mod expr;
 pub mod grid;
 pub mod grooves;
+pub mod level;
 pub mod lex;
 pub mod loops;
 pub mod model;

@@ -561,16 +561,32 @@ pub enum Message {
     },
     /// `seção` before conditions exist.
     SectionNotYet,
-    /// Two kinds that do not go together, such as a note and a duration.
-    KindMismatch,
+    /// Two kinds that do not go together, such as a note and a duration:
+    /// what the sum does, and the two values it found.
+    KindsMixed {
+        op: crate::expr::Op,
+        left: crate::expr::Val,
+        right: crate::expr::Val,
+    },
+    /// `-raiz`: a note has no minus sign.
+    NoteNegative,
+    /// `lá2 Hz`: a unit goes after a number.
+    UnitAfter {
+        got: crate::expr::Val,
+    },
     /// `dó4 + 1.5`
     NoteFraction,
     /// `dó4 + mi4`
     NotesAdded,
     /// `300 Hz + 20 ms`, `1 compasso + 2 tempos`
-    UnitsDiffer,
-    /// `1 tempo + 2`
-    MissingUnit,
+    UnitsDiffer {
+        left: crate::expr::Val,
+        right: crate::expr::Val,
+    },
+    /// `1 tempo + 2`: the side that has a unit.
+    MissingUnit {
+        with: crate::expr::Val,
+    },
     /// `dó4 * 2`
     NoteTimes,
     /// `passo / 0`
@@ -652,6 +668,8 @@ pub enum Message {
     /// goes, a number where a note goes.
     WrongKind {
         want: Wanted,
+        /// What was found there, when it is known.
+        got: Option<crate::expr::Val>,
     },
     // ---- Functions and loops (phase 2) ----
     /// `subida()` for `motif subida(n)`, or `subida(1, 2)`.
@@ -707,9 +725,14 @@ pub enum Message {
     /// `seção < refrão`
     SectionOrder,
     /// `par(1.5)`
-    ParityWhole,
+    ParityWhole {
+        got: crate::expr::Val,
+    },
     /// `dó4 == 2 tempos`
-    CompareKinds,
+    CompareKinds {
+        left: crate::expr::Val,
+        right: crate::expr::Val,
+    },
     /// `se volta == 2:` with nothing after it.
     IfEmpty,
     /// `senão` with no `se` before it.
@@ -718,6 +741,13 @@ pub enum Message {
     CondKind,
     /// `se …: no compasso 9: …`: `se` chooses the bars already.
     CondWithTime,
+    /// `mostrar` inside a pattern or a section.
+    PrintInBlock,
+    /// `mostrar riff`: `mostrar` shows values, and `riff` is a motif.
+    ShowNotValue {
+        name: String,
+        by: Used,
+    },
     /// `| se …: a b senão: c |`: the two ways must take the same beats.
     IfBeats {
         then: usize,
@@ -796,6 +826,102 @@ fn wanted(w: Wanted, lang: Lang) -> &'static str {
         (Wanted::Duration, Lang::Pt) => "uma duração, como `2 tempos`",
         (Wanted::Duration, Lang::Es) => "una duración, como `2 tiempos`",
         (Wanted::Duration, Lang::En) => "a length, such as `2 beats`",
+    }
+}
+
+/// What a value is, with the value: `uma nota (lá2)`.
+pub fn kind(v: crate::expr::Val, lang: Lang) -> String {
+    use crate::expr::{Measure, Val};
+    let what = match (v, lang) {
+        (Val::Num(_), Lang::Pt) => "um número",
+        (Val::Num(_), Lang::Es) => "un número",
+        (Val::Num(_), Lang::En) => "a number",
+        (Val::Note(_), Lang::Pt) => "uma nota",
+        (Val::Note(_), Lang::Es) => "una nota",
+        (Val::Note(_), Lang::En) => "a note",
+        (Val::Semitones(_), Lang::Pt) => "semitons",
+        (Val::Semitones(_), Lang::Es) => "semitonos",
+        (Val::Semitones(_), Lang::En) => "semitones",
+        (Val::Degrees(_), Lang::Pt) => "graus",
+        (Val::Degrees(_), Lang::Es) => "grados",
+        (Val::Degrees(_), Lang::En) => "degrees",
+        (Val::Duration(..), Lang::Pt) => "uma duração",
+        (Val::Duration(..), Lang::Es) => "una duración",
+        (Val::Duration(..), Lang::En) => "a length",
+        (Val::Quantity(_, Measure::Hz), Lang::Pt) => "uma frequência",
+        (Val::Quantity(_, Measure::Hz), Lang::Es) => "una frecuencia",
+        (Val::Quantity(_, Measure::Hz), Lang::En) => "a frequency",
+        (Val::Quantity(_, Measure::Ms), Lang::Pt) => "um tempo em milissegundos",
+        (Val::Quantity(_, Measure::Ms), Lang::Es) => "un tiempo en milisegundos",
+        (Val::Quantity(_, Measure::Ms), Lang::En) => "a time in milliseconds",
+        (Val::Quantity(_, Measure::Db), Lang::Pt) => "um nível em decibéis",
+        (Val::Quantity(_, Measure::Db), Lang::Es) => "un nivel en decibelios",
+        (Val::Quantity(_, Measure::Db), Lang::En) => "a level in decibels",
+        (Val::Percent(_), Lang::Pt) => "uma porcentagem",
+        (Val::Percent(_), Lang::Es) => "un porcentaje",
+        (Val::Percent(_), Lang::En) => "a percentage",
+    };
+    format!("{what} ({})", crate::expr::say(v, lang))
+}
+
+fn op_pt(op: crate::expr::Op) -> &'static str {
+    use crate::expr::Op;
+    match op {
+        Op::Add => "somar",
+        Op::Sub => "subtrair",
+        Op::Mul => "multiplicar",
+        Op::Div => "dividir",
+        Op::Mod => "tirar o resto (`mod`) de",
+    }
+}
+
+fn op_es(op: crate::expr::Op) -> &'static str {
+    use crate::expr::Op;
+    match op {
+        Op::Add => "sumar",
+        Op::Sub => "restar",
+        Op::Mul => "multiplicar",
+        Op::Div => "dividir",
+        Op::Mod => "sacar el resto (`mod`) de",
+    }
+}
+
+fn op_en(op: crate::expr::Op) -> &'static str {
+    use crate::expr::Op;
+    match op {
+        Op::Add => "adding",
+        Op::Sub => "subtracting",
+        Op::Mul => "multiplying",
+        Op::Div => "dividing",
+        Op::Mod => "taking the remainder (`mod`) of",
+    }
+}
+
+/// What goes with what, for each kind of sum.
+fn mixed_hint(op: crate::expr::Op, lang: Lang) -> &'static str {
+    use crate::expr::Op;
+    match (op, lang) {
+        (Op::Add | Op::Sub, Lang::Pt) => {
+            "números vão com números, notas com graus (`+2`) ou semitons (`+2 st`), durações com durações"
+        }
+        (Op::Add | Op::Sub, Lang::Es) => {
+            "números van con números, notas con grados (`+2`) o semitonos (`+2 st`), duraciones con duraciones"
+        }
+        (Op::Add | Op::Sub, Lang::En) => {
+            "numbers go with numbers, notes with degrees (`+2`) or semitones (`+2 st`), lengths with lengths"
+        }
+        (Op::Mul | Op::Div, Lang::Pt) => {
+            "multiplica-se e divide-se por um número, como `2 tempos * 3`"
+        }
+        (Op::Mul | Op::Div, Lang::Es) => {
+            "se multiplica y se divide por un número, como `2 tiempos * 3`"
+        }
+        (Op::Mul | Op::Div, Lang::En) => {
+            "things are multiplied and divided by a number, such as `2 beats * 3`"
+        }
+        (Op::Mod, Lang::Pt) => "`mod` é entre números, como `compasso mod 4`",
+        (Op::Mod, Lang::Es) => "`mod` es entre números, como `compás mod 4`",
+        (Op::Mod, Lang::En) => "`mod` is between numbers, such as `bar mod 4`",
     }
 }
 
@@ -1763,21 +1889,27 @@ impl Message {
             (SectionNotYet, Pt) => "`seção` só serve para comparar com o nome de uma seção: `se seção == refrão:`".into(),
             (SectionNotYet, Es) => "`sección` solo sirve para comparar con el nombre de una sección: `si sección == estribillo:`".into(),
             (SectionNotYet, En) => "`section` is only for comparing with a section's name: `if section == chorus:`".into(),
-            (KindMismatch, Pt) => "esta conta junta coisas que não combinam: números com números, notas com graus (`+2`) ou semitons (`+2 st`), durações com durações".into(),
-            (KindMismatch, Es) => "esta cuenta junta cosas que no combinan: números con números, notas con grados (`+2`) o semitonos (`+2 st`), duraciones con duraciones".into(),
-            (KindMismatch, En) => "this sum mixes things that do not go together: numbers with numbers, notes with degrees (`+2`) or semitones (`+2 st`), lengths with lengths".into(),
+            (KindsMixed { op, left, right }, Pt) => format!("não dá para {} {} e {}: {}", op_pt(*op), kind(*left, Pt), kind(*right, Pt), mixed_hint(*op, Pt)),
+            (KindsMixed { op, left, right }, Es) => format!("no se puede {} {} y {}: {}", op_es(*op), kind(*left, Es), kind(*right, Es), mixed_hint(*op, Es)),
+            (KindsMixed { op, left, right }, En) => format!("{} {} and {} does not work: {}", op_en(*op), kind(*left, En), kind(*right, En), mixed_hint(*op, En)),
+            (NoteNegative, Pt) => "uma nota não leva sinal de menos; para descer, tire graus (`raiz - 2`) ou semitons (`raiz - 2 st`)".into(),
+            (NoteNegative, Es) => "una nota no lleva signo menos; para bajar, resta grados (`raíz - 2`) o semitonos (`raíz - 2 st`)".into(),
+            (NoteNegative, En) => "a note takes no minus sign; to move it down, take away degrees (`root - 2`) or semitones (`root - 2 st`)".into(),
+            (UnitAfter { got }, Pt) => format!("uma unidade (`tempos`, `Hz`, `st`, `%`) vai depois de um número, e aqui vem {}", kind(*got, Pt)),
+            (UnitAfter { got }, Es) => format!("una unidad (`tiempos`, `Hz`, `st`, `%`) va después de un número, y aquí viene {}", kind(*got, Es)),
+            (UnitAfter { got }, En) => format!("a unit (`beats`, `Hz`, `st`, `%`) goes after a number, and this is {}", kind(*got, En)),
             (NoteFraction, Pt) => "uma nota sobe um número inteiro de graus ou de semitons: `+1` ou `+2`, não `+1,5`".into(),
             (NoteFraction, Es) => "una nota sube un número entero de grados o de semitonos: `+1` o `+2`, no `+1,5`".into(),
             (NoteFraction, En) => "a note moves a whole number of degrees or semitones: `+1` or `+2`, not `+1.5`".into(),
             (NotesAdded, Pt) => "somar duas notas não dá uma nota; para tocá-las juntas, escreva na música: `dó4+mi4`".into(),
             (NotesAdded, Es) => "sumar dos notas no da una nota; para tocarlas juntas, escríbelas en la música: `do4+mi4`".into(),
             (NotesAdded, En) => "adding two notes does not give a note; to play them together, write them in the music: `c4+e4`".into(),
-            (UnitsDiffer, Pt) => "não dá para somar medidas diferentes, como `Hz` com `ms`, ou `compasso` com `tempos`; use uma unidade só".into(),
-            (UnitsDiffer, Es) => "no se pueden sumar medidas distintas, como `Hz` con `ms`, o `compás` con `tiempos`; usa una sola unidad".into(),
-            (UnitsDiffer, En) => "measures of different kinds do not add up, such as `Hz` and `ms`, or `bar` and `beats`; use one unit".into(),
-            (MissingUnit, Pt) => "um dos números não tem unidade: some com a unidade dos dois lados, como `1 tempo + 2 tempos`".into(),
-            (MissingUnit, Es) => "uno de los números no tiene unidad: suma con la unidad en los dos lados, como `1 tiempo + 2 tiempos`".into(),
-            (MissingUnit, En) => "one of the numbers has no unit: add with the unit on both sides, such as `1 beat + 2 beats`".into(),
+            (UnitsDiffer { left, right }, Pt) => format!("`{}` e `{}` são medidas diferentes e não se somam; use uma unidade só, como `1 tempo + 2 tempos`", crate::expr::say(*left, Pt), crate::expr::say(*right, Pt)),
+            (UnitsDiffer { left, right }, Es) => format!("`{}` y `{}` son medidas distintas y no se suman; usa una sola unidad, como `1 tiempo + 2 tiempos`", crate::expr::say(*left, Es), crate::expr::say(*right, Es)),
+            (UnitsDiffer { left, right }, En) => format!("`{}` and `{}` are different measures and do not add up; use one unit, such as `1 beat + 2 beats`", crate::expr::say(*left, En), crate::expr::say(*right, En)),
+            (MissingUnit { with }, Pt) => format!("um lado é {} e o outro é um número sem unidade: escreva a unidade dos dois lados, como `1 tempo + 2 tempos`", kind(*with, Pt)),
+            (MissingUnit { with }, Es) => format!("un lado es {} y el otro un número sin unidad: escribe la unidad en los dos lados, como `1 tiempo + 2 tiempos`", kind(*with, Es)),
+            (MissingUnit { with }, En) => format!("one side is {} and the other a number with no unit: write the unit on both sides, such as `1 beat + 2 beats`", kind(*with, En)),
             (NoteTimes, Pt) => "não dá para multiplicar ou dividir uma nota; para subir, some graus (`dó4 + 2`) ou semitons (`dó4 + 2 st`)".into(),
             (NoteTimes, Es) => "no se puede multiplicar ni dividir una nota; para subir, suma grados (`do4 + 2`) o semitonos (`do4 + 2 st`)".into(),
             (NoteTimes, En) => "a note cannot be multiplied or divided; to move it up, add degrees (`c4 + 2`) or semitones (`c4 + 2 st`)".into(),
@@ -1895,12 +2027,18 @@ impl Message {
             (SectionOrder, Pt) => "seções não têm ordem de maior e menor: compare com `==` ou `!=`".into(),
             (SectionOrder, Es) => "las secciones no tienen orden de mayor y menor: compara con `==` o `!=`".into(),
             (SectionOrder, En) => "sections are neither greater nor smaller: compare with `==` or `!=`".into(),
-            (ParityWhole, Pt) => "`par` e `ímpar` olham um número inteiro, como `volta` ou `compasso`".into(),
-            (ParityWhole, Es) => "`par` e `impar` miran un número entero, como `vuelta` o `compás`".into(),
-            (ParityWhole, En) => "`even` and `odd` look at a whole number, such as `loop` or `bar`".into(),
-            (CompareKinds, Pt) => "só dá para comparar coisas do mesmo tipo: números com números, notas com notas, durações com durações".into(),
-            (CompareKinds, Es) => "solo se pueden comparar cosas del mismo tipo: números con números, notas con notas, duraciones con duraciones".into(),
-            (CompareKinds, En) => "only things of one kind compare: numbers with numbers, notes with notes, lengths with lengths".into(),
+            (ParityWhole { got }, Pt) => format!("`par` e `ímpar` olham um número inteiro, como `volta` ou `compasso`, e aqui vem {}", kind(*got, Pt)),
+            (ParityWhole { got }, Es) => format!("`par` e `impar` miran un número entero, como `vuelta` o `compás`, y aquí viene {}", kind(*got, Es)),
+            (ParityWhole { got }, En) => format!("`even` and `odd` look at a whole number, such as `loop` or `bar`, and this is {}", kind(*got, En)),
+            (PrintInBlock, Pt) => "`mostrar` vai fora de padrões e seções, no corpo da peça; para olhar um compasso, escreva `no compasso 9: mostrar compasso`".into(),
+            (PrintInBlock, Es) => "`muestra` va fuera de patrones y secciones, en el cuerpo de la pieza; para mirar un compás, escribe `en el compás 9: muestra compás`".into(),
+            (PrintInBlock, En) => "`show` goes outside patterns and sections, in the body of the piece; to look at one bar, write `at bar 9: show bar`".into(),
+            (ShowNotValue { name, by }, Pt) => format!("`{name}` é {}, e `mostrar` mostra valores: números, notas, durações (`seja passo = 2`, `mostrar passo`)", used_pt(*by)),
+            (ShowNotValue { name, by }, Es) => format!("`{name}` es {}, y `muestra` muestra valores: números, notas, duraciones (`sea paso = 2`, `muestra paso`)", used_es(*by)),
+            (ShowNotValue { name, by }, En) => format!("`{name}` is {}, and `show` shows values: numbers, notes, lengths (`let step = 2`, `show step`)", used_en(*by)),
+            (CompareKinds { left, right }, Pt) => format!("não dá para comparar {} com {}: compare números com números, notas com notas, durações com durações", kind(*left, Pt), kind(*right, Pt)),
+            (CompareKinds { left, right }, Es) => format!("no se puede comparar {} con {}: compara números con números, notas con notas, duraciones con duraciones", kind(*left, Es), kind(*right, Es)),
+            (CompareKinds { left, right }, En) => format!("{} and {} do not compare: compare numbers with numbers, notes with notes, lengths with lengths", kind(*left, En), kind(*right, En)),
             (IfEmpty, Pt) => "falta o que acontece se a condição valer, depois de `:`: `se volta == 4: toque virada`".into(),
             (IfEmpty, Es) => "falta lo que pasa si la condición vale, después de `:`: `si vuelta == 4: toca redoble`".into(),
             (IfEmpty, En) => "what happens when the condition holds is missing after `:`: `if loop == 4: play fill`".into(),
@@ -1916,9 +2054,9 @@ impl Message {
             (IfBeats { then, otherwise }, Pt) => format!("os dois caminhos de um `se` no compasso ocupam os mesmos tempos, e aqui são {then} e {otherwise}"),
             (IfBeats { then, otherwise }, Es) => format!("los dos caminos de un `si` en el compás ocupan los mismos tiempos, y aquí son {then} y {otherwise}"),
             (IfBeats { then, otherwise }, En) => format!("the two ways of an `if` in a bar take the same beats, and here they take {then} and {otherwise}"),
-            (WrongKind { want }, Pt) => format!("aqui vai {}", wanted(*want, Lang::Pt)),
-            (WrongKind { want }, Es) => format!("aquí va {}", wanted(*want, Lang::Es)),
-            (WrongKind { want }, En) => format!("this place takes {}", wanted(*want, Lang::En)),
+            (WrongKind { want, got }, Pt) => format!("aqui vai {}{}", wanted(*want, Lang::Pt), got.map_or(String::new(), |g| format!(", e veio {}", kind(g, Pt)))),
+            (WrongKind { want, got }, Es) => format!("aquí va {}{}", wanted(*want, Lang::Es), got.map_or(String::new(), |g| format!(", y vino {}", kind(g, Es)))),
+            (WrongKind { want, got }, En) => format!("this place takes {}{}", wanted(*want, Lang::En), got.map_or(String::new(), |g| format!(", and this is {}", kind(g, En)))),
         }
     }
 }

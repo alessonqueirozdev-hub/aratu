@@ -11,8 +11,8 @@
 //! be rendered on its own.
 
 use crate::ast::{
-    ArpStep, ArpWay, Feel, Hit, Length, LevelTarget, LineKind, Ornament, Slot, Sound, Stroke,
-    TempoChange, TimeUnit, Transform,
+    ArpStep, ArpWay, Feel, Hit, Length, LevelTarget, LineKind, Ornament, Printed, Slot, Sound,
+    Stroke, TempoChange, TimeUnit, Transform,
 };
 use crate::dynamics::PICKUP;
 use crate::model::{Action, At, Command, DuckSource, Line, Motion, Part, Piece};
@@ -221,6 +221,27 @@ pub struct BarInfo {
 pub struct Rendered {
     pub events: Vec<Event>,
     pub bars: Vec<BarInfo>,
+    /// What `mostrar` writes in the console, in order: no sound.
+    pub printed: Vec<Print>,
+}
+
+/// A line `mostrar` writes in the editor's console.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Print {
+    pub bar: i64,
+    pub beat: Ratio,
+    /// Seconds from the start of the piece.
+    pub time: f64,
+    /// `passo = 3`, `compasso = 5 · seção = refrão`.
+    pub text: String,
+    /// It was not written at the bar before, or it was something else
+    /// there: a value that stays the same is written once.
+    pub changed: bool,
+    /// The `mostrar` statement.
+    pub span: Span,
+    /// The statement's text with spaces collapsed, which stays the same
+    /// through edits that change other lines.
+    pub key: String,
 }
 
 /// Renders bars `from..to` of the piece.
@@ -397,6 +418,7 @@ struct Scheduler<'p> {
     rhythm: Vec<String>,
     /// The part that plays a `build`'s roll and a `drop`'s crash.
     drum_part: String,
+    printed: Vec<Print>,
 }
 
 impl<'p> Scheduler<'p> {
@@ -447,6 +469,7 @@ impl<'p> Scheduler<'p> {
                 .all_parts()
                 .find(|p| p.lines.iter().any(|l| l.kind == LineKind::Drums))
                 .map_or_else(|| "drums".to_string(), |p| p.name.clone()),
+            printed: Vec::new(),
         }
     }
 
@@ -718,6 +741,9 @@ impl<'p> Scheduler<'p> {
             }
             self.motions(g, from, from_beat);
             self.gestures(g, from, from_beat);
+            if g >= from && g < to {
+                self.prints(g, from, from_beat);
+            }
             g += 1;
         }
         // Whatever is still held ends where rendering stopped.
@@ -790,7 +816,105 @@ impl<'p> Scheduler<'p> {
                     .collect(),
             })
             .collect();
-        Rendered { events, bars }
+        Rendered {
+            events,
+            bars,
+            printed: std::mem::take(&mut self.printed),
+        }
+    }
+
+    /// What each `mostrar` in force at bar `g` writes, at its beat.
+    fn prints(&mut self, g: i64, from: i64, from_beat: Ratio) {
+        let commands: Vec<(Option<i64>, &'p Command)> = self
+            .timed
+            .iter()
+            .map(|(b, c)| (Some(*b), *c))
+            .chain(self.every.iter().map(|c| (None, *c)))
+            .filter(|(_, c)| matches!(c.action, Action::Print { .. }))
+            .collect();
+        for (b, c) in commands {
+            let Action::Print { what, lang } = &c.action else {
+                continue;
+            };
+            let on = |g: i64| {
+                g >= 1
+                    && match (b, c.at) {
+                        (Some(b), _) => c.in_bar(b, g),
+                        (None, At::Every { bars, first }) => {
+                            let pos = (g - 1).rem_euclid(bars.max(1));
+                            if first {
+                                pos == 0
+                            } else {
+                                pos == bars.max(1) - 1
+                            }
+                        }
+                        _ => false,
+                    }
+                    && self.holds(c, g)
+            };
+            if !on(g) {
+                continue;
+            }
+            let Some(text) = self.print_text(what, *lang, g) else {
+                continue;
+            };
+            let changed =
+                !(on(g - 1) && self.print_text(what, *lang, g - 1).as_ref() == Some(&text));
+            let mut beat = match b {
+                Some(b) if b == g => c.beat,
+                _ => Ratio::ZERO,
+            };
+            if g == from {
+                if beat < from_beat {
+                    continue;
+                }
+                beat = beat.max(from_beat);
+            }
+            let Some(clock) = self.clocks.iter().rev().find(|k| k.bar == g) else {
+                continue;
+            };
+            let time = clock.time(beat);
+            self.printed.push(Print {
+                bar: g,
+                beat,
+                time,
+                text,
+                changed,
+                span: c.span,
+                key: c.key.clone(),
+            });
+        }
+    }
+
+    /// The line a `mostrar` writes at bar `g`, in its language.
+    fn print_text(&self, what: &Printed, lang: crate::diag::Lang, g: i64) -> Option<String> {
+        let word = |k: &'static str| crate::translate::spelling(k, lang).unwrap_or(k);
+        let section = || {
+            self.section_at(g)
+                .filter(|s| !s.is_empty())
+                .map(|s| format!("{} = {s}", word("builtin:section")))
+        };
+        match what {
+            Printed::All => {
+                let bar = format!("{} = {g}", word("builtin:bar"));
+                Some(match section() {
+                    Some(s) => format!("{bar} · {s}"),
+                    None => bar,
+                })
+            }
+            Printed::Section => section(),
+            Printed::Value { expr, label } => {
+                let cx = crate::expr::Ctx {
+                    bar: Some(g),
+                    ..crate::expr::Ctx::fixed(self.piece.key.unwrap_or(Key {
+                        tonic: 0,
+                        minor: false,
+                    }))
+                };
+                let v = crate::expr::eval(expr, &cx).ok()?;
+                Some(format!("{label} = {}", crate::expr::say(v, lang)))
+            }
+        }
     }
 
     /// A place in the piece moved `by` beats later, over bar lines.

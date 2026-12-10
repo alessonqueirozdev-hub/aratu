@@ -186,3 +186,32 @@ tono: do mayor
 sea meta = do4 + (vuelta - 1) mod 4
 melodia = | meta _ _ _ |
 ```
+
+## Ver los valores mientras suena
+
+`muestra` escribe un valor en la consola del editor (la pestaña
+*Consola*) mientras la pieza suena, sin cambiar ningún sonido. Sirve para
+comprobar una cuenta:
+
+```aratu
+tono: do mayor
+sea raíz = la2
+sea paso = 2 tiempos
+bajo = | raíz _ raíz+2 _ |
+muestra raíz + 2
+muestra paso * 2
+```
+
+La consola muestra `raíz + 2 = do3` y `paso * 2 = 4 tiempos` una sola
+vez, porque esos valores no cambian. Un valor que cambia con la música
+aparece en cada compás:
+
+```aratu
+pulso: 124
+bajo = | do2 do2 do3 do2 |
+bajo.lowpass.cutoff = 200 Hz * (compás mod 4 + 1)
+muestra 200 Hz * (compás mod 4 + 1)
+```
+
+`muestra` sola muestra el número del compás, y la sección cuando la pieza
+tiene forma. En portugués es `mostrar`; en inglés, `show`.

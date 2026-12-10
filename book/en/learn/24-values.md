@@ -187,3 +187,31 @@ key: C major
 let target = c4 + (loop - 1) mod 4
 melody = | target _ _ _ |
 ```
+
+## Seeing values as it plays
+
+`show` writes a value in the editor's console (the *Console* tab) while
+the piece plays, without changing any sound. It is for checking a sum:
+
+```aratu
+key: C major
+let root = a2
+let step = 2 beats
+bass = | root _ root+2 _ |
+show root + 2
+show step * 2
+```
+
+The console shows `root + 2 = c3` and `step * 2 = 4 beats` once only,
+because those values do not change. A value that changes with the music
+comes up at every bar:
+
+```aratu
+tempo: 124
+bass = | c2 c2 c3 c2 |
+bass.lowpass.cutoff = 200 Hz * (bar mod 4 + 1)
+show 200 Hz * (bar mod 4 + 1)
+```
+
+`show` alone shows the bar's number, and the section when the piece has a
+form. In Portuguese it is `mostrar`; in Spanish, `muestra`.

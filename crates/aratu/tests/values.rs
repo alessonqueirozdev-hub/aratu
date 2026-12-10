@@ -4,8 +4,11 @@
 //! (`seja`, `sea`, `let`), expressions, the built-ins `compasso`, `volta` and
 //! `tempo`, and the mistakes a student can make with them, each told.
 
+use aratu::Ratio;
+use aratu::ast::TimeUnit;
 use aratu::compile;
 use aratu::diag::{Lang, Message, Used, Wanted};
+use aratu::expr::{Measure, Val};
 use aratu::schedule::{EventKind, Options, render};
 
 /// The notes of a line, bar by bar, over `bars` bars.
@@ -290,8 +293,19 @@ fn each_new_mistake_is_told() {
         ("seja x = dó4 * 2", Message::NoteTimes),
         ("seja x = dó4 + mi4", Message::NotesAdded),
         ("seja x = dó4 + 1.5", Message::NoteFraction),
-        ("seja x = 1 tempo + 2", Message::MissingUnit),
-        ("seja x = 300 Hz + 20 ms", Message::UnitsDiffer),
+        (
+            "seja x = 1 tempo + 2",
+            Message::MissingUnit {
+                with: Val::Duration(Ratio::int(1), TimeUnit::Beats),
+            },
+        ),
+        (
+            "seja x = 300 Hz + 20 ms",
+            Message::UnitsDiffer {
+                left: Val::Quantity(Ratio::int(300), Measure::Hz),
+                right: Val::Quantity(Ratio::int(20), Measure::Ms),
+            },
+        ),
         ("seja x = 3 / 0", Message::DivideByZero),
         ("seja x = 3 mod 0", Message::BadMod),
         ("seja x = seção", Message::SectionNotYet),
@@ -360,7 +374,10 @@ fn each_new_mistake_is_told() {
         ),
         (
             "seja raiz = 2 tempos\nm = | raiz _ _ _ |",
-            Message::WrongKind { want: Wanted::Note },
+            Message::WrongKind {
+                want: Wanted::Note,
+                got: Some(Val::Duration(Ratio::int(2), TimeUnit::Beats)),
+            },
         ),
         (
             "m = | c4 _ _ _ |\nm.rotate 3/2",

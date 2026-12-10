@@ -265,6 +265,7 @@ fn sum(c: &mut Cursor, r: &mut Reading) -> Result<Expr, Fail> {
         r.grow(c)?;
         let right = term(c, r)?;
         let span = left.span().join(right.span());
+        crate::level::saw(span, crate::level::Feature::Arithmetic);
         left = Expr::Bin(op, Box::new(left), Box::new(right), span);
     }
 }
@@ -289,6 +290,7 @@ fn term(c: &mut Cursor, r: &mut Reading) -> Result<Expr, Fail> {
         r.grow(c)?;
         let right = unary(c, r)?;
         let span = left.span().join(right.span());
+        crate::level::saw(span, crate::level::Feature::Arithmetic);
         left = Expr::Bin(op, Box::new(left), Box::new(right), span);
     }
 }
@@ -400,6 +402,7 @@ fn primary(c: &mut Cursor, r: &mut Reading) -> Result<Expr, Fail> {
             }
             if let Some(b) = Builtin::named(word) {
                 c.heard(span, &format!("builtin:{}", b.name()));
+                crate::level::saw(span, crate::level::Feature::Builtin);
                 return Ok(Expr::Builtin(b, span));
             }
             Ok(Expr::Name(word.to_string(), span))
@@ -659,7 +662,6 @@ pub fn eval(e: &Expr, cx: &Ctx) -> Result<Val, Why> {
             },
         )
     };
-    let mismatch = || Why::Fail(span, Message::KindMismatch);
     match e {
         Expr::Num(n, _) => Ok(Val::Num(*n)),
         Expr::Note(m, _) => Ok(Val::Note(*m)),
@@ -680,8 +682,9 @@ pub fn eval(e: &Expr, cx: &Ctx) -> Result<Val, Why> {
             v.map(|v| Val::Num(Ratio::int(v))).ok_or(Why::Needs(*b, *s))
         }
         Expr::Unit(x, u, _) => {
-            let Val::Num(n) = eval(x, cx)? else {
-                return Err(mismatch());
+            let n = match eval(x, cx)? {
+                Val::Num(n) => n,
+                got => return fail(span, Message::UnitAfter { got }),
             };
             let thousand = Ratio::int(1000);
             Ok(match u {
@@ -703,7 +706,7 @@ pub fn eval(e: &Expr, cx: &Ctx) -> Result<Val, Why> {
             Val::Duration(n, u) => Val::Duration(neg(n), u),
             Val::Quantity(n, m) => Val::Quantity(neg(n), m),
             Val::Percent(n) => Val::Percent(neg(n)),
-            Val::Note(_) => return Err(mismatch()),
+            Val::Note(_) => return fail(span, Message::NoteNegative),
         }),
         Expr::Bin(op, a, b, _) => {
             let (x, y) = (eval(a, cx)?, eval(b, cx)?);
@@ -720,7 +723,14 @@ fn binary(op: Op, x: Val, y: Val, span: Span, key: Key) -> Result<Val, Why> {
             text: String::new(),
         },
     );
-    let mismatch = Why::Fail(span, Message::KindMismatch);
+    let mismatch = Why::Fail(
+        span,
+        Message::KindsMixed {
+            op,
+            left: x,
+            right: y,
+        },
+    );
     // Moving a note: by degrees (a number, or `graus`) or by semitones.
     let move_note = |m: i32, n: Ratio, by_degrees: bool, down: bool| -> Result<Val, Why> {
         let Some(k) = whole(n) else {
@@ -764,16 +774,18 @@ fn binary(op: Op, x: Val, y: Val, span: Span, key: Key) -> Result<Val, Why> {
                     sum(a, b).map(|n| Quantity(n, u)).ok_or(big)
                 }
                 (Duration(..), Duration(..)) | (Quantity(..), Quantity(..)) => {
-                    fail(span, Message::UnitsDiffer)
+                    fail(span, Message::UnitsDiffer { left: x, right: y })
                 }
                 (
-                    Duration(..) | Quantity(..) | Percent(..) | Semitones(..) | Degrees(..),
+                    with
+                    @ (Duration(..) | Quantity(..) | Percent(..) | Semitones(..) | Degrees(..)),
                     Num(_),
                 )
                 | (
                     Num(_),
-                    Duration(..) | Quantity(..) | Percent(..) | Semitones(..) | Degrees(..),
-                ) => fail(span, Message::MissingUnit),
+                    with
+                    @ (Duration(..) | Quantity(..) | Percent(..) | Semitones(..) | Degrees(..)),
+                ) => fail(span, Message::MissingUnit { with }),
                 _ => Err(mismatch),
             }
         }
@@ -819,6 +831,63 @@ fn binary(op: Op, x: Val, y: Val, span: Span, key: Key) -> Result<Val, Why> {
             }
             _ => Err(mismatch),
         },
+    }
+}
+
+/// A value as a piece in `lang` writes it, for a message or `mostrar`:
+/// `lá2`, `2 tempos`, `30%`.
+pub fn say(v: Val, lang: crate::diag::Lang) -> String {
+    use crate::diag::Lang;
+    let n = |r: Ratio| {
+        if r.is_integer() {
+            r.num().to_string()
+        } else {
+            let f = r.to_f64();
+            format!("{}", (f * 1e6).round() / 1e6)
+        }
+    };
+    let word = |r: Ratio, one: &str, many: &str| {
+        let w = crate::translate::spelling(
+            if r == Ratio::int(1) || r == Ratio::int(-1) {
+                one
+            } else {
+                many
+            },
+            lang,
+        )
+        .unwrap_or(many);
+        format!("{} {w}", n(r))
+    };
+    match v {
+        Val::Note(m) => {
+            const EN: [&str; 12] = [
+                "c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b",
+            ];
+            const PT: [&str; 12] = [
+                "dó", "dó#", "ré", "ré#", "mi", "fá", "fá#", "sol", "sol#", "lá", "lá#", "si",
+            ];
+            const ES: [&str; 12] = [
+                "do", "do#", "re", "re#", "mi", "fa", "fa#", "sol", "sol#", "la", "la#", "si",
+            ];
+            let names = match lang {
+                Lang::En => EN,
+                Lang::Pt => PT,
+                Lang::Es => ES,
+            };
+            format!(
+                "{}{}",
+                names[m.rem_euclid(12) as usize],
+                m.div_euclid(12) - 1
+            )
+        }
+        Val::Degrees(r) => word(r, "degree", "degrees"),
+        Val::Duration(r, u) => match u {
+            TimeUnit::Bars => word(r, "bar", "bars"),
+            TimeUnit::Beats => word(r, "beat", "beats"),
+            TimeUnit::Eighths => word(r, "eighth", "eighths"),
+            TimeUnit::Sixteenths => word(r, "sixteenth", "sixteenths"),
+        },
+        _ => show(v),
     }
 }
 
@@ -955,8 +1024,8 @@ mod tests {
         assert_eq!(e("dó4 * 2"), Message::NoteTimes);
         assert_eq!(e("dó4 + mi4"), Message::NotesAdded);
         assert_eq!(e("dó4 + 1.5"), Message::NoteFraction);
-        assert_eq!(e("1 tempo + 2"), Message::MissingUnit);
-        assert_eq!(e("300 Hz + 20 ms"), Message::UnitsDiffer);
+        assert!(matches!(e("1 tempo + 2"), Message::MissingUnit { .. }));
+        assert!(matches!(e("300 Hz + 20 ms"), Message::UnitsDiffer { .. }));
         assert_eq!(e("3 / 0"), Message::DivideByZero);
         assert_eq!(e("3 mod 0"), Message::BadMod);
         assert_eq!(e("seção"), Message::SectionNotYet);

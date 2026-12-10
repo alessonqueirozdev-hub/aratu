@@ -1113,6 +1113,7 @@ fn value_sound(word: &str, s: Span, lib: &Library, diags: &mut Vec<Diagnostic>) 
                     s,
                     Message::WrongKind {
                         want: crate::diag::Wanted::Note,
+                        got: Some(v),
                     },
                 ));
                 return None;
@@ -1139,6 +1140,7 @@ fn value_sound(word: &str, s: Span, lib: &Library, diags: &mut Vec<Diagnostic>) 
                             } else {
                                 Message::WrongKind {
                                     want: crate::diag::Wanted::Note,
+                                    got: Some(v),
                                 }
                             };
                             let fatal = !matches!(message, Message::NoteOffKeyboard { .. });
@@ -1162,6 +1164,7 @@ fn value_sound(word: &str, s: Span, lib: &Library, diags: &mut Vec<Diagnostic>) 
                     s,
                     Message::WrongKind {
                         want: crate::diag::Wanted::Note,
+                        got: None,
                     },
                 ));
                 return None;
@@ -1561,11 +1564,12 @@ impl SlotParser<'_, '_> {
                 return None;
             }
         };
-        let wrong = |this: &mut Self| {
+        let wrong = |this: &mut Self, got: Val| {
             this.diags.push(Diagnostic::error(
                 span,
                 Message::WrongKind {
                     want: crate::diag::Wanted::Note,
+                    got: Some(got),
                 },
             ));
             None
@@ -1586,7 +1590,7 @@ impl SlotParser<'_, '_> {
                     }
                     Some(None)
                 }
-                None => wrong(self),
+                None => wrong(self, v),
             },
             Err(Why::Needs(..)) => Some(Some(Sound::Value(Box::new(crate::ast::BarValue {
                 expr: e,

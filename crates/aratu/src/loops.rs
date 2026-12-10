@@ -49,6 +49,7 @@ pub fn header(c: &mut Cursor, lib: &Library, most: usize) -> Result<Header, Fail
     let Some((name, ns)) = c.name() else {
         return Err(shape(c));
     };
+    crate::level::saw(Span::new(start, ns.end), crate::level::Feature::Loop);
     if each {
         // `em`, `en`, `in`
         let member = match c.name() {
@@ -142,10 +143,11 @@ fn fixed(e: &Expr, lib: &Library, c: &Cursor) -> Result<(Val, Span), Fail> {
 fn whole(e: &Expr, lib: &Library, c: &Cursor) -> Result<(i64, Span), Fail> {
     match fixed(e, lib, c)? {
         (Val::Num(n), s) if n.is_integer() && n.num().abs() <= 1_000_000 => Ok((n.num(), s)),
-        (_, s) => Err((
+        (got, s) => Err((
             s,
             Message::WrongKind {
                 want: crate::diag::Wanted::WholeNumber,
+                got: Some(got),
             },
         )),
     }

@@ -80,7 +80,13 @@ fn calls_are_checked_in_musical_words() {
     }));
     let src = "motif subida(n) = [n n+1]\nm = | subida(2 tempos) _ _ _ |";
     assert!(
-        messages(src).contains(&Message::WrongKind { want: Wanted::Note }),
+        messages(src).iter().any(|m| matches!(
+            m,
+            Message::WrongKind {
+                want: Wanted::Note,
+                ..
+            }
+        )),
         "{:?}",
         messages(src)
     );

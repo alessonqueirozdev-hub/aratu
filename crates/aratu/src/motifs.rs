@@ -233,6 +233,7 @@ pub fn motif_use<'a>(
                 None => {
                     return Some(Err(Message::WrongKind {
                         want: crate::diag::Wanted::WholeNumber,
+                        got: Some(v),
                     }));
                 }
             },

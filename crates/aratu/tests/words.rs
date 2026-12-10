@@ -25,6 +25,7 @@ fn generated() -> String {
          // (lower case, no accents), as the language reads them.\n\
          export const WORDS: readonly string[] = [\n",
     );
+    let all: Vec<&str> = words.iter().copied().collect();
     let mut line = String::from(" ");
     for w in words {
         let item = format!(" \"{w}\",");
@@ -37,6 +38,28 @@ fn generated() -> String {
     }
     out.push_str(&line);
     out.push_str("\n];\n");
+    // The words that are keywords only from a later teaching level.
+    out.push_str(
+        "// The level from which a word is a keyword, for the words that come after\n\
+         // notation (crates/aratu/src/level.rs); every other word is level 1.\n\
+         export const LEVELS: Readonly<Record<string, number>> = {\n",
+    );
+    let mut line = String::from(" ");
+    for w in &all {
+        let l = aratu::level::word_level(w);
+        if l <= 1 {
+            continue;
+        }
+        let item = format!(" \"{w}\": {l},");
+        if line.len() + item.len() > 100 {
+            out.push_str(&line);
+            out.push('\n');
+            line = String::from(" ");
+        }
+        line.push_str(&item);
+    }
+    out.push_str(&line);
+    out.push_str("\n};\n");
     out
 }
 

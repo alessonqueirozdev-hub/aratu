@@ -135,6 +135,9 @@ pub const SYNONYMS: &[(&str, &[&str])] = &[
     ("chance", &["acaso", "azar"]),
     ("even", &["par"]),
     ("odd", &["impar"]),
+    // Seeing a value while the piece plays (phase 4): `mostrar passo`,
+    // `muestra paso`, `show step`.
+    ("show", &["mostrar", "mostre", "muestra", "muestre"]),
 ];
 
 /// The words for "in" in `for each x in [..]`: a list's member, not the
@@ -179,6 +182,7 @@ pub const CONTEXTS: &[(&str, &[&str])] = &[
             "arp",
             "if",
             "else",
+            "show",
         ],
     ),
     (

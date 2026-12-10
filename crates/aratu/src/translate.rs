@@ -99,6 +99,7 @@ pub const SPELLINGS: &[(&str, [&str; 3])] = &[
     ("chance", ["chance", "acaso", "azar"]),
     ("even", ["even", "par", "par"]),
     ("odd", ["odd", "ímpar", "impar"]),
+    ("show", ["show", "mostrar", "muestra"]),
     ("builtin:bar", ["bar", "compasso", "compás"]),
     ("builtin:loop", ["loop", "volta", "vuelta"]),
     ("builtin:beat", ["beat", "tempo", "tiempo"]),

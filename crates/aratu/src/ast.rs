@@ -176,6 +176,14 @@ pub enum StmtKind {
         target: Name,
         visual: Visual,
     },
+    /// `mostrar passo`, `mostrar compasso`, `mostrar`: what a value is,
+    /// written in the editor's console as the piece plays; it changes no
+    /// sound. `lang` is the language `mostrar` is written in, which the
+    /// console writes in.
+    Print {
+        what: Printed,
+        lang: crate::diag::Lang,
+    },
     /// `pad: duck by kick 70% over 1 beat`: the part's volume dips at each
     /// hit of another part or line and comes back over the length.
     Duck {
@@ -185,6 +193,20 @@ pub enum StmtKind {
         amount: f64,
         /// How long it takes to come back.
         length: Length,
+    },
+}
+
+/// What `mostrar` shows.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Printed {
+    /// `mostrar` alone: the bar, and the section when the piece has a form.
+    All,
+    /// `mostrar seção`: the section playing.
+    Section,
+    /// `mostrar passo * 2`: a value, with the expression as written.
+    Value {
+        expr: crate::expr::Expr,
+        label: String,
     },
 }
 

@@ -108,6 +108,18 @@ fn describe(handle: u32, program: &Program, src: &str, lang: Lang) -> String {
     j.key("pt").num(langs.pt as f64);
     j.key("es").num(langs.es as f64);
     j.close_obj();
+    // Where it uses what comes after notation, for the teaching levels.
+    j.key("uses").open_arr();
+    for u in aratu::level::uses(src) {
+        j.open_obj();
+        j.key("feature").str(u.feature.name());
+        j.key("level").num(f64::from(u.feature.level()));
+        j.key("lesson").num(f64::from(u.feature.lesson()));
+        j.key("from").num(program.pos(u.span.start) as f64);
+        j.key("to").num(program.pos(u.span.end) as f64);
+        j.close_obj();
+    }
+    j.close_arr();
     j.key("diagnostics").open_arr();
     for d in &c.diagnostics {
         j.open_obj();
@@ -521,6 +533,22 @@ pub fn render_json(
             j.close_obj();
         }
         j.close_arr();
+        // What `mostrar` writes in the console: no sound.
+        if !r.printed.is_empty() {
+            j.key("printed").open_arr();
+            for p in &r.printed {
+                j.open_obj();
+                j.key("bar").num(p.bar as f64);
+                j.key("time").num(p.time);
+                j.key("text").str(&p.text);
+                j.key("changed").bool(p.changed);
+                j.key("key").str(&p.key);
+                j.key("from").num(program.pos(p.span.start) as f64);
+                j.key("to").num(program.pos(p.span.end) as f64);
+                j.close_obj();
+            }
+            j.close_arr();
+        }
         j.close_obj();
         j.finish()
     })

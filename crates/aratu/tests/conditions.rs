@@ -4,8 +4,10 @@
 //! `não`, `par`, `acaso`, `seção`, and `a cada` as a shortcut for a
 //! condition on the bar.
 
+use aratu::Ratio;
 use aratu::compile;
 use aratu::diag::{Lang, Message};
+use aratu::expr::Val;
 use aratu::schedule::{EventKind, Options, render};
 
 fn events(src: &str, bars: i64) -> Vec<String> {
@@ -212,7 +214,10 @@ fn condition_mistakes_are_told() {
         ),
         (
             &*format!("{GROOVE}se compasso == dó4: toque fill"),
-            Message::CompareKinds,
+            Message::CompareKinds {
+                left: Val::Num(Ratio::int(1)),
+                right: Val::Note(60),
+            },
         ),
         (&*format!("{GROOVE}se compasso == 2:"), Message::IfEmpty),
         (

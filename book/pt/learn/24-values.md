@@ -186,3 +186,31 @@ tom: dó maior
 seja alvo = dó4 + (volta - 1) mod 4
 melodia = | alvo _ _ _ |
 ```
+
+## Ver os valores enquanto toca
+
+`mostrar` escreve um valor no console do editor (a aba *Console*) enquanto
+a peça toca, sem mudar nenhum som. Serve para conferir uma conta:
+
+```aratu
+tom: dó maior
+seja raiz = lá2
+seja passo = 2 tempos
+baixo = | raiz _ raiz+2 _ |
+mostrar raiz + 2
+mostrar passo * 2
+```
+
+O console mostra `raiz + 2 = dó3` e `passo * 2 = 4 tempos` uma vez só,
+porque esses valores não mudam. Um valor que muda com a música aparece a
+cada compasso:
+
+```aratu
+andamento: 124
+baixo = | dó2 dó2 dó3 dó2 |
+baixo.lowpass.cutoff = 200 Hz * (compasso mod 4 + 1)
+mostrar 200 Hz * (compasso mod 4 + 1)
+```
+
+`mostrar` sozinho mostra o número do compasso, e a seção quando a peça
+tem forma. Em espanhol é `muestra`; em inglês, `show`.
