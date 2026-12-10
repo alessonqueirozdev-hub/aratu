@@ -372,7 +372,7 @@ const words = {
 
   // Twelve-tone rows and melody lists.
   rows: { pt: "Séries", es: "Series", en: "Rows" },
-  language: { pt: "Línguas", es: "Lenguas", en: "Languages" },
+  languages: { pt: "Línguas", es: "Lenguas", en: "Languages" },
   langPt: { pt: "Português", es: "Portugués", en: "Portuguese" },
   langEs: { pt: "Espanhol", es: "Español", en: "Spanish" },
   langEn: { pt: "Inglês", es: "Inglés", en: "English" },
