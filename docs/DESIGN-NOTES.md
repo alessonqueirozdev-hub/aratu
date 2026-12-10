@@ -2626,3 +2626,41 @@ computational thinking of the BNCC Computação (abstração, decomposição,
 reconhecimento de padrões, algoritmos). The habilidade codes could not be
 checked against the official document, so every one says *código a
 conferir*.
+
+## The end of a piece, and examples that end (10 December 2026)
+
+Until now every piece was a loop: a form started again when it reached its
+end. For a teacher who opens an example in class and wants a whole piece,
+with an intro, a development and an end, the language needed one way to
+finish, the smallest that fits it.
+
+- **`form: intro verse x2 chorus outro once`** (`uma vez`, `una vez`: the
+  word `play` and `add` already use). The form plays through one time and
+  the piece ends. Without `once`, nothing changes.
+- **What ends.** `Piece::end()` is the last bar of the form. `render` makes
+  no bars after it, so nothing new starts there, in the sections, in the
+  lines outside them or in the commands; what sounds in the last bar rings
+  to its own end. The editor gets `end` with the program. The player
+  schedules no bar after it, waits for the last bar and three seconds of
+  tail (the reverb's decay), then stops and says the piece ended; playing
+  again starts from the top.
+- **Where it is taught.** The form lesson (13) gets a last section, *O fim
+  da peça*, after the exercises so the blocks before it keep their numbers,
+  and the manual's form chapter one sentence, in the three languages.
+  `GRAMMAR.md`: `form_h` ends in `[ once ]`.
+- **The examples.** Thirteen examples now end:
+  - Nine are rewritten with an intro, a development and an end: form,
+    trance, chamber, melody, waltz, manguebeat, drum-and-bass, g-funk and
+    chance.
+  - Four are new, in Portuguese, one for each of the programming features:
+    baião (`seja` and a motif with a parameter), escada (loops, a round),
+    decisões (a ciranda with `se`, `senão`, `seção` and `acaso`) and contas
+    (`mostrar`).
+  - The live-coding examples (first piece, patterns, motifs, setlist,
+    sound, sweeps, twelve-tone) stay loops, as they are for playing with.
+  - `tests/ending.rs` checks each example that ends: no sound after its
+    end, something sounding in its last bars, every part heard, and its
+    form written in its header.
+- **A fix found on the way.** `mostrar 200 Hz * (compasso mod 4 + 1)`
+  wrote its label without the last parenthesis: the label now comes from
+  the text the expression was read from, not from its span.

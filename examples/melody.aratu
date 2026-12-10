@@ -1,32 +1,40 @@
-// A melody with dynamics, in a chillout groove: the flute grows from p to
-// f and comes back (< and >), the first four bars repeat (|: :|), and at the
-// end the music slows down (rit) and holds its last note (a fermata, ^).
+// A melody with dynamics, in a chillout groove: after two bars of the
+// band alone, the flute grows from p to f and comes back (< and >), the
+// first four bars of its tune repeat (|: :|), and at the end the music slows
+// down (rit) and the flute holds its last note (a fermata, ^) over the last
+// chord, with the drums out, where the piece ends.
+// Form: intro x2, tune.
 meter: 4/4
 tempo: 92
 key: A minor
+swing 56%
 
 lead: flute -> delay -> reverb
-lead = |: p:e5< _ [d5 c5] a4 | g4 _ [a4 c5] _ | f:d5 _ [c5 a4] g4 | e4 _ _ _ :| e5> d5 c5 g4 | p:a4^ _ _ _ |
+pad: strings.section -> reverb
+bass: bass.finger
+drums: drums.acoustic -> reverb
+
+section intro {
+  pad { chords = | Am7 | }
+  bass = | a1 _ [- a1] e2 |
+  drums { bd = b [- b] - -; sd = - s - s; hh = cc cc cc co }
+}
+
+section tune {
+  lead = |: p:e5< _ [d5 c5] a4 | g4 _ [a4 c5] _ | f:d5 _ [c5 a4] g4 | e4 _ _ _ :| e5> d5 c5 g4 | p:a4^ _ _ _ |
+  pad { chords = |: Am7 | Dm7 | Fmaj7 | E7 :| Fmaj7 | Am9 | }
+  bass = |: a1 _ [- a1] e2 | d2 _ [- d2] a1 | f1 _ [- f2] c2 | e1 _ [- e2] b1 :| f1 _ c2 _ | a1 _ _ _ |
+  drums { bd = b [- b] - -; sd = - s - s; hh = cc cc cc co }
+}
+
+form: intro x2 tune once
+
+at bar 11: rit to 70 over 2 bars
+at bar 12: drums: out
+
 lead.delay.sync = 0.75
 lead.delay.mix = 0.3
 lead.reverb.mix = 0.5
-
-pad: strings.section -> reverb
-pad { chords = |: Am7 | Dm7 | Fmaj7 | E7 :| Fmaj7 | Am9 | }
 pad.volume = 0.5
 pad.reverb.mix = 0.6
-
-bass: bass.finger
-bass = |: a1 _ [- a1] e2 | d2 _ [- d2] a1 | f1 _ [- f2] c2 | e1 _ [- e2] b1 :| f1 _ c2 _ | a1 _ _ _ |
-
-drums: drums.acoustic -> reverb
-drums {
-  bd = b [- b] - -
-  sd = - s - s
-  hh = cc cc cc co
-}
 drums.reverb.mix = 0.2
-swing 56%
-
-at bar 9: rit to 70 over 2 bars
-at bar 11: tempo primo

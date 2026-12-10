@@ -1,33 +1,71 @@
 // G-funk, West Coast style: a slow, swung beat, a fat bass that walks up to
 // each chord, an electric piano wavering through a tremolo on jazzy chords,
 // and a high whistle lead whining over the top. An original piece in the style
-// of the nineties; the swing makes every second sixteenth late.
+// of the nineties; the swing makes every second sixteenth late. The keys and
+// the whistle open it, the beat drops in, a bridge leaves the drums and the
+// bass alone with a new line on the keys, and the outro fades the whole band
+// out.
+// Form: intro, groove x2, bridge, groove x2, outro.
 meter: 4/4
 tempo: 92
 key: D minor
 swing 58%
 
 drums: drums.808
-drums {
-  bd   = b --b- b -
-  sd   = - s - s
-  clap = - p - p
-  hh   = cccc cccc cccc ccco
+bass: poly.moog_bass -> lowpass
+keys: keys.epiano -> tremolo -> chorus -> reverb
+lead: poly.whistle_lead -> delay -> reverb
+
+section intro {
+  keys { chords = | Dm9 | Gm9 | Bbmaj7 | A7(b9) | }
+  lead = | - - a5 _ | [g5 f5] e5 _ d5 | - - bb5 _ | [a5 g5] f5 _ e5 |
 }
 
-bass: poly.moog_bass -> lowpass
-bass = | d2 _ [- d2] [f2 a2] | g1 _ [- g1] [bb1 d2] |
-       | bb1 _ [- bb1] [d2 f2] | a1 _ [- a1] [c#2 e2] |
-bass.lowpass.cutoff = 700 Hz
+section groove {
+  drums {
+    bd   = b --b- b -
+    sd   = - s - s
+    clap = - p - p
+    hh   = cccc cccc cccc ccco
+  }
+  bass = | d2 _ [- d2] [f2 a2] | g1 _ [- g1] [bb1 d2] |
+         | bb1 _ [- bb1] [d2 f2] | a1 _ [- a1] [c#2 e2] |
+  keys { chords = | Dm9 | Gm9 | Bbmaj7 | A7(b9) | }
+  lead = | - - a5 _ | [g5 f5] e5 _ d5 | - - bb5 _ | [a5 g5] f5 _ e5 |
+}
 
-keys: keys.epiano -> tremolo -> chorus -> reverb
-keys { chords = | Dm9 | Gm9 | Bbmaj7 | A7(b9) | }
+section bridge {
+  drums {
+    bd   = b --b- b -
+    sd   = - s - s
+    hh   = cccc cccc cccc ccco
+  }
+  bass = | g1 _ [- g1] [bb1 d2] | g1 _ [- g1] [bb1 d2] |
+         | a1 _ [- a1] [c#2 e2] | a1 _ [- a1] [c#2 e2] |
+  keys = | - [- bb3+d4+f4] - [- bb3+d4+f4] | - [- bb3+d4+g4] - [- bb3+d4+g4] |
+         | - [- a3+c#4+e4] - [- a3+c#4+g4] | - [- a3+c#4+e4] [a3+c#4+g4 -] - |
+}
+
+section outro {
+  drums {
+    bd   = b --b- b -
+    sd   = - s - s
+    hh   = cccc cccc cccc ccco
+  }
+  bass = | d2 _ [- d2] [f2 a2] | g1 _ [- g1] [bb1 d2] |
+         | bb1 _ [- bb1] [d2 f2] | d2 _ _ _ |
+  keys { chords = | Dm9 | Gm9 | Bbmaj7 | Dm9 | }
+  lead = | - - a5 _ | [g5 f5] e5 _ d5 | - - f5 _ | d5 _ _ _ |
+}
+
+form: intro groove x2 bridge groove x2 outro once
+
+at bar 25: all: fade out over 4 bars
+
+bass.lowpass.cutoff = 700 Hz
 keys.tremolo.rate = 4
 keys.volume = 0.6
 keys.reverb.mix = 0.3
-
-lead: poly.whistle_lead -> delay -> reverb
-lead = | - - a5 _ | [g5 f5] e5 _ d5 | - - bb5 _ | [a5 g5] f5 _ e5 |
 lead.volume = 0.4
 lead.delay.sync = 0.75
 lead.delay.mix = 0.3

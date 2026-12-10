@@ -2,7 +2,9 @@
 // modelled by the engine as they play, with nothing to fetch. The flute
 // sings the theme over the strings, the clarinet answers it, and the third
 // time round the choir comes in under everything and the music grows to
-// forte, before the theme comes back quietly.
+// forte, before the theme comes back quietly and a short coda slows down
+// to a last D major chord.
+// Form: theme, answer, tutti, theme, coda.
 meter: 4/4
 tempo: 76
 key: D major
@@ -38,7 +40,17 @@ section tutti {
   cello    = | f:b2 _ f#2 _ | g2 _ d2 _ | d3 _ a2 _ | a2 _ e2 _ |
 }
 
-form: theme answer tutti theme
+section coda {
+  flute    = | p:e5 _ c#5 _ | d5 _ _ _ |
+  clarinet = | p:a4 _ g4 _ | f#4 _ _ _ |
+  violin   = | p:g4 _ e4 _ | f#4 _ _ _ |
+  viola    = | p:c#4 _ a3 _ | a3 _ _ _ |
+  cello    = | p:a2 _ a2 _ | d2 _ _ _ |
+}
+
+form: theme answer tutti theme coda once
+
+at bar 17: rit to 52 over 2 bars
 
 choir.volume = 0.5
 reverb.mix = 0.35

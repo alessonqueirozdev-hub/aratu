@@ -1,0 +1,64 @@
+// Contas no console: um lo-fi em que a música faz contas e mostra o que
+// calculou. Abra a aba Console e toque: `mostrar` escreve o compasso e a
+// seção a cada compasso, a nota que `raiz + passo` dá (uma vez só, porque
+// ela não muda) e a frequência do filtro do baixo, que a conta
+// `300 Hz * (compasso mod 4 + 1)` muda a cada compasso. Mude `passo` ou
+// a conta do filtro e veja o console mudar junto com o som.
+// Forma: introdução, A, B, A e o fim.
+andamento: 82
+tom: fá maior
+swing 56%
+
+seja raiz = fá4
+seja passo = 2
+
+drums: drums.lofi -> reverb
+piano: keys.rhodes -> chorus -> reverb
+baixo: bass.finger -> lowpass
+melodia: mallets.vibraphone -> delay -> reverb
+
+seção intro {
+  piano { chords = | Fmaj7 | Dm7 | Gm7 | C7 | }
+  drums { hh = cc cc cc cc }
+}
+
+seção a {
+  piano { chords = | Fmaj7 | Dm7 | Gm7 | C7 | }
+  drums { bd = b - [- b] -; sd = - s - s; hh = cc cc cc cc }
+  baixo = | fá2 _ _ [- fá2] | ré2 _ _ [- lá1] | sol1 _ _ [- ré2] | dó2 _ mi2 _ |
+  melodia = | raiz _ raiz+passo _ | raiz+passo+2 _ raiz+passo _ | raiz-1 _ raiz _ | raiz+passo _ _ _ |
+}
+
+seção b {
+  piano { chords = | Bbmaj7 | Am7 | Gm7 | C7 | }
+  drums { bd = b - [- b] b; sd = - s - s; hh = cc cc cc co }
+  baixo = | sib1 _ _ [- fá2] | lá1 _ _ [- mi2] | sol1 _ _ [- ré2] | dó2 _ sol1 _ |
+  melodia = | raiz+passo+1 _ _ raiz+passo | raiz+passo-1 _ raiz _ | raiz-1 _ raiz-2 _ | raiz-3 _ _ _ |
+}
+
+seção fim {
+  piano { chords = | Fmaj7 | }
+  drums { bd = | b - - - | }
+  baixo = | fá1 _ _ _ |
+  melodia = | raiz+passo+2 _ _ _ |
+}
+
+forma: intro a b a fim uma vez
+
+// No penúltimo compasso, a música desacelera até o fim.
+no compasso 16: rit até 66 em 2 compassos
+
+// O filtro do baixo abre em degraus, um a cada compasso.
+baixo.lowpass.cutoff = 300 Hz * (compasso mod 4 + 1)
+
+// O que o console mostra.
+mostrar
+mostrar raiz + passo
+mostrar 300 Hz * (compasso mod 4 + 1)
+
+piano.volume = 0.5
+piano.reverb.mix = 0.3
+melodia.volume = 0.5
+melodia.delay.sync = 0.75
+melodia.delay.mix = 0.25
+drums.reverb.mix = 0.15

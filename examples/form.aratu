@@ -1,7 +1,9 @@
 // A piano house track in sections: an intro of drums, the groove with the
 // bass, a breakdown where the piano and the pad play alone, the drop with
-// everything, and an outro. Each section is written once; the form line
-// says the order, and when it ends it starts again.
+// everything, and an outro that lands on a last F minor chord. Each section
+// is written once; the form line says the order, and `once` at its end
+// plays it through one time: then the piece ends.
+// Form: intro x8, groove x2, breakdown, drop x2, outro.
 meter: 4/4
 tempo: 124
 key: F minor
@@ -31,11 +33,17 @@ section drop {
   pad { chords = | Fm | Db | Ab | Eb | }
 }
 section outro {
-  drums { bd = b b b b; oh = -o -o -o -o }
-  pad { chords = | Fm | _ | Db | _ | }
+  drums {
+    bd = | b b b b | b b b b | b - - - | - |
+    oh = | -o -o -o -o | -o -o -o -o | - | - |
+    cr = | - | - | x - - - | - |
+  }
+  bass = | db1 _ _ _ | eb1 _ _ _ | f1 _ _ _ | _ _ _ _ |
+  piano = | - | - | f3+ab3+c4+f4 _ _ _ | _ _ _ _ |
+  pad { chords = | Db | Eb | Fm | _ | }
 }
 
-form: intro x8 groove x2 breakdown drop x2 outro
+form: intro x8 groove x2 breakdown drop x2 outro once
 
 piano.reverb.mix = 0.35
 pad.volume = 0.4

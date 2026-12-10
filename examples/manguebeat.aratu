@@ -1,27 +1,59 @@
 // Electronic manguebeat, from the mangue of Recife: the alfaias of maracatu
 // against an electronic kick and an 808 bass, the caixa rolling, the gonguê
 // ringing the time and the agbê shaking, under a distorted guitar riff, the
-// way manguebeat mixed the mangue with the world.
+// way manguebeat mixed the mangue with the world. The alfaias call alone,
+// the baque comes in, then the guitar; a break leaves the alfaias and the
+// caixa rolling up to the guitar's return, and everything stops on one last
+// hit.
+// Form: call x2, baque x4, guitar x4, break x2, guitar x4, end.
 meter: 4/4
 tempo: 98
 key: E minor
 
-alfaia = | O -o o_oo o | O -o o_oo O |
-caixa  = Ssss Ssss Ssss Ssss
-gonguê = o -o -m o
-agbê   = Ss Ss Ss Ss
-
 eletro: drums.808 -> compressor
-eletro {
-  bd   = b [- b] b -
-  clap = - p - p
+bass: bass.808
+guitar: guitar.steel -> drive -> reverb
+
+section call {
+  alfaia = | O -o o_oo o | O -o o_oo O |
+  gonguê = o -o -m o
+  agbê   = Ss Ss Ss Ss
 }
 
-bass: bass.808
-bass = | e1 _ [- e1] g1 | a1 _ [- g1] d2 |
+section baque {
+  alfaia = | O -o o_oo o | O -o o_oo O |
+  caixa  = Ssss Ssss Ssss Ssss
+  gonguê = o -o -m o
+  agbê   = Ss Ss Ss Ss
+  eletro { bd = b [- b] b -; clap = - p - p }
+  bass   = | e1 _ [- e1] g1 | a1 _ [- g1] d2 |
+}
 
-guitar: guitar.steel -> drive -> reverb
-guitar = | [e3 e3] [- g3] [a3 -] [b3 a3] | [g3 e3] [- d3] e3 _ |
+section guitar {
+  alfaia = | O -o o_oo o | O -o o_oo O |
+  caixa  = Ssss Ssss Ssss Ssss
+  gonguê = o -o -m o
+  agbê   = Ss Ss Ss Ss
+  eletro { bd = b [- b] b -; clap = - p - p }
+  bass   = | e1 _ [- e1] g1 | a1 _ [- g1] d2 |
+  guitar = | [e3 e3] [- g3] [a3 -] [b3 a3] | [g3 e3] [- d3] e3 _ |
+}
+
+section break {
+  alfaia = | O - O - | O O OO OO |
+  caixa  = | ssss ssss ssss ssss | p:ssss< ssss ssss f:SSSS |
+}
+
+section end {
+  alfaia = | O - - - |
+  gonguê = | o - - - |
+  eletro { bd = | b - - - | }
+  bass   = | e1 _ _ _ |
+  guitar = | e3+b3+e4 _ _ _ |
+}
+
+form: call x2 baque x4 guitar x4 break x2 guitar x4 end once
+
 guitar.drive.amount = 20 dB
 guitar.reverb.mix = 0.25
 guitar.volume = 0.4

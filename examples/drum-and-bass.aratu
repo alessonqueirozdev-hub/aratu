@@ -1,30 +1,66 @@
 // Drum and bass at 174: the break is written in sixteenths, with marcato on
 // the backbeat (s!) and ghost notes, (s), quiet hits between the loud ones.
 // The reese bass growls through a filter that keeps moving, and the pad and
-// the bell float at half the speed of the drums.
+// the bell float at half the speed of the drums. The pad and the bell open
+// the piece; the drop brings the break and the reese; a breakdown leaves the
+// reese with the pad, a snare roll builds back to the drop, and the outro
+// ends on a last F minor chord with one kick and a crash.
+// Form: intro x2, drop x4, breakdown x2, build, drop x4, outro.
 tempo: 174
 key: F minor
 
 drums: drums.dnb -> compressor
-drums {
-  bd = | b--- ---- --b- ---- | b--- ---- --bb ---- |
-  sd = | ---- s!--(s) -(s)-- s!-(s)- | ---- s!--(s) ---(s) s!(s)(s)(s) |
-  hh = cCcc cCcc cCcc cCcc
+reese: poly.reese -> lowpass -> drive
+pad: synth.pad -> reverb
+bell: keys.bell -> delay -> reverb
+
+section intro {
+  pad { chords = | Fm9 | _ | Dbmaj7 | Eb | }
+  bell = | c6 _ _ _ | ab5 _ _ _ | f5 _ _ _ | g5 _ eb5 _ |
 }
 
-reese: poly.reese -> lowpass -> drive
-reese = | f1 _ _ _ | _ _ [- db1] _ | db1 _ _ _ | eb1 _ [c1 -] _ |
+section drop {
+  drums {
+    bd = | b--- ---- --b- ---- | b--- ---- --bb ---- |
+    sd = | ---- s!--(s) -(s)-- s!-(s)- | ---- s!--(s) ---(s) s!(s)(s)(s) |
+    hh = cCcc cCcc cCcc cCcc
+  }
+  reese = | f1 _ _ _ | _ _ [- db1] _ | db1 _ _ _ | eb1 _ [c1 -] _ |
+  pad { chords = | Fm9 | _ | Dbmaj7 | Eb | }
+  bell = | c6 _ _ _ | ab5 _ _ _ | f5 _ _ _ | g5 _ eb5 _ |
+}
+
+section breakdown {
+  reese = | f1 _ _ _ | _ _ [- db1] _ | db1 _ _ _ | eb1 _ [c1 -] _ |
+  pad { chords = | Fm9 | _ | Dbmaj7 | Eb | }
+}
+
+section build {
+  drums {
+    bd = | b--- ---- b--- ---- | b--- b--- b--- b--- | b-b- b-b- b-b- b-b- | bbbb bbbb bbbb bbbb |
+    sd = | s--- s--- s--- s--- | s-s- s-s- s-s- s-s- | p:ssss< ssss ssss ssss | ssss ssss ssss f:S!S!S!S! |
+  }
+  reese = | f1 _ _ _ | _ _ _ _ | eb1 _ _ _ | c1 _ _ _ |
+  pad { chords = | Fm9 | _ | Eb | C7 | }
+}
+
+section outro {
+  drums {
+    bd = | - | - | b--- ---- ---- ---- | - |
+    cr = | - | - | x - - - | - |
+  }
+  pad { chords = | Dbmaj7 | Eb | Fm9 | _ | }
+  bell = | ab5 _ _ _ | g5 _ eb5 _ | f5 _ _ _ | - |
+  reese = | db1 _ _ _ | eb1 _ _ _ | f1 _ _ _ | _ _ _ _ |
+}
+
+form: intro x2 drop x4 breakdown x2 build drop x4 outro once
+
 reese.lowpass.cutoff = 200 Hz <-> 1400 Hz over 2 bars
 reese.drive.amount = 8 dB
 reese.volume = 0.7
-
-pad: synth.pad -> reverb
-pad { chords = | Fm9 | _ | Dbmaj7 | Eb | }
 pad.volume = 0.4
 pad.reverb.mix = 0.6
-
-bell: keys.bell -> delay -> reverb
-bell = | c6 _ _ _ | ab5 _ _ _ | f5 _ _ _ | g5 _ eb5 _ |
 bell.volume = 0.35
 bell.delay.sync = 0.75
 bell.delay.mix = 0.4

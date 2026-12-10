@@ -1,0 +1,59 @@
+// Ciranda que decide: a roda de ciranda da praia, com o bumbo marcando o
+// passo, o ganzá, o violão e o coro. A música decide enquanto toca: as
+// palmas entram só no refrão (`se seção == refrão`), o bumbo dobra de vez
+// em quando (`se acaso 25%`, sorteado pela `seed`), e na última volta do
+// refrão (a quarta) a melodia termina diferente (`se volta == 4`), descendo para a
+// tônica em vez de ficar no ar.
+// Forma: introdução, verso, refrão, verso, refrão três vezes e o fim.
+andamento: 84
+tom: ré maior
+seed 5
+
+drums: drums.acoustic
+coro: choir.aah -> reverb
+violão: guitar.nylon -> reverb
+baixo: bass.finger
+
+padrão palmas { palma = - p - p }
+padrão dobra { bumbo = - - - [O O] }
+
+seção intro {
+  bumbo = O - o O
+  ganzá = ss Ss ss Ss
+  violão { chords = | D | A7 |; strum = D -u Du -u }
+}
+
+seção verso {
+  bumbo = O - o O
+  ganzá = ss Ss ss Ss
+  violão { chords = | D | G | A7 | D |; strum = D -u Du -u }
+  baixo = | ré2 _ lá1 _ | sol1 _ ré2 _ | lá1 _ mi2 _ | ré2 _ lá1 _ |
+  coro  = | lá4 _ fá#4 sol4 | lá4 _ si4 _ | lá4 sol4 fá#4 mi4 | fá#4 _ _ _ |
+}
+
+seção refrão {
+  bumbo = O - o O
+  ganzá = ss Ss ss Ss
+  violão { chords = | G | D | A7 | D |; strum = D -u Du -u }
+  baixo = | sol1 _ ré2 _ | ré2 _ lá1 _ | lá1 _ mi2 _ | ré2 _ lá1 _ |
+  coro  = | si4 _ si4 dó#5 | ré5 _ lá4 _ | sol4 fá#4 mi4 dó#4 |
+          | se volta == 4: ré4 _ _ _ senão: mi4 _ lá4 _ |
+}
+
+seção fim {
+  bumbo = | O - - - |
+  violão { chords = | D | }
+  baixo = | ré2 _ _ _ |
+  coro  = | ré4+fá#4+lá4 _ _ _ |
+}
+
+forma: intro x2 verso refrão verso refrão x3 fim uma vez
+
+se seção == refrão: adicione palmas
+se acaso 25% e seção != fim: adicione dobra
+
+coro.volume = 0.6
+coro.reverb.mix = 0.4
+violão.volume = 0.55
+baixo.volume = 0.55
+ganzá.volume = 0.5

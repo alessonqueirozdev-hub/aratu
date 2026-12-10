@@ -1,0 +1,53 @@
+// Escada em laços: um laço dentro do compasso escreve uma escada de notas,
+// e um laço de declarações faz quatro vozes entrarem uma a uma, como numa
+// roda cantada. `para i de 0 a 3: dó4+i` é o mesmo que dó ré mi fá. O
+// padrão `voz(n)` é a melodia da roda `n` graus acima (7 graus são uma
+// oitava), e `para v de 1 a 4` põe uma voz nova a cada dois compassos,
+// cada uma uma oitava abaixo da anterior; cada voz canta a roda duas vezes
+// e sai, na ordem em que entrou.
+// Forma: a escada sozinha, a roda, e o fim, com a escada descendo até um
+// acorde.
+andamento: 92
+tom: dó maior
+
+marimba: mallets.marimba -> reverb
+roda: poly.pizzicato -> reverb
+cordas: strings.section -> reverb
+baixo: bass.finger
+
+seção escada {
+  marimba = | para i de 0 a 3: dó4+i | para i de 4 a 1: dó4+i |
+  baixo   = | dó2 _ _ _ | sol1 _ _ _ |
+}
+
+// A mesma escada, por baixo da roda.
+seção roda {
+  marimba = | para i de 0 a 3: dó4+i | para i de 4 a 1: dó4+i |
+  baixo   = | dó2 _ _ _ | sol1 _ _ _ |
+}
+
+seção fim {
+  marimba = | para i de 7 a 4: dó4+i | dó4+mi4+sol4+dó5 _ _ _ |
+  cordas { chords = | G7 | C | }
+  baixo   = | sol1 _ _ _ | dó2 _ _ _ |
+}
+
+forma: escada x4 roda x11 fim uma vez
+
+// A roda: oito compassos, sempre sobre dó.
+padrão voz(n) {
+  roda = | mi4+n _ sol4+n _ | dó5+n _ sol4+n _ | mi4+n fá4+n sol4+n lá4+n | sol4+n _ mi4+n _ |
+         | dó5+n si4+n lá4+n sol4+n | fá4+n mi4+n ré4+n _ | dó4+n _ sol3+n _ | dó4+n _ _ _ |
+}
+
+// Quatro vozes, a cada dois compassos, cada uma uma oitava abaixo; cada
+// uma canta a roda duas vezes (16 compassos).
+para v de 1 a 4 {
+  do compasso 2 * v + 7 ao 2 * v + 22: adicione voz(14 - 7 * v)
+}
+
+marimba.volume = 0.6
+roda.volume = 0.7
+cordas.volume = 0.5
+baixo.volume = 0.5
+reverb.mix = 0.3

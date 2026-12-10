@@ -1,0 +1,78 @@
+// Baião do motivo: zabumba, triângulo e agogô por baixo, a sanfona nos
+// acordes e o pífano na melodia. `seja tônica` guarda a nota de onde a
+// melodia parte, e o motivo `frase(n)` é uma ideia de quatro notas que
+// começa onde você mandar: na tônica na parte A, três graus acima (no
+// acorde de dó) na parte B. Troque `sol4` por `lá4` e a melodia inteira
+// muda de altura; o baixo vem da tônica também, duas oitavas abaixo.
+// Forma: introdução da percussão, A duas vezes, B duas vezes, uma virada
+// da zabumba, A de novo e o fim, num último acorde.
+compasso: 4/4
+andamento: 116
+tom: sol maior
+
+seja tônica = sol4
+seja grave = tônica - 14      // duas oitavas abaixo: 14 graus
+
+motivo frase(n) = [n n+1 n+2 n+4]
+motivo resposta(n) = [n+3 _ n+2 n]
+
+pífano: flute.pife -> reverb
+sanfona: keys.accordion -> reverb
+baixo: bass.finger
+
+seção intro {
+  zabumba   = | o - -o m | o - b - |
+  triângulo = fo fo fo fo
+  agogô     = a g ag -
+}
+
+seção a {
+  zabumba   = | o - -o m | o - b - |
+  triângulo = fo fo fo fo
+  agogô     = a g ag -
+  pífano    = | frase(tônica) resposta(tônica) frase(tônica) tônica+4 |
+              | frase(tônica+1) resposta(tônica+1) tônica+2 _ |
+              | frase(tônica) resposta(tônica) frase(tônica+2) tônica+6 |
+              | resposta(tônica+1) resposta(tônica) tônica _ |
+  sanfona { chords = | I | V7 | I | V7 I | }
+  baixo     = | grave - -grave grave+4 | grave+4 - -grave+4 grave+1 |
+              | grave - -grave grave+4 | grave+4 - grave _ |
+}
+
+seção b {
+  zabumba   = | o - -o m | o - b - |
+  triângulo = fo fo fo fo
+  agogô     = a g ag -
+  pífano    = | frase(tônica+3) resposta(tônica+3) frase(tônica+3) tônica+7 |
+              | frase(tônica+4) resposta(tônica+4) tônica+4 _ |
+              | frase(tônica+3) resposta(tônica+3) frase(tônica+2) tônica+5 |
+              | resposta(tônica+4) tônica+4 tônica+1 _ |
+  sanfona { chords = | IV | I | IV | V7 | }
+  baixo     = | grave+3 - -grave+3 grave | grave - -grave grave+4 |
+              | grave+3 - -grave+3 grave | grave+4 - -grave+4 grave+1 |
+}
+
+seção virada {
+  zabumba   = | o - -o m | oo mo oo O |
+  triângulo = fo fo fo fo
+  pífano    = | tônica+4 _ _ _ | tônica+5 _ tônica+6 _ |
+  sanfona { chords = | V7 | _ | }
+  baixo     = | grave+4 _ _ _ | grave+4 _ grave+1 _ |
+}
+
+seção fim {
+  zabumba   = | O - - - |
+  triângulo = | o - - - |
+  pífano    = | tônica+7 _ _ _ |
+  sanfona { chords = | I | }
+  baixo     = | grave _ _ _ |
+}
+
+forma: intro x2 a x2 b x2 virada a fim uma vez
+
+pífano.reverb.mix = 0.25
+sanfona.volume = 0.45
+sanfona.reverb.mix = 0.2
+baixo.volume = 0.6
+zabumba.volume = 0.85
+agogô.volume = 0.5

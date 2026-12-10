@@ -4,7 +4,9 @@
 // pad and the bass breathe with the kick (a sidechain, written as a volume
 // that rises in every beat), and the arpeggio's filter opens over the build.
 // The drums are a 909; the pluck and the lead are the poly synth's trance
-// presets.
+// presets. The outro lets the kick go on alone and lands on a last C minor
+// chord with a crash.
+// Form: intro x2, breakdown, build, drop x2, outro.
 tempo: 138
 key: C minor
 
@@ -55,7 +57,17 @@ section drop {
   lead = | g5 _ [_ eb5] c5 | ab5 _ [_ g5] eb5 | g5 _ [_ f5] eb5 | d5 _ b4 _ |
 }
 
-form: intro x2 breakdown build drop x2
+section outro {
+  pad = | c4+eb4+g4 _ _ _ | c4+eb4+ab4 _ _ _ | bb3+eb4+g4 _ _ _ | c4+eb4+g4 _ _ _ |
+  arp = | [c5 g4 eb5 g4]x4 | [c5 ab4 eb5 ab4]x4 | [bb4 g4 eb5 g4]x4 | c5 _ _ _ |
+  bass = | [- c2 c c]x4 | [- ab1 ab ab]x4 | [- eb2 eb eb]x4 | c2 _ _ _ |
+  drums {
+    bd = | b b b b | b b b b | b b b b | b - - - |
+    cr = | - | - | - | x - - - |
+  }
+}
+
+form: intro x2 breakdown build drop x2 outro once
 
 // The sidechain: pad and bass dip on every kick and come back up.
 pad.volume = 0.15 -> 0.8 over 1 beat, loop
