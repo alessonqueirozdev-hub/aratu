@@ -360,7 +360,7 @@
 67ffc7fb6769e8da 671dee651e5da083 book/es/learn/11-dynamics.md block 2
 681d917733ed6fdd 5a7e359e91be4bd7 book/es/learn/20-sound.md block 15
 6898bb3e35a62174 2ba266d452069b70 book/pt/learn/07-notes.md block 8
-68a898a72a175c10 381e065fc330ff6c book/es/learn/26-decisions.md block 5
+68a898a72a175c10 6bf03519a0a440ab book/es/learn/26-decisions.md block 5
 692f006f7fe9a731 a6149a81720ff121 book/es/learn/15-tempo.md block 4
 693bcaa59f31bea9 2a3cdf2d9f036fb5 book/es/manual.md block 19
 6986176dc3b0bde7 ac98fb28f7df7a69 book/en/learn/09-chords.md block 4
@@ -696,7 +696,7 @@ ca11d633962c7163 475f108e2fef5c5f book/es/learn/09-chords.md block 9
 ca2072fe360b3dfe d8c6ce064fb4d559 book/pt/learn/18-timeline.md block 4
 ca5e73b0df44d343 d1be125864cde502 book/pt/learn/22-mix.md block 6
 ca68294b38250f29 498eb181ee433f67 examples/drum-and-bass.aratu
-ca6d352683cc3fcd 424679ec425b70aa book/en/learn/26-decisions.md block 5
+ca6d352683cc3fcd 7122b1a219f6ded2 book/en/learn/26-decisions.md block 5
 ca746551f22dd440 ff136f83ba42c5c9 book/en/learn/06-percussion.md block 8
 caaac1f8ca0cdd23 aa5fcd0c7da36281 book/es/learn/26-decisions.md block 2, book/es/learn/26-decisions.md block 10
 cb1f5b439a43fe70 3ebd5c7073e13b19 book/es/learn/14-motifs.md block 15
