@@ -11,6 +11,9 @@ import type { Engine, Voice } from "./audio";
 const AHEAD = 0.3;
 /** How soon a beat can be for a change to still come in on it, in seconds. */
 const MARGIN = 0.05;
+/** How long a piece that ends rings on after its last bar, for its last
+ * notes and the reverb's tail, in seconds. */
+const TAIL = 3;
 
 export interface Scheduled {
   event: AratuEvent;
@@ -31,6 +34,8 @@ export interface PlayerHooks {
   swapped(program: Program, bar: number, beat: number): void;
   /** What `mostrar` writes, each line at the audio-clock time `at`. */
   printed?(list: { line: Printed; at: number }[]): void;
+  /** A piece with an end (`form: … once`) has played through and rung out. */
+  ended?(): void;
 }
 
 /** A bar on the way, with the audio-clock time its start sounds at. */
@@ -63,6 +68,8 @@ export class Player {
   /** The piece's seconds from its first bar to `nextTime`. */
   private elapsed = 0;
   private timer: number | undefined;
+  /** Set once the last bar of a piece that ends is scheduled. */
+  private ending = false;
 
   constructor(
     private readonly aratu: Aratu,
@@ -82,6 +89,7 @@ export class Player {
    * at once. */
   async play(program: Program, at?: number): Promise<void> {
     this.stop();
+    this.ending = false;
     const run = this.runs;
     await this.engine.ctx.resume();
     this.adopt(program, 1);
@@ -187,7 +195,7 @@ export class Player {
     this.bars = this.bars.filter((b) => b.at + b.info.end - b.info.start > now);
     this.sounds = this.sounds.filter((s) => s.at > now - 0.1);
     const ahead = now + AHEAD;
-    for (let guard = 0; this.nextTime < ahead && guard < 16; guard++) this.scheduleBar();
+    for (let guard = 0; !this.ending && this.nextTime < ahead && guard < 16; guard++) this.scheduleBar();
   }
 
   /** Plays events rendered in piece time, `offset` seconds later on the
@@ -214,6 +222,17 @@ export class Player {
     }
     const program = this.program;
     if (!program) return;
+    // A piece that ends: after its last bar, its sounds ring out and the
+    // player stops.
+    if (program.end !== undefined && this.nextBar > program.end) {
+      this.ending = true;
+      const run = this.runs;
+      const wait = Math.max(0, this.nextTime - this.engine.ctx.currentTime) + TAIL;
+      window.setTimeout(() => {
+        if (run === this.runs) this.hooks.ended?.();
+      }, wait * 1000);
+      return;
+    }
     const r = this.aratu.render(program.handle, this.nextBar, this.nextBar + 1, this.anchors, this.seed);
     const bar = r.bars[0];
     if (!bar) {

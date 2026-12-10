@@ -303,6 +303,11 @@ const words = {
   error: { pt: "erro", es: "error", en: "error" },
   warning: { pt: "aviso", es: "aviso", en: "warning" },
   next: { pt: "A mudança entra no compasso", es: "El cambio entra en el compás", en: "The change comes in at bar" },
+  ended: {
+    pt: "Fim da peça. Toque de novo para ouvir do começo.",
+    es: "Fin de la pieza. Toca otra vez para oírla desde el principio.",
+    en: "The end of the piece. Play again to hear it from the start.",
+  },
   beat: { pt: "tempo", es: "tiempo", en: "beat" },
   hint: {
     pt: "Ctrl+Enter toca ou atualiza · Ctrl+. para · mude o texto enquanto toca: a mudança entra na próxima barra · Palco (Ctrl+Shift+F): só o código, em tela cheia; Esc sai",
@@ -529,11 +534,15 @@ const words = {
 
   // Example pieces.
   "first-piece": { pt: "Primeira peça: deep house", es: "Primera pieza: deep house", en: "First piece: deep house" },
+  baiao: { pt: "Baião do motivo: seja e motivo", es: "Baião del motivo: sea y motivo", en: "Baião of a motif: let and motif" },
+  escada: { pt: "Escada em laços: uma roda", es: "Escalera en bucles: una ronda", en: "A staircase in loops: a round" },
+  decisoes: { pt: "Ciranda que decide: se e senão", es: "Ciranda que decide: si y sino", en: "A ciranda that decides: if and else" },
+  contas: { pt: "Contas no console: mostrar", es: "Cuentas en la consola: muestra", en: "Sums in the console: show" },
   chance: { pt: "Acaso: techno generativo", es: "Azar: techno generativo", en: "Chance: generative techno" },
   melody: { pt: "Melodia com dinâmica: chillout", es: "Melodía con matices: chillout", en: "Melody with dynamics: chillout" },
   patterns: { pt: "Padrões ao vivo: techno", es: "Patrones en vivo: techno", en: "Live patterns: techno" },
   form: { pt: "Seções e forma: piano house", es: "Secciones y forma: piano house", en: "Sections and form: piano house" },
-  waltz: { pt: "Valsa eletrônica com anacruse", es: "Vals electrónico con anacrusa", en: "Electronic waltz with a pickup" },
+  waltz: { pt: "Valsa eletrônica em 3/4", es: "Vals electrónico en 3/4", en: "Electronic waltz in 3/4" },
   sound: { pt: "Sons e knobs: acid house", es: "Sonidos y perillas: acid house", en: "Sounds and knobs: acid house" },
   motifs: { pt: "Motivos: synthwave", es: "Motivos: synthwave", en: "Motifs: synthwave" },
   "twelve-tone": { pt: "Série dodecafônica: IDM", es: "Serie dodecafónica: IDM", en: "Twelve-tone row: IDM" },

@@ -3,9 +3,13 @@
 // The example pieces, read from the repository's examples/ folder (a test in
 // the language crate checks that each compiles without a single warning).
 
+import baiao from "../../examples/baiao.aratu";
 import chamber from "../../examples/chamber.aratu";
 import chance from "../../examples/chance.aratu";
+import contas from "../../examples/contas.aratu";
+import decisoes from "../../examples/decisoes.aratu";
 import drumAndBass from "../../examples/drum-and-bass.aratu";
+import escada from "../../examples/escada.aratu";
 import firstPiece from "../../examples/first-piece.aratu";
 import form from "../../examples/form.aratu";
 import gFunk from "../../examples/g-funk.aratu";
@@ -22,6 +26,10 @@ import waltz from "../../examples/waltz.aratu";
 
 export const examples = [
   { id: "first-piece", text: firstPiece },
+  { id: "baiao", text: baiao },
+  { id: "escada", text: escada },
+  { id: "decisoes", text: decisoes },
+  { id: "contas", text: contas },
   { id: "chance", text: chance },
   { id: "melody", text: melody },
   { id: "patterns", text: patterns },

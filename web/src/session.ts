@@ -34,6 +34,8 @@ export interface SessionOptions {
   /** A line `mostrar` writes in the console, when its time comes; `first`
    * when playing has just started. */
   onPrint?(line: Printed, first: boolean): void;
+  /** The piece has played through to its end (`form: … once`). */
+  onEnded?(): void;
 }
 
 export class Session {
@@ -205,6 +207,10 @@ export class Session {
         },
         swapped: (_p, bar, beat) => this.o.onSwap?.(bar, beat),
         printed: (list) => this.toPrint.push(...list),
+        ended: () => {
+          this.stop();
+          this.o.onEnded?.();
+        },
       });
     }
     this.toPrint = [];

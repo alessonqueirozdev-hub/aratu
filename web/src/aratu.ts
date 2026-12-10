@@ -89,6 +89,8 @@ export interface Program {
   pickup: number;
   /** Bars in one time round of the longest line. */
   length: number;
+  /** `form: … once`: the piece's last bar; it ends there. */
+  end?: number;
   /** Melody lists (`list temas { … }`), with how many melodies each has. */
   lists: { name: string; count: number }[];
   /** Twelve-tone rows (`row serie = …`), as MIDI notes. */

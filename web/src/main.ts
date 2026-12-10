@@ -404,6 +404,12 @@ async function main(): Promise<void> {
     },
     onLit: (spans) => followMusic(spans),
     onPrint: (line, first) => printLine(line, first),
+    onEnded: () => {
+      $("note").textContent = tr("ended", lang);
+      window.setTimeout(() => {
+        if ($("note").textContent === tr("ended", lang)) $("note").textContent = "";
+      }, 6000);
+    },
     onPlaying: (on) => {
       $("play").classList.toggle("on", on);
       if (on) scope.start();
