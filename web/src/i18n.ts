@@ -390,6 +390,54 @@ const words = {
     es: "Solo las palabras de Aratu cambian de lengua; nombres, notas, números y comentarios quedan como están, y la música suena igual.",
     en: "Only Aratu's words change language; names, notes, numbers and comments stay as they are, and the music plays the same.",
   },
+  // What `mostrar` writes while the piece plays.
+  console: { pt: "Console", es: "Consola", en: "Console" },
+  consoleEmpty: {
+    pt: "Aqui aparece o que a peça mostra enquanto toca: escreva `mostrar compasso` ou `seja passo = 2` e `mostrar passo`, e toque.",
+    es: "Aquí aparece lo que la pieza muestra mientras suena: escribe `muestra compás` o `sea paso = 2` y `muestra paso`, y toca.",
+    en: "What the piece shows while it plays appears here: write `show bar`, or `let step = 2` and `show step`, and play.",
+  },
+  consoleClear: { pt: "Limpar", es: "Borrar", en: "Clear" },
+
+  // Teaching levels.
+  level: { pt: "Nível", es: "Nivel", en: "Level" },
+  level1: { pt: "1 · Notação", es: "1 · Notación", en: "1 · Notation" },
+  level2: { pt: "2 · Nomes e repetição", es: "2 · Nombres y repetición", en: "2 · Names and repetition" },
+  level3: { pt: "3 · Valores e funções", es: "3 · Valores y funciones", en: "3 · Values and functions" },
+  level4: { pt: "4 · Decisões", es: "4 · Decisiones", en: "4 · Decisions" },
+  levelHint: {
+    pt: "O que a turma já viu: o que vem depois ganha um aviso e fica sem cor. A peça toca igual em todo nível.",
+    es: "Lo que la clase ya vio: lo que viene después recibe un aviso y queda sin color. La pieza suena igual en todo nivel.",
+    en: "What the class has seen: what comes later gets a note and stays uncoloured. The piece plays the same at every level.",
+  },
+  levelLater: {
+    pt: "{what} ainda não apareceu no nível {now}: chega no nível {level}, na lição {lesson}, {title}",
+    es: "{what} todavía no apareció en el nivel {now}: llega en el nivel {level}, en la lección {lesson}, {title}",
+    en: "{what} has not come up at level {now}: it comes at level {level}, in lesson {lesson}, {title}",
+  },
+  lesson24: { pt: "Valores e contas", es: "Valores y cuentas", en: "Values and sums" },
+  lesson25: { pt: "Funções e laços", es: "Funciones y bucles", en: "Functions and loops" },
+  lesson26: { pt: "Decisões", es: "Decisiones", en: "Decisions" },
+  featureLet: { pt: "Um valor com nome (`seja`)", es: "Un valor con nombre (`sea`)", en: "A named value (`let`)" },
+  featureShow: { pt: "`mostrar`", es: "`muestra`", en: "`show`" },
+  featureLoop: { pt: "Um laço (`para`)", es: "Un bucle (`para`)", en: "A loop (`for`)" },
+  featureEveryBeats: { pt: "`a cada N tempos`", es: "`cada N tiempos`", en: "`every N beats`" },
+  featureArithmetic: {
+    pt: "Uma conta (`+`, `-`, `*`, `/`, `mod`)",
+    es: "Una cuenta (`+`, `-`, `*`, `/`, `mod`)",
+    en: "A sum (`+`, `-`, `*`, `/`, `mod`)",
+  },
+  featureBuiltin: {
+    pt: "Um valor que muda com a música (`compasso`, `volta`, `tempo`, `seção`)",
+    es: "Un valor que cambia con la música (`compás`, `vuelta`, `tiempo`, `sección`)",
+    en: "A value that changes with the music (`bar`, `loop`, `beat`, `section`)",
+  },
+  featureParameters: {
+    pt: "Um parâmetro (`motivo subida(n)`)",
+    es: "Un parámetro (`motivo subida(n)`)",
+    en: "A parameter (`motif rise(n)`)",
+  },
+  featureDecision: { pt: "Uma decisão (`se`, `senão`)", es: "Una decisión (`si`, `sino`)", en: "A decision (`if`, `else`)" },
   rowsHelp: {
     pt: "A matriz de cada série da peça. Cada linha é uma forma P, lida da esquerda para a direita, ou R, da direita para a esquerda; cada coluna é uma forma I, de cima para baixo, ou RI, de baixo para cima. Clique num nome para escrevê-lo no código.",
     es: "La matriz de cada serie de la pieza. Cada fila es una forma P, leída de izquierda a derecha, o R, de derecha a izquierda; cada columna es una forma I, de arriba abajo, o RI, de abajo arriba. Haz clic en un nombre para escribirlo en el código.",

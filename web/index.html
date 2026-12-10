@@ -144,14 +144,31 @@
             <button id="tab-sounds" role="tab" data-word="sounds"></button>
             <button id="tab-rows" role="tab" data-word="rows"></button>
             <button id="tab-language" role="tab" data-word="languages"></button>
+            <button id="tab-console" role="tab" data-word="console"></button>
           </div>
           <div id="side-messages">
+            <label class="level-pick" data-title="levelHint">
+              <span data-word="level"></span>
+              <select id="level">
+                <option value="1" data-word="level1"></option>
+                <option value="2" data-word="level2"></option>
+                <option value="3" data-word="level3"></option>
+                <option value="4" data-word="level4"></option>
+              </select>
+            </label>
             <ul id="messages" class="messages"></ul>
             <p class="note" id="note"></p>
           </div>
           <div id="side-sounds" class="sounds" hidden></div>
           <div id="side-rows" class="rows" hidden></div>
           <div id="side-language" class="language" hidden></div>
+          <div id="side-console" class="console" hidden>
+            <div class="console-head">
+              <button id="console-clear" class="btn" data-word="consoleClear"></button>
+            </div>
+            <ol id="console" class="console-lines"></ol>
+            <p class="note" id="console-empty" data-word="consoleEmpty"></p>
+          </div>
         </aside>
       </div>
       <section class="rhythm sheet">

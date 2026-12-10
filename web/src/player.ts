@@ -4,7 +4,7 @@
 // version of the piece at the next bar line, or at the next beat when the
 // new version brings a line written with `now:`.
 
-import type { AratuEvent, Aratu, BarInfo, Program } from "./aratu";
+import type { AratuEvent, Aratu, BarInfo, Printed, Program } from "./aratu";
 import type { Engine, Voice } from "./audio";
 
 /** How far ahead of the audio clock bars are scheduled, in seconds. */
@@ -29,6 +29,8 @@ export interface PlayerHooks {
   /** A new version of the piece takes over from beat `beat` (0 is the bar
    * line) of bar `bar`. */
   swapped(program: Program, bar: number, beat: number): void;
+  /** What `mostrar` writes, each line at the audio-clock time `at`. */
+  printed?(list: { line: Printed; at: number }[]): void;
 }
 
 /** A bar on the way, with the audio-clock time its start sounds at. */
@@ -169,6 +171,7 @@ export class Player {
       const offset = at - (info.beatTimes[beat] ?? info.end);
       this.bars.push({ info, at: info.start + offset });
       this.hooks.events(this.schedule(r.events, offset, program.handle));
+      if (r.printed) this.hooks.printed?.(r.printed.map((line) => ({ line, at: line.time + offset })));
       this.hooks.swapped(program, bar, beat);
       this.nextBar = bar + 1;
       this.elapsed += info.end + offset - this.nextTime;
@@ -223,6 +226,7 @@ export class Player {
     this.hooks.bar(bar, this.nextTime);
     this.engine.bar(bar, this.nextTime);
     this.hooks.events(list);
+    if (r.printed) this.hooks.printed?.(r.printed.map((line) => ({ line, at: line.time + offset })));
     this.nextTime += Math.max(bar.end - bar.start, 0);
     this.elapsed += Math.max(bar.end - bar.start, 0);
     // In a DAW, each bar line is put back on the DAW's beat, so that the

@@ -27,7 +27,7 @@ import {
 } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import type { Diagnostic } from "./aratu";
-import { WORDS } from "./words";
+import { LEVELS, WORDS } from "./words";
 
 // Folded (lower case, no accents), in English, Portuguese and Spanish, as
 // the language reads them: the list is written from the language's own
@@ -75,7 +75,18 @@ interface State {
   struck: boolean;
 }
 
-const aratuLanguage = StreamLanguage.define<State>({
+/** The highlighting for a teaching level: the words a later level brings
+ * stay plain until then. */
+const languages = new Map<number, StreamLanguage<State>>();
+function aratuLanguage(level: number): StreamLanguage<State> {
+  const made = languages.get(level);
+  if (made) return made;
+  const language = defineLanguage(level);
+  languages.set(level, language);
+  return language;
+}
+
+const defineLanguage = (level: number) => StreamLanguage.define<State>({
   name: "aratu",
   // Ctrl+/ comments lines out: the quickest way to silence one line.
   languageData: { commentTokens: { line: "//" } },
@@ -122,7 +133,8 @@ const aratuLanguage = StreamLanguage.define<State>({
       const w = word[0];
       const first = state.lineStart;
       state.lineStart = false;
-      if (KEYWORDS.has(fold(w))) return "keyword";
+      const folded = fold(w);
+      if (KEYWORDS.has(folded) && (LEVELS[folded] ?? 1) <= level) return "keyword";
       if (DYNAMICS.has(w)) return "atom";
       if (first && stream.match(/^\s*(=|\{|:)/, false)) {
         if (stream.match(/^\s*\{/, false) && DRUM_PARTS.has(w)) state.opening = true;
@@ -201,6 +213,17 @@ export function narrowScreen(): boolean {
 /** Long lines wrapped or not; on in the stage's two columns and on phones. */
 const wrapping = new Compartment();
 
+/** The teaching level the playground's words are lit for. */
+const levelled = new Compartment();
+let shownLevel = 4;
+
+/** Lights only the words of teaching levels up to `level` (1 to 4) in
+ * `view`, and in editors made after this that are not compact. */
+export function setLevel(view: EditorView | null, level: number): void {
+  shownLevel = level;
+  view?.dispatch({ effects: levelled.reconfigure(aratuLanguage(level)) });
+}
+
 export function setWrapping(view: EditorView, on: boolean): void {
   view.dispatch({ effects: wrapping.reconfigure(on ? EditorView.lineWrapping : []) });
 }
@@ -223,7 +246,7 @@ export function createEditor(
         drawSelection(),
         highlightActiveLine(),
         bracketMatching(),
-        aratuLanguage,
+        levelled.of(aratuLanguage(compact ? 4 : shownLevel)),
         syntaxHighlighting(style),
         compact ? [] : lintGutter(),
         playingField,

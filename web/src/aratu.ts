@@ -104,6 +104,32 @@ export interface Program {
   /** How many keywords are written only as English, Portuguese and Spanish
    * write them: more than one above zero is a piece that mixes them. */
   languages?: { en: number; pt: number; es: number };
+  /** Where the piece uses what comes after notation: the teaching level
+   * and the lesson of the book that bring it. */
+  uses?: Use[];
+}
+
+/** A use of something a later teaching level brings. */
+export interface Use {
+  feature: "let" | "show" | "loop" | "everyBeats" | "arithmetic" | "builtin" | "parameters" | "decision";
+  level: number;
+  lesson: number;
+  from: number;
+  to: number;
+}
+
+/** A line `mostrar` writes in the console as the piece plays. */
+export interface Printed {
+  bar: number;
+  /** Seconds from the start of the piece. */
+  time: number;
+  text: string;
+  /** New here: not written at the bar before, or something else there. */
+  changed: boolean;
+  /** The statement's text, the same through edits to other lines. */
+  key: string;
+  from: number;
+  to: number;
 }
 
 export interface AratuEvent {
@@ -149,6 +175,8 @@ export interface BarInfo {
 export interface Rendered {
   events: AratuEvent[];
   bars: BarInfo[];
+  /** What `mostrar` writes; absent when the piece has none. */
+  printed?: Printed[];
 }
 
 /** The answer of a check: whether the student's piece reads, and what

@@ -48,7 +48,10 @@ export function mountBlocks(root: HTMLElement, ctx: BlockContext): Session[] {
     const editor = el("div", "block-editor");
     const grid = el("div", "block-grid");
     const result = el("div", "block-result");
-    block.append(top, editor, grid, result);
+    // What `mostrar` writes while the example plays, under it.
+    const printed = el("ol", "block-console");
+    printed.hidden = true;
+    block.append(top, editor, grid, printed, result);
 
     const listen = el("button", "btn btn-play", `▶ ${tr("listen", lang)}`);
     let session: Session;
@@ -77,6 +80,12 @@ export function mountBlocks(root: HTMLElement, ctx: BlockContext): Session[] {
         }
       },
       onBar: (info, at) => map.bar(info, at),
+      onPrint: (line, first) => {
+        if (first) printed.innerHTML = "";
+        printed.hidden = false;
+        printed.append(el("li", "", `${tr("bar", ctx.lang())} ${line.bar} · ${line.text}`));
+        while (printed.childElementCount > 8) printed.firstElementChild?.remove();
+      },
       onPlaying: (on) => {
         if (on) map.start();
         else map.stop();

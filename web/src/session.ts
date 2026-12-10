@@ -7,7 +7,7 @@
 
 import { ChangeSet } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
-import type { Aratu, BarInfo, Lang, Program } from "./aratu";
+import type { Aratu, BarInfo, Lang, Printed, Program } from "./aratu";
 import type { Engine } from "./audio";
 import { createEditor, narrowScreen, setWrapping, showDiagnostics, showPlaying } from "./editor";
 import { knobs, showKnobs, showMoving } from "./knobs";
@@ -31,6 +31,9 @@ export interface SessionOptions {
   onPlaying?(playing: boolean): void;
   /** The symbols lit as they sound, each time they change. */
   onLit?(spans: { from: number; to: number }[]): void;
+  /** A line `mostrar` writes in the console, when its time comes; `first`
+   * when playing has just started. */
+  onPrint?(line: Printed, first: boolean): void;
 }
 
 export class Session {
@@ -58,6 +61,12 @@ export class Session {
   private heard: Heard[] = [];
   /** Set while a change is copied from one view to the other. */
   private syncing = false;
+  /** What `mostrar` will write, waiting for its time. */
+  private toPrint: { line: Printed; at: number }[] = [];
+  /** The last line each `mostrar` wrote, and at which bar: a value that
+   * stays is written once, and again when an edit changes it. */
+  private printedLast = new Map<string, { text: string; bar: number }>();
+  private printedAny = false;
 
   constructor(private readonly o: SessionOptions) {
     this.view = createEditor(
@@ -192,10 +201,15 @@ export class Session {
           );
           this.heard = this.heard.filter((s) => s.event.bar < bar || (s.event.bar === bar && s.event.beat < beat));
           this.heardBars = this.heardBars.filter((b) => b.info.bar < bar || (b.info.bar === bar && beat > 0));
+          this.toPrint = this.toPrint.filter((p) => p.line.bar < bar);
         },
         swapped: (_p, bar, beat) => this.o.onSwap?.(bar, beat),
+        printed: (list) => this.toPrint.push(...list),
       });
     }
+    this.toPrint = [];
+    this.printedLast.clear();
+    this.printedAny = false;
     this.ready = null;
     await this.player.play(p, at);
     this.o.onPlaying?.(true);
@@ -225,6 +239,18 @@ export class Session {
         // What sounds, for following the music: the notes, not the numbers
         // that move.
         this.o.onLit?.(lit.filter((s) => s.event.param === undefined).map((s) => ({ from: s.event.from, to: s.event.to })));
+      }
+      // What `mostrar` writes, when its time comes.
+      if (this.toPrint.length > 0) {
+        const due = this.toPrint.filter((p) => p.at <= now);
+        this.toPrint = this.toPrint.filter((p) => p.at > now);
+        for (const { line } of due) {
+          const last = this.printedLast.get(line.key);
+          if (last && last.text === line.text && (!line.changed || last.bar === line.bar)) continue;
+          this.printedLast.set(line.key, { text: line.text, bar: line.bar });
+          this.o.onPrint?.(line, !this.printedAny);
+          this.printedAny = true;
+        }
       }
       // Where each moving parameter is now, on its knobs.
       const moving = new Set((this.player?.current?.moving ?? []).map((m) => `${m.part}	${m.id}`));
@@ -269,6 +295,7 @@ export class Session {
     this.scheduled = [];
     this.heard = [];
     this.heardBars = [];
+    this.toPrint = [];
     if (was) stopVisuals();
     this.shown = "";
     for (const view of this.views()) showPlaying(view, []);

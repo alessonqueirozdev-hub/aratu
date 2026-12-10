@@ -7,8 +7,8 @@
 // Aratu in the browser: play, learn, look things up.
 
 import { EditorView } from "@codemirror/view";
-import { PHONE, narrowScreen, setWrapping } from "./editor";
-import { Aratu, type Program } from "./aratu";
+import { PHONE, narrowScreen, setLevel, setWrapping } from "./editor";
+import { Aratu, type Printed, type Program } from "./aratu";
 import { Engine, type SoundProblem } from "./audio";
 import { setupDaw } from "./daw";
 import { Account } from "./account";
@@ -16,7 +16,7 @@ import { Pieces } from "./pieces";
 import { mountBlocks } from "./blocks";
 import { RhythmMap } from "./rhythm";
 import { examples } from "./examples";
-import { LANGS, type Lang, isWord, tr } from "./i18n";
+import { LANGS, type Lang, type Word, isWord, tr } from "./i18n";
 import { Session } from "./session";
 import { codeInAddress, decodePiece, encodePiece, linkFor } from "./share";
 import { SoundsPanel } from "./sounds";
@@ -260,6 +260,31 @@ async function main(): Promise<void> {
   showQuantum();
   // Opens the side panel's languages tab; set once the panel exists.
   let showLanguages = (): void => {};
+  let showConsole = (): void => {};
+  /** Writes a line of `mostrar` in the console; the first of a run clears
+   * the last run's lines and opens the console. */
+  const printLine = (line: Printed, first: boolean): void => {
+    const list = $("console");
+    if (first) {
+      list.innerHTML = "";
+      showConsole();
+    }
+    $("console-empty").hidden = true;
+    const li = document.createElement("li");
+    const small = document.createElement("small");
+    small.textContent = `${tr("bar", lang)} ${line.bar}`;
+    li.append(small, document.createTextNode(line.text));
+    li.onclick = () => {
+      playground.view.dispatch({ selection: { anchor: line.from, head: line.to }, scrollIntoView: true });
+      playground.view.focus();
+    };
+    list.append(li);
+    while (list.childElementCount > 400) list.firstElementChild?.remove();
+    list.scrollTop = list.scrollHeight;
+  };
+  // The teaching level the class is at, chosen here and kept per viewer: what
+  // a later level brings gets a gentle note and stays uncoloured.
+  let level = Math.min(4, Math.max(1, Number(load("aratu.level")) || 4));
   const messages = (p: Program) => {
     const ul = $("messages");
     ul.innerHTML = "";
@@ -277,6 +302,35 @@ async function main(): Promise<void> {
       li.append(small, document.createTextNode(d.message));
       li.onclick = () => {
         playground.view.dispatch({ selection: { anchor: d.from, head: d.to }, scrollIntoView: true });
+        playground.view.focus();
+      };
+      ul.append(li);
+    }
+    // What the class has not reached yet: one gentle note per line and
+    // thing, naming the level and the lesson that bring it.
+    const text = playground?.text ?? "";
+    const noted = new Set<string>();
+    for (const u of p.uses ?? []) {
+      if (u.level <= level) continue;
+      const line = text.slice(0, u.from).split("\n").length;
+      const key = `${line}:${u.feature}`;
+      if (noted.has(key)) continue;
+      noted.add(key);
+      const what = tr(`feature${u.feature[0].toUpperCase()}${u.feature.slice(1)}` as Word, lang);
+      const title = isWord(`lesson${u.lesson}`) ? tr(`lesson${u.lesson}` as Word, lang) : "";
+      const li = document.createElement("li");
+      li.className = "info";
+      const small = document.createElement("small");
+      small.textContent = `${tr("level", lang)} ${u.level} · ${tr("line", lang)} ${line}`;
+      const words = tr("levelLater", lang)
+        .replace("{what}", what)
+        .replace("{now}", String(level))
+        .replace("{level}", String(u.level))
+        .replace("{lesson}", String(u.lesson))
+        .replace("{title}", title);
+      li.append(small, document.createTextNode(words));
+      li.onclick = () => {
+        playground.view.dispatch({ selection: { anchor: u.from, head: u.to }, scrollIntoView: true });
         playground.view.focus();
       };
       ul.append(li);
@@ -349,6 +403,7 @@ async function main(): Promise<void> {
       window.setTimeout(() => ($("note").textContent = ""), 3000);
     },
     onLit: (spans) => followMusic(spans),
+    onPrint: (line, first) => printLine(line, first),
     onPlaying: (on) => {
       $("play").classList.toggle("on", on);
       if (on) scope.start();
@@ -467,8 +522,8 @@ async function main(): Promise<void> {
       view.focus();
     },
   });
-  const sideTab = (which: "messages" | "sounds" | "rows" | "language") => {
-    for (const t of ["messages", "sounds", "rows", "language"] as const) {
+  const sideTab = (which: "messages" | "sounds" | "rows" | "language" | "console") => {
+    for (const t of ["messages", "sounds", "rows", "language", "console"] as const) {
       $(`side-${t}`).hidden = which !== t;
       $(`tab-${t}`).classList.toggle("on", which === t);
     }
@@ -478,12 +533,32 @@ async function main(): Promise<void> {
     save("aratu.side", which);
   };
   showLanguages = () => sideTab("language");
+  showConsole = () => sideTab("console");
+  $("tab-console").onclick = () => sideTab("console");
+  $("console-clear").onclick = () => {
+    $("console").innerHTML = "";
+    $("console-empty").hidden = false;
+  };
+  // The level: kept per viewer; the words of later levels stay plain.
+  const levelPick = $<HTMLSelectElement>("level");
+  levelPick.value = String(level);
+  levelPick.onchange = () => {
+    level = Math.min(4, Math.max(1, Number(levelPick.value) || 4));
+    save("aratu.level", String(level));
+    setLevel(playground.view, level);
+    if (playground.mirror) setLevel(playground.mirror, level);
+    if (playground.latest) messages(playground.latest);
+  };
+  setLevel(playground.view, level);
+  if (playground.latest) messages(playground.latest);
   $("tab-messages").onclick = () => sideTab("messages");
   $("tab-sounds").onclick = () => sideTab("sounds");
   $("tab-rows").onclick = () => sideTab("rows");
   $("tab-language").onclick = () => sideTab("language");
   const savedSide = load("aratu.side");
-  if (savedSide === "sounds" || savedSide === "rows" || savedSide === "language") sideTab(savedSide);
+  if (savedSide === "sounds" || savedSide === "rows" || savedSide === "language" || savedSide === "console") {
+    sideTab(savedSide);
+  }
 
   $("play").onclick = () => void playground.play();
   $("stop").onclick = () => playground.stop();

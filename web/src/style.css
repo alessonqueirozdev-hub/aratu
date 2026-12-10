@@ -3510,3 +3510,62 @@ body.stage .stage-bar .stage-list-choice.on {
     cursor: auto;
   }
 }
+
+/* The teaching level, above the messages. */
+.level-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.level-pick select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* What `mostrar` writes while the piece plays. */
+.console {
+  display: grid;
+  gap: 8px;
+}
+
+.console-head {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.console-lines,
+.block-console {
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  max-height: 50vh;
+  overflow: auto;
+  background: var(--panel);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.console-lines:empty {
+  display: none;
+}
+
+.console-lines li {
+  cursor: pointer;
+}
+
+.console-lines li small {
+  margin-right: 8px;
+  color: var(--muted);
+}
+
+.block-console {
+  max-height: 10em;
+  margin-top: 6px;
+}
